@@ -1,0 +1,72 @@
+{
+  "hero-640.webp": {
+    "source": "https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 640,
+    "height": 480,
+    "bytes": 43546,
+    "sha256": "163fe5c363d2dd695c5204cc94239fc0eb30cf203770bbb3938584a463d734c8"
+  },
+  "hero-1280.webp": {
+    "source": "https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 1000,
+    "height": 750,
+    "bytes": 88238,
+    "sha256": "f8f43c03e4f0a20626d83af3de47117f9c9e00ff57cfc22eca0eb52c5ac5e094"
+  },
+  "canopy-640.webp": {
+    "source": "https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 480,
+    "height": 640,
+    "bytes": 58748,
+    "sha256": "2c416b264c9d429fac412289d272ca6d3e4c05ef015c1c389f7924faf588c66f"
+  },
+  "canopy-1280.webp": {
+    "source": "https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 563,
+    "height": 750,
+    "bytes": 77330,
+    "sha256": "bd97d34bd202c62bcb079b73fd151f0354eab2fb0db9b85e6d1e5686c62bb121"
+  },
+  "meridian-640.webp": {
+    "source": "https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000",
+    "width": 464,
+    "height": 640,
+    "bytes": 56034,
+    "sha256": "571763e8724388a8573dfe9ffd73faeb4f9e8ee1e0ba6f7f7a3c8c326a211d0e"
+  },
+  "meridian-1280.webp": {
+    "source": "https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000",
+    "width": 928,
+    "height": 1280,
+    "bytes": 166096,
+    "sha256": "025b307e5daf2e93e0966ffc3bfb8a3e002019d727b31dfad046f7b78bf57f04"
+  },
+  "studio-640.webp": {
+    "source": "https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000",
+    "width": 480,
+    "height": 640,
+    "bytes": 67204,
+    "sha256": "7e4912eb9deb149ef2936e8f828fbb385ac563e5805a091339ca4b7897a2173e"
+  },
+  "studio-1280.webp": {
+    "source": "https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000",
+    "width": 960,
+    "height": 1280,
+    "bytes": 241388,
+    "sha256": "51be16b9f62b4207212358d592e5fdbb44f40c500fc93738e532ffe781a9ee4e"
+  },
+  "interior-640.webp": {
+    "source": "https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 480,
+    "height": 640,
+    "bytes": 30436,
+    "sha256": "2f5ee66345717ed2166a805db4e7d29f363ee787cb474b174ce2b586364ee69d"
+  },
+  "interior-1280.webp": {
+    "source": "https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "width": 563,
+    "height": 750,
+    "bytes": 41276,
+    "sha256": "aead0e5130014662c4b29847287a96319760ac836c078fc0dfa89ba57d139e06"
+  }
+}
