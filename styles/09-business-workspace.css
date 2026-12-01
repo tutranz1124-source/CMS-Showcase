@@ -27,3 +27,10 @@
 #admin #import-preview h3{margin:0 0 .5rem;font-size:1rem}
 #admin #import-preview ul{padding-inline-start:1.2rem}
 
+
+/* Local revision inspection. */
+#admin #revision-panel{margin-top:1rem}
+#admin .revision-entry{padding:.8rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#admin .revision-entry p{margin:.3rem 0}
+#admin #revision-detail{padding:.8rem;background:#f1f2e9;border-radius:12px;margin-top:1rem;min-width:0}
+#admin #revision-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:22rem;overflow:auto}

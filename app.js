@@ -516,7 +516,38 @@ const portabilityView=createPortabilityView({
     catch{byId("lead-export-feedback").textContent="Enquiry export failed.";}
   }
 });
+let revisionCursor=null;
+function clearRevisionView(){
+  revisionCursor=null;byId("revision-list").replaceChildren();byId("revision-detail").replaceChildren();
+  byId("revision-detail").hidden=true;byId("revision-older").hidden=true;byId("revision-feedback").textContent="";
+}
+async function loadRevisions(older=false){
+  if(!LOCAL_MODE||!authenticated||pending)return;
+  await localAction("revision-feedback",async()=>{
+    const data=await api("/api/admin/revisions"+(older&&revisionCursor?"?before="+revisionCursor:""));
+    clearRevisionView();
+    for(const item of data.items){
+      const row=node("div",undefined,"revision-entry");
+      row.append(node("strong",item.label),node("p",new Date(item.createdAt).toISOString()+" · "+item.operation,"muted"),
+        node("p",item.changedFields.join(", "),"muted"));
+      const button=node("button","View snapshot","secondary");button.type="button";
+      button.addEventListener("click",()=>localAction("revision-feedback",async()=>{
+        const revision=await api("/api/admin/revisions/"+item.id);
+        const detail=byId("revision-detail");detail.replaceChildren();detail.hidden=false;
+        detail.append(node("h3",item.label+" — "+item.operation),node("h4","Before"),node("pre",JSON.stringify(revision.before,null,2)),
+          node("h4","After"),node("pre",JSON.stringify(revision.after,null,2)));
+        return "Historical snapshot loaded.";
+      }));row.append(button);byId("revision-list").append(row);
+    }
+    revisionCursor=data.nextBefore;byId("revision-older").hidden=revisionCursor===null;
+    return data.items.length?data.items.length+" recent revisions. Load recent changes to return to the first page.":"No recorded changes yet.";
+  });
+}
+byId("revision-load").addEventListener("click",()=>loadRevisions());
+byId("revision-older").addEventListener("click",()=>loadRevisions(true));
+byId("revision-panel").hidden=!LOCAL_MODE;
 function clearSession(){
+  clearRevisionView();
   portabilityView.clear();
   authenticated=false;csrfToken="";projectTokens.clear();siteToken=undefined;items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
   uploadedMedia=[];renderMediaLibrary();

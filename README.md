@@ -145,3 +145,7 @@ The existing public Pages demo uses the configured branch deployment. A separate
 ### Local editing concurrency
 
 The authenticated browser reads `/api/admin/editor-state` for one consistent project/site snapshot and resource-specific quoted edit tokens. Updates/deletes of existing projects and website settings send `If-Match`; the server checks it inside the write transaction. Stale writes return 412 and retain unsaved form inputs, requiring a reload before further mutations. Cookie clients must provide a token (428 if absent); existing authenticated bearer clients may omit it for compatibility, or opt into conditional writes. Tokens describe content, not monotonic revisions; identical-state ABA is not detected. New property creation, tracking and enquiry edits are outside this guard.
+
+### Local content history
+
+Schema 6 adds bounded property and website revision snapshots, written atomically with successful create, edit, delete and import changes. Overview → Content history lists 50 entries per page and displays before/after values. Retention: newest 20 per resource, 500 total. No-op changes do not create revisions. Backups verify and include history; historical image references may point to removed images. Existing databases migrate without fabricated history. Static demo has no revision log. Restoration is not yet supported.

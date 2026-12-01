@@ -418,6 +418,10 @@ class BrowserSmoke(unittest.TestCase):
         page.locator("#apply-import").click()
         expect(page.locator("#import-feedback")).to_contain_text("Content replaced successfully")
         expect(page.locator("#admin-brand")).to_have_text("Imported local brand")
+        page.locator("#revision-load").click()
+        expect(page.locator("#revision-list")).to_contain_text("Website settings")
+        page.locator("#revision-list button").first.click()
+        expect(page.locator("#revision-detail")).to_contain_text("Imported local brand")
         page.locator("#leads-tab").click()
         with page.expect_download() as info:
             page.locator("#export-leads").click()
@@ -429,6 +433,8 @@ class BrowserSmoke(unittest.TestCase):
         page.locator("#logout").click()
         expect(page.locator("#login-panel")).to_be_visible()
         expect(page.locator("#admin-content")).to_be_hidden()
+        expect(page.locator("#revision-list")).to_be_empty()
+        expect(page.locator("#revision-detail")).to_be_hidden()
         self.assertEqual(page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('form-field.cms.'))"), [])
         self.assertEqual(self.errors, [])
 

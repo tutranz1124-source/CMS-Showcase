@@ -14,6 +14,7 @@ from .content_routes import read_settings, write_settings
 from .db import FIELDS, connection, project_record, project_values
 from .media import is_upload
 from .models import Project
+from .revisions import record_revision
 
 MAX_PROJECTS = 250
 FORMAT = "form-field.content"
@@ -137,7 +138,8 @@ def preview(path, candidate):
 def apply(path, candidate, review):
     try:
         with connection(path, write=True) as db:
-            result = comparison(db, candidate, snapshot(db))
+            current = snapshot(db)
+            result = comparison(db, candidate, current)
             if not hmac.compare_digest(result["review"], review):
                 raise HTTPException(409, "Content changed since preview. Review again.")
             if result["missingMedia"]:
@@ -150,6 +152,11 @@ def apply(path, candidate, review):
             db.executemany(f"INSERT INTO projects ({columns}) VALUES ({placeholders})",
                            [(p["id"], *project_values(p)) for p in candidate["projects"]])
             write_settings(db, "site", SiteSettings.model_validate(candidate["site"]))
+            previous = {p["id"]: p for p in current["projects"]}
+            incoming = {p["id"]: p for p in candidate["projects"]}
+            for key in dict.fromkeys([*previous, *incoming]):
+                record_revision(db, "project", key, "import", previous.get(key), incoming.get(key))
+            record_revision(db, "site", "site", "import", current["site"], candidate["site"])
             return {"projects": len(candidate["projects"]), "published": result["published"]}
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Content replacement rejected; no changes saved") from None

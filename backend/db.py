@@ -116,7 +116,20 @@ def initialize(path: Path):
                 db.execute(f"ALTER TABLE projects ADD COLUMN {field} TEXT NOT NULL DEFAULT '[]'")
             db.execute("PRAGMA user_version = 5")
             version = 5
-        if version != 5:
+        if version == 5:
+            db.execute("""CREATE TABLE content_revisions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                createdAt INTEGER NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('project','site')),
+                resourceId TEXT NOT NULL,
+                operation TEXT NOT NULL CHECK(operation IN ('create','update','delete','import')),
+                beforeJson TEXT,
+                afterJson TEXT,
+                CHECK(beforeJson IS NOT NULL OR afterJson IS NOT NULL)
+            )""")
+            db.execute("PRAGMA user_version = 6")
+            version = 6
+        if version != 6:
             raise RuntimeError("Unsupported database schema version")
         if fresh_database:
             for project_id, content in SEED_CONTENT.items():

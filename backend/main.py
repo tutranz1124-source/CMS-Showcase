@@ -12,6 +12,7 @@ from .auth import build_auth
 from .content_routes import content_router, read_settings
 from .content_models import SiteSettings
 from .edit_guard import edit_token, require_current
+from .revisions import record_revision, revision_router
 from .portability import portability_router
 from .db import FIELDS, available_slug, connection, initialize, project_record, project_values
 from .models import Project, ProjectInput
@@ -92,6 +93,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 record["slug"] = record["slug"] or available_slug(db, project.title)
                 record["id"] = str(uuid4())
                 db.execute("INSERT INTO projects (id, " + ", ".join(FIELDS) + ") VALUES (" + ",".join("?" for _ in range(len(FIELDS)+1)) + ")", (record["id"], *project_values(record)))
+                record_revision(db, "project", record["id"], "create", None, record)
                 return record
         except sqlite3.IntegrityError:
             raise HTTPException(409, "Project slug already exists") from None
@@ -111,6 +113,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 record["slug"] = record["slug"] or previous["slug"]
                 record["id"] = project_id
                 db.execute("UPDATE projects SET " + ", ".join(k + " = ?" for k in FIELDS) + " WHERE id = ?", (*project_values(record), project_id))
+                record_revision(db, "project", project_id, "update", project_record(previous), record)
                 return record
         except sqlite3.IntegrityError:
             raise HTTPException(409, "Project slug already exists") from None
@@ -125,10 +128,12 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
             result = db.execute("DELETE FROM projects WHERE id = ?", (project_id,))
             if result.rowcount != 1:
                 raise HTTPException(404, "Project not found")
+            record_revision(db, "project", project_id, "delete", project_record(previous), None)
         return Response(status_code=204)
 
     app.include_router(media_router(path, admin))
     app.include_router(content_router(path, admin))
     app.include_router(portability_router(path, admin))
+    app.include_router(revision_router(path, admin))
     app.include_router(web_router(path))
     return app

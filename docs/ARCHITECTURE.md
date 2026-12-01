@@ -93,3 +93,5 @@ Uploaded images are bounded, decoded and re-encoded as JPEG, then stored as SQLi
 See [security review](CMS-06E3.md) for operational limits. This is a single-worker loopback application, not a multi-tenant deployment architecture.
 
 Local editing uses resource-specific optimistic concurrency tokens (`backend/edit_guard.py`, `/api/admin/editor-state`). Existing project updates/deletes and site writes check the baseline inside `BEGIN IMMEDIATE`; browser cookie clients require the token, bearer compatibility is preserved. Content imports invalidate tokens for changed records without a schema migration.
+
+Content revision history: `backend/revisions.py` and schema 6 `content_revisions` record before/after snapshots in the same write transaction as content mutations. Authenticated read endpoints paginate summaries and individual snapshots. Retention is 20 per resource / 500 global; no tracking or enquiry snapshots, no image byte duplication.

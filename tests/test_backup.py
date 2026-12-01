@@ -33,7 +33,7 @@ class BackupTests(unittest.TestCase):
                 self.assertEqual(client.post("/api/leads", json={"topic":"Book a viewing","projectId":"p1"}).status_code, 201)
                 media = client.get("/api/media/"+key).content
             counts = backup(source, dest)
-            self.assertEqual(counts, {"projects":3,"cms_settings":1,"leads":1,"media":1})
+            self.assertEqual(counts, {"projects":3,"cms_settings":1,"leads":1,"media":1,"content_revisions":2})
             with self.assertRaises(FileExistsError):
                 backup(source, dest)
             with self.assertRaises(FileExistsError):
@@ -43,6 +43,7 @@ class BackupTests(unittest.TestCase):
                 self.assertEqual(restored.get("/api/projects/the-canopy").json()["gallery"], [key])
                 self.assertEqual(restored.get("/api/media/"+key).content, media)
                 self.assertEqual(len(restored.get("/api/admin/leads",headers=auth).json()), 1)
+                self.assertEqual(len(restored.get("/api/admin/revisions",headers=auth).json()["items"]), 2)
 
     def test_invalid_snapshot_removed_without_source_mutation(self):
         with tempfile.TemporaryDirectory() as temp:
