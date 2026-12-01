@@ -23,7 +23,7 @@ The [walkthrough](docs/DEMO_WALKTHROUGH.md) demonstrates the complete sequence w
 
 ## Technical design
 
-**Frontend:** HTML, CSS, vanilla JavaScript. **Backend:** Python, FastAPI, Pydantic, SQLite, Pillow. **Verification:** Python unittest, Node test runner, Playwright Chromium, GitHub Actions.
+**Frontend:** HTML, CSS, vanilla JavaScript with focused presentation modules. **Backend:** Python, FastAPI, Pydantic, SQLite, Pillow. **Verification:** Python unittest, Node test runner, Playwright Chromium, GitHub Actions.
 
 | | Public static demo | Local full-stack edition |
 | --- | --- | --- |

@@ -43,41 +43,7 @@ function publicPath(prefix,slug){
   return "/"+prefix+"/"+encodeURIComponent(slug)+(query?"?"+query:"");
 }
 function projectHref(item){return LOCAL_MODE?publicPath("projects",item.slug):"#project/"+item.slug;}
-// Progressive enhancement: content is never hidden while waiting for an observer.
-const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
-const revealedSections=new WeakSet();
-let revealObserver=null;
-function refreshMotion(){
-  if(revealObserver)revealObserver.disconnect();
-  if(motionPreference.matches||!("IntersectionObserver" in window))return;
-  if(!revealObserver)revealObserver=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(!entry.isIntersecting)continue;
-      const target=entry.target;
-      revealObserver.unobserve(target);
-      if(!target.isConnected||revealedSections.has(target))continue;
-      revealedSections.add(target);
-      // Do not animate content when the visitor already focused a control inside it.
-      if(!motionPreference.matches&&!target.contains(document.activeElement))target.classList.add("motion-revealed");
-    }
-  },{threshold:0.12});
-  document.querySelectorAll("#public .habitat-intro, #cards > .property, #public .consultation-layout").forEach(target=>{
-    if(!revealedSections.has(target))revealObserver.observe(target);
-  });
-}
-motionPreference.addEventListener?.("change",()=>{
-  document.querySelectorAll(".motion-revealed").forEach(el=>el.classList.remove("motion-revealed"));
-  refreshMotion();
-});
-function scrollPublicAnchor(hash,smooth){
-  const target=hash==="#projects"?byId("projects"):hash.startsWith("#consultation")?byId("consultation"):null;
-  const behavior=smooth&&!motionPreference.matches?"smooth":"instant";
-  requestAnimationFrame(()=>{
-    if(location.hash!==hash||byId("public").hidden)return;
-    if(target)target.scrollIntoView({behavior,block:"start"});
-    else window.scrollTo({top:0,behavior});
-  });
-}
+const {refreshMotion,scrollPublicAnchor,motionPreference}=createMotionView();
 // Presentation-only project filters never change the stored inventory.
 function filterProjectRows(){
   const query=byId("project-search").value.trim().toLowerCase();
@@ -405,43 +371,10 @@ function fillSiteForm(){
   updateHeroPreview();markClean(siteForm);renderContentPreview();
 }
 function renderContentPreview(){
-  const preview=byId("site-preview-content");
-  if(LOCAL_MODE&&!authenticated){preview.replaceChildren();return;}
-  const data=Object.fromEntries(editorData(siteForm));
-  // Create the preview once; update text and visibility without replacing images
-  // or rebuilding the entire preview on every keystroke.
-  function field(tag,key,className){const el=node(tag,"",className);el.dataset.previewField=key;return el;}
-  if(!preview.firstElementChild){
-    const hero=node("div",undefined,"preview-hero");
-    const image=node("div",undefined,"preview-photo media-preview art-hero");image.setAttribute("aria-hidden","true");
-    const copy=node("div",undefined,"preview-copy");
-    copy.append(field("small","brand"),field("p","heroEyebrow","eyebrow"),field("h3","heroTitle"),field("p","heroDescription"),field("span","heroButton","preview-cta"),node("small","","preview-thumbnails"));
-    hero.append(image,copy);
-    const collection=node("section",undefined,"preview-chapter preview-collection");
-    const art=node("div",undefined,"media-preview art-interior");art.setAttribute("aria-hidden","true");
-    collection.append(field("p","collectionEyebrow","eyebrow"),field("h3","collectionTitle"),field("p","collectionTagline","preview-tagline"),field("p","collectionDescription"),art);
-    const consultation=node("section",undefined,"preview-chapter preview-consultation");
-    consultation.append(field("p","consultationEyebrow","eyebrow"),field("h3","consultationTitle"),field("p","consultationDescription"),node("span","Sample enquiry form","preview-cta"));
-    preview.append(hero,collection,consultation,field("small","footer","preview-footer"));
-  }
-  for(const el of preview.querySelectorAll("[data-preview-field]")){
-    const value=data[el.dataset.previewField]||"";
-    if(el.textContent!==value)el.textContent=value;
-  }
-  const image=preview.querySelector(".preview-photo");
-  const key=data.heroImage;
-  const cls=MEDIA_KEYS.includes(key)?"art-"+key:"art-hero";
-  if(!image.classList.contains(cls))setImageClass(image,cls);
-  attachUpload(image,key,true);
-  const thumbs=preview.querySelector(".preview-thumbnails");
-  const titles=items.filter(p=>p.status==="published").slice(0,3).map(p=>p.title).join(" · ");
-  thumbs.hidden=data.heroPreviews!=="show"||!titles;
-  if(thumbs.textContent!==titles)thumbs.textContent=titles;
-  const collection=preview.querySelector(".preview-collection"),consultation=preview.querySelector(".preview-consultation");
-  collection.querySelector(".media-preview").hidden=data.collectionArtwork!=="show";
-  const first=data.sectionOrder==="consultation-first"?consultation:collection;
-  const second=first===collection?consultation:collection;
-  if(first.nextElementSibling!==second)preview.insertBefore(first,second);
+  updateContentPreview({
+    preview:byId("site-preview-content"),data:Object.fromEntries(editorData(siteForm)),
+    items,allowed:!LOCAL_MODE||authenticated,node,setImageClass,attachUpload
+  });
 }
 const cleanForms=new Map();
 let unloadGuard=false;
@@ -534,91 +467,16 @@ leadForm.elements.namedItem("projectId").addEventListener("change",()=>{
     byId("lead-feedback").textContent="";
   }
 });
-// Derived business views: the saved project and enquiry collections remain authoritative.
-const campaignForm=byId("campaign-builder");
-let generatedCampaign=null;
-function clearCampaignLink(){
-  generatedCampaign=null;byId("campaign-result").hidden=true;byId("campaign-url").value="";
-  byId("campaign-test").removeAttribute("href");byId("campaign-matches").textContent="";
-}
-function businessStat(label,value,href){
-  const el=node(href?"a":"div",undefined,"stat business-stat");
-  if(href)el.href=href;
-  el.append(node("strong",String(value)),node("span",label,"muted"));
-  return el;
-}
-function editFromBusiness(id){
-  if(!openEditor(id))return;
-  location.hash="#admin";
-  requestAnimationFrame(()=>form.elements.namedItem("title").focus());
-}
-byId("overview-new").addEventListener("click",()=>editFromBusiness(null));
-function renderBusinessWorkspace(){
-  const allowed=!LOCAL_MODE||authenticated;
-  const overview=byId("overview-stats"),recent=byId("overview-recent"),rows=byId("campaign-rows"),stats=byId("campaign-stats");
-  for(const el of [overview,recent,rows,stats])el.replaceChildren();
-  const select=campaignForm.elements.namedItem("projectId");
-  const previous=select.value;
-  select.replaceChildren(new Option("Choose a property",""));
-  if(!allowed){clearCampaignLink();campaignForm.reset();byId("campaign-feedback").textContent="";return;}
-  const published=items.filter(p=>p.status==="published"),linked=items.filter(p=>p.landingUrl),active=linked.filter(p=>p.status==="published");
-  const counts=leadCounts(leads),campaignCounts=campaignCountsByProject(leads);
-  overview.append(businessStat("Published properties",published.length,"#admin"),businessStat("Draft properties",items.length-published.length,"#admin"),businessStat("Published linked campaigns",active.length,"#admin/campaigns"),businessStat("New enquiries",counts.new,"#admin/leads"));
-  const projectsById=new Map(items.map(item=>[item.id,item]));
-  for(const lead of [...leads].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5)){
-    const entry=node("div",undefined,"overview-recent-entry");
-    entry.append(node("strong",lead.topic),node("small",leadProjectTitle(lead,projectsById)+" · "+new Date(lead.createdAt).toLocaleDateString(),"muted"),node("span",lead.status,"muted"));recent.append(entry);
+const businessView=createBusinessView({
+  byId,node,localMode:LOCAL_MODE,canAccess:()=>!LOCAL_MODE||authenticated,
+  getRecords:()=>({items,leads}),publicPath,
+  editFromBusiness(id){
+    if(!openEditor(id))return;
+    location.hash="#admin";
+    requestAnimationFrame(()=>form.elements.namedItem("title").focus());
   }
-  if(!leads.length)recent.append(node("p","No enquiries yet.","empty-state"));
-  stats.append(businessStat("Published links",active.length),businessStat("Draft links",linked.length-active.length),businessStat("Unlinked properties",items.length-linked.length));
-  for(const item of items){
-    const row=node("article",undefined,"campaign-entry");row.dataset.projectId=item.id;
-    const title=node("div",undefined,"campaign-title");
-    title.append(node("h3",item.title),node("span",item.status==="draft"?"Draft":item.landingUrl?"Published link":"Not linked","publication "+(item.status==="published"&&item.landingUrl?"published":"draft")));
-    const actions=node("div",undefined,"actions");
-    const edit=node("button","Edit property","secondary");edit.type="button";edit.setAttribute("aria-label","Edit campaign for "+item.title);edit.addEventListener("click",()=>editFromBusiness(item.id));actions.append(edit);
-    if(item.status==="published"&&item.landingUrl){
-      const link=node("a","Open campaign","button secondary");link.setAttribute("aria-label","Open campaign: "+item.title);link.href=LOCAL_MODE?publicPath("campaigns",item.slug):item.landingUrl;
-      if(!LOCAL_MODE&&item.landingUrl.startsWith("https://")){link.target="_blank";link.rel="noopener noreferrer";}
-      actions.append(link);
-    }
-    const metrics=campaignCounts.get(item.id)||{total:0,new:0};
-    row.append(title,node("p",item.landingUrl?(item.landingUrl==="./landing-demo.html"?"Bundled sample landing page":item.landingUrl):"No landing page assigned","muted campaign-destination"),node("p",metrics.total+" tagged enquiries · "+metrics.new+" new","muted"),actions);rows.append(row);
-  }
-  if(!items.length)rows.append(node("p","Create a property to link its campaign.","empty-state"));
-  for(const item of active)select.add(new Option(item.title,item.id));
-  if(active.some(item=>item.id===previous))select.value=previous;
-  campaignForm.querySelector('button[type="submit"]').disabled=active.length===0;
-  if(generatedCampaign){
-    const item=active.find(item=>item.id===generatedCampaign.projectId);
-    if(!item||item.slug!==generatedCampaign.slug||item.landingUrl!==generatedCampaign.landingUrl||select.value!==item.id)clearCampaignLink();
-    else updateCampaignMatches();
-  }
-}
-function updateCampaignMatches(){
-  if(!generatedCampaign)return;
-  const counts=campaignLeadCounts(leads,generatedCampaign.projectId,generatedCampaign.labels);
-  byId("campaign-matches").textContent=counts.total+" saved enquiries with this project and all three matching labels · "+counts.new+" new";
-}
-campaignForm.addEventListener("input",()=>{clearCampaignLink();byId("campaign-feedback").textContent="";});
-campaignForm.addEventListener("change",()=>{clearCampaignLink();byId("campaign-feedback").textContent="";});
-campaignForm.addEventListener("submit",event=>{
-  event.preventDefault();if(LOCAL_MODE&&!authenticated)return;
-  const data=Object.fromEntries(new FormData(campaignForm));
-  const item=items.find(p=>p.id===data.projectId);
-  const labels=Object.fromEntries(UTM_FIELDS.map(key=>[key,data[key].trim()]));
-  try{
-    const url=campaignEnquiryUrl(location.href,item,labels);
-    generatedCampaign={projectId:item.id,slug:item.slug,landingUrl:item.landingUrl,labels};
-    byId("campaign-url").value=url;byId("campaign-test").href=url;byId("campaign-result").hidden=false;updateCampaignMatches();
-    byId("campaign-feedback").textContent="Link generated. No advertising service contacted.";
-  }catch(error){clearCampaignLink();byId("campaign-feedback").textContent=error.message;}
 });
-byId("campaign-copy").addEventListener("click",async()=>{
-  const input=byId("campaign-url");if(!generatedCampaign)return;
-  try{await navigator.clipboard.writeText(input.value);byId("campaign-feedback").textContent="Link copied.";}
-  catch{input.focus();input.select();byId("campaign-feedback").textContent="Select and copy the URL manually.";}
-});
+function renderBusinessWorkspace(){businessView.render();}
 function renderLeadStats(){
   const counts=leadCounts(leads);
   const summary=byId("lead-stats");summary.replaceChildren();
