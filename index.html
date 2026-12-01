@@ -26,7 +26,7 @@
 <main id="project-detail" hidden><section class="section"><a href="#projects">← All properties</a><article id="detail-content"></article></section></main>
 <main id="admin" hidden>
 <section class="section"><p class="eyebrow" id="admin-mode">Content operations / Demo mode</p><h1 class="admin-title">CMS workspace</h1><p id="admin-description">Manage website content and property publishing in this browser.</p>
-<div id="login-panel" class="panel site-settings" hidden><h2>Admin login</h2><p>Use the local server admin secret.</p><form id="login-form"><label>Admin secret<input name="token" type="password" required maxlength="512" autocomplete="current-password"></label><button type="submit">Sign in</button></form><p id="login-feedback" role="status"></p></div>
+<div id="login-panel" class="panel site-settings" hidden><h2>Admin login</h2><p>Use the local server admin secret.</p><form id="login-form" method="post" action="/api/auth/login"><label>Admin secret<input name="token" type="password" required maxlength="512" autocomplete="current-password"></label><button type="submit">Sign in</button></form><p id="login-feedback" role="status"></p></div>
 <div id="admin-content"><div class="actions" id="session-actions" hidden><button type="button" id="logout" class="secondary">Sign out</button></div>
 <nav class="admin-nav" aria-label="CMS sections"><a href="#admin" id="projects-tab">Projects</a><a href="#admin/settings" id="settings-tab">Website settings</a><a href="#admin/leads" id="leads-tab">Leads</a></nav>
 <div id="projects-admin"><p class="muted">Drafts are not shown on the website. Add an optional campaign link in each project; there is no separate publishing workflow. Published property URLs reflect the active data source.</p>
