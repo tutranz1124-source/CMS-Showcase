@@ -77,7 +77,8 @@ class ContentApiTests(unittest.TestCase):
                 self.assertEqual([p["id"] for p in other.get("/api/projects").json()], ["p2"])
                 self.assertEqual(other.get("/api/settings").status_code, 200)
         with sqlite3.connect(path) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("SELECT coverImage, coverAlt FROM projects WHERE id = ?", ("p2",)).fetchone(), ("auto", ""))
 
 
 if __name__ == "__main__":
