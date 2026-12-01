@@ -43,7 +43,23 @@ def initialize(path: Path):
             )""")
             db.executemany("INSERT INTO projects VALUES (?,?,?,?,?,?,?,?,?)", SEED)
             db.execute("PRAGMA user_version = 1")
-        elif version != 1:
+            version = 1
+        if version == 1:
+            # Separate singleton documents for settings; never reseed existing projects.
+            db.execute("""CREATE TABLE cms_settings (
+                key TEXT PRIMARY KEY CHECK(key IN ('site','tracking')),
+                value TEXT NOT NULL
+            )""")
+            db.execute("""CREATE TABLE leads (
+                id TEXT PRIMARY KEY, createdAt INTEGER NOT NULL,
+                projectId TEXT NOT NULL, projectTitle TEXT NOT NULL,
+                topic TEXT NOT NULL, source TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('new','contacted','closed')),
+                note TEXT NOT NULL, attribution TEXT NOT NULL
+            )""")
+            # Keep historical project snapshots even after project deletion.
+            db.execute("PRAGMA user_version = 2")
+        elif version != 2:
             raise RuntimeError("Unsupported database schema version")
 
 

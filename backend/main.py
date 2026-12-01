@@ -1,4 +1,4 @@
-"""Local-only project API. No frontend or live tracking is served in CMS-04A."""
+"""Local-only CMS API. No frontend or live tracking is served yet."""
 from contextlib import asynccontextmanager
 import hmac
 import os
@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .content_routes import content_router
 from .db import FIELDS, available_slug, connection, initialize
 from .models import Project, ProjectInput
 
@@ -27,7 +28,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         initialize(path)
         yield
 
-    app = FastAPI(title="CMS Showcase API", version="0.4.0", lifespan=lifespan)
+    app = FastAPI(title="CMS Showcase API", version="0.4.1", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
     bearer = HTTPBearer(auto_error=False)
 
@@ -96,4 +97,5 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 raise HTTPException(404, "Project not found")
         return Response(status_code=204)
 
+    app.include_router(content_router(path, admin))
     return app

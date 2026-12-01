@@ -54,3 +54,21 @@ $env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(sec
 Open http://127.0.0.1:8000/docs for the interactive API. Authorize with the token held in the shell environment; do not commit or expose it. Use a new random token for local development. No default credential, no CORS, no public deployment. Optional CMS_DB_PATH changes the SQLite location. The database is seeded once and is excluded from version control.
 
 Run the prepared integration tests with `python -m pip install -r backend/requirements-dev.txt` and `python -m unittest discover -s tests -v` in the environment. Tests use temporary databases. Tests have been authored but not executed against the committed backend yet. Next: settings/leads storage and server-side session authentication, then frontend integration. No claim of production readiness.
+
+
+## CMS-04B — settings and synthetic leads API
+
+The same SQLite database now migrates from schema 1 to 2 transactionally, preserving existing projects. New databases migrate through both versions. Website settings and tracking configuration are independent singleton records; no live tracking is activated. PUT replaces a settings document (omitted fields receive defaults). Tracking settings and lead administration require the existing bearer token.
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| GET | /api/settings | Public |
+| PUT | /api/admin/settings | Admin |
+| GET, PUT | /api/admin/tracking | Admin |
+| POST | /api/leads | Public synthetic enquiry only |
+| GET, DELETE | /api/admin/leads | Admin |
+| PUT | /api/admin/leads/{id} | Admin |
+
+Lead intake accepts only predefined topics, a published project ID (or general enquiry), source labels and bounded UTM labels. The server generates identity, time, status and the project-title snapshot. No email, name or phone fields. Admin updates are limited to status and fictional notes; historical leads survive deletion of a project. The 500-lead cap is enforced inside the write transaction. The public response contains only the generated ID and initial status. Clear leads is independent of project and settings data.
+
+This remains a local development API, not an internet-facing intake service. No rate limiter or CAPTCHA is provided, and source/UTM values are unverified client-supplied labels. Frontend integration and session authentication are pending. Six additional integration test methods cover authorization, validation, persistence, migration and lead workflows; authored, not yet executed.
