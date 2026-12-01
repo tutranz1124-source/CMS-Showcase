@@ -1,17 +1,15 @@
 # Photography and motion
 
-All displayed properties and branding are fictional. Stock photographs are decorative examples, not images of the named properties or offers of sale. Do not imply endorsement by the pictured property owners, photographer or Pexels.
+All properties, brand names and listings are fictional. Images are illustrative stock material, not photographs of the named fictional developments or offers for sale. No endorsement is implied.
 
-## Photo credits
+## Current image selection
 
-- **Canopy / hero:** Max Vakhtbovych, [original photo](https://www.pexels.com/photo/exterior-of-modern-house-with-glass-doors-and-panoramic-windows-7031607/) ([image URL](https://images.pexels.com/photos/7031607/pexels-photo-7031607.jpeg?auto=compress&dpr=1&h=750&w=1260)).
-- **Meridian / garden:** Max Vakhtbovych, [original photo](https://www.pexels.com/photo/modern-house-exterior-7587880/) ([image URL](https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&dpr=1&h=750&w=1260)).
-- **Studio / facade:** Max Vakhtbovych, [original photo](https://www.pexels.com/photo/modern-house-exterior-design-8134821/) ([image URL](https://images.pexels.com/photos/8134821/pexels-photo-8134821.jpeg?auto=compress&dpr=1&h=750&w=1260)).
+- **Hero / campaign:** Alexander F Ungerer, [original photo](https://www.pexels.com/photo/photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool-20702842/) — [CDN image](https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260).
+- **The Canopy:** Темур Сапрыкин, [original photo](https://www.pexels.com/photo/brown-concrete-house-with-garden-on-frontage-8667699/) — [CDN image](https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260).
+- **Meridian House:** Brett Sayles, [original photo](https://www.pexels.com/photo/modern-multistage-building-near-water-7009248/) — [CDN image](https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000).
+- **Studio Quarter:** Maks057Kh, [original photo](https://www.pexels.com/photo/modern-architectural-building-with-concrete-facade-28405903/) — [CDN image](https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000).
+- **Consultation:** Zhengchen Bao, [original photo](https://www.pexels.com/photo/interior-of-a-modern-living-room-26796815/) — [CDN image](https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260).
 
-Each photo was checked on its original Pexels page, where it was marked free to use. [Pexels license](https://www.pexels.com/license/) permits website use without mandatory attribution; credit is included voluntarily. These photographs are licensed stock, not necessarily public domain or copyright-free. The app does not claim ownership or offer the images as standalone downloads.
+The source listings identify these as free stock photos. See [Pexels license](https://www.pexels.com/license/). Free licensed use is not public-domain status; attribution is supplied voluntarily. Do not redistribute the unmodified images as a standalone collection or imply endorsement. The images are used as design context, not real property evidence.
 
-## Delivery and fallback
-
-The static edition uses the exact Pexels image URLs with the existing bundled SVG illustrations underneath. Direct downloads in the editing environment failed, so the photos are not vendored in the repository. An unavailable CDN leaves the local illustration visible. No new scripts, analytics or image-hosting service. The local FastAPI edition, including the standalone campaign, uses the local mode marker and existing self-only CSP; it does not request the stock images. The image credits are links, not tracking scripts. If self-hosting the photographs later, retain their source/license records and use optimized copies.
-
-CSS-only short entrance transitions and hover motion, limited to supported pointer devices where appropriate, with prefers-reduced-motion support. No autoplay, looping animation, or change to data schema or workflow. The browser smoke test intentionally blocks the image CDN so functional tests remain offline; it checks the layered fallback and reduced-motion CSS. Corrected the prior ambiguous Website navigation locator. New CI/deployment status must be checked against this commit.
+The static demo references the Pexels CDN and retains the bundled SVG fallback for each scene. Source pages and image links were checked during selection; successful delivery of every image in the live browser has not been verified. The local edition stays offline-capable and uses only bundled illustrations. The earlier photo set is recorded in git history. CSS-only motion respects reduced-motion preferences.

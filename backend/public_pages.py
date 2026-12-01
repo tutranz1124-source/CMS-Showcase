@@ -36,7 +36,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=atelier-3">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
@@ -75,9 +75,9 @@ def project_page(path, slug, request):
         campaign = f'<a class="button secondary" href="{href}">Explore campaign</a>'
     content = f"""<article><p class="eyebrow">The collection</p>
 <h1 class="admin-title">{escape(project.title)}</h1>
-<p class="muted">{escape(project.location)}</p>
+<p class="detail-location">{escape(project.location)}</p>
 <div class="property-art detail-art {art_class(project)}" aria-hidden="true"></div>
-<p>{escape(project.description)}</p>
+<p class="detail-description">{escape(project.description)}</p>
 <div class="actions"><a class="button" href="{consult}">Request sample consultation</a>{campaign}</div>
 </article>"""
     return page_response(site.brand, project.seoTitle or project.title + " — " + site.brand,

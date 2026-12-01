@@ -118,6 +118,10 @@ byId("reset").addEventListener("click",()=>{
   if(!confirm("Replace this browser\'s project demo data with fictional defaults?"))return;
   const saved=persist(fresh());openEditor(null);byId("feedback").textContent=saved?"Demo reset.":warning;
 });
+byId("skip-content").addEventListener("click",()=>{
+  const active=document.querySelector("main:not([hidden])");
+  if(active)active.focus();
+});
 function route(){
   const navigated=ready&&lastRenderedHash!==location.hash;
   if(ready)lastRenderedHash=location.hash;
@@ -137,10 +141,10 @@ function route(){
   const content=byId("detail-content");content.replaceChildren();
   const project=detail?publishedProject(items,location.hash.slice(9)):null;
   if(detail){const item=project;
-    if(item){const art=node("div",undefined,"property-art detail-art "+artClass(item));art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
+    if(item){const art=node("div",undefined,"property-art detail-art "+artClass(item));art.setAttribute("aria-hidden","true");content.append(node("p","The collection","eyebrow"),node("h1",item.title,"admin-title"),node("p",item.location,"detail-location"),art,node("p",item.description,"detail-description"));
       const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
-      if(landing){const campaign=node("a","Explore campaign","button");campaign.href=LOCAL_MODE?publicPath("campaigns",item.slug):landing;
+      if(landing){const campaign=node("a","Explore campaign","button secondary");campaign.href=LOCAL_MODE?publicPath("campaigns",item.slug):landing;
         if(LOCAL_MODE){content.append(campaign,node("p","Campaign page hosted by the local CMS.","muted"));}
         else if(landing.startsWith("https://")){campaign.target="_blank";campaign.rel="noopener noreferrer";content.append(campaign,node("p","Opens the external campaign website in a new tab.","muted"));}
         else{content.append(campaign,node("p","Bundled fictional campaign page.","muted"));}
@@ -161,8 +165,9 @@ function route(){
       else window.scrollTo(0,0);
     }
   }
+  const activeNav=admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":detail||location.hash==="#projects"?"#projects":"#public";
   document.querySelectorAll(".topbar nav a").forEach(a=>{
-    if(a.getAttribute("href")===(admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":"#public"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+    if(a.getAttribute("href")===activeNav)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
   });
 }
 // Independent keys keep website settings and project reset operations isolated.

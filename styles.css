@@ -173,13 +173,12 @@ button,.button{border-radius:4px}
 @media(max-width:850px){#admin-content{grid-template-columns:minmax(0,1fr);gap:1rem}.admin-toolbar{position:static;min-height:0;gap:.5rem;padding:.8rem}.sidebar-brand{padding:0 .3rem .6rem}.sidebar-label{display:none}.admin-toolbar .admin-nav{flex-direction:row;flex-wrap:wrap}.sidebar-return{padding:.3rem}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero-copy{padding:3rem 5%}.hero-image{min-height:340px}}
 @media(max-width:480px){.hero-copy{padding:2.5rem 5%}.hero h1{font-size:clamp(2.7rem,11vw,4rem)}.hero-image{min-height:240px}.hero-actions .button{font-size:.83rem}.record{flex-wrap:wrap;align-items:flex-start}.record-info{flex:1 1 50%;min-width:0}.record-thumb{flex-basis:46px;width:46px;height:42px}.record .secondary{margin-left:0}.admin-nav a{font-size:.8rem;padding:.65rem .45rem}.property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:220px}.public-detail .detail-art,#project-detail .detail-art{height:240px}}
 
-/* Licensed stock photography is used only in the public static edition.
-   The second background layer is the bundled offline illustration. */
-html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:linear-gradient(180deg,#30291d08,#30291d1c),url("https://images.pexels.com/photos/7031607/pexels-photo-7031607.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg");background-position:center,center,center;background-size:cover;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:url("https://images.pexels.com/photos/7031607/pexels-photo-7031607.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-meridian,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-meridian{background-image:url("https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-studio,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-studio{background-image:url("https://images.pexels.com/photos/8134821/pexels-photo-8134821.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-studio.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{background-image:url("https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+/* Licensed photography, static edition only; local fallback remains offline. */
+html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:url("https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg");background-position:center,center;background-size:cover;background-repeat:no-repeat}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:url("https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-meridian,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-meridian{background-image:url("https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000"),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-studio,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-studio{background-image:url("https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000"),url("./architecture-studio.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{background-image:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
 .image-disclosure{color:#66695a;font-size:.76rem;margin:-.7rem 0 1.25rem;max-width:76ch}
 .image-credit{display:block;margin-top:.65rem;color:#66695a}
 .image-credit a{text-underline-offset:3px}
@@ -287,3 +286,115 @@ html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{backg
   #public .editorial-contact .consultation-layout{grid-template-columns:minmax(0,1fr);gap:1.4rem}
   #public .editorial-contact .consultation-intro:before{height:145px;margin-bottom:.5rem}
 }
+
+
+/* Atelier component refinement — shared tokens and carefully scoped presentation. */
+:root{--paper:#f5f1e9;--surface:#fdfbf5;--ink:#292a24;--green:#455037;--line:#d5d0c4;--focus:#866735;--muted:#626454}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.skip-link{position:fixed;top:.6rem;left:.6rem;z-index:30;transform:translateY(-180%);background:var(--surface);color:var(--ink);border:1px solid var(--focus)}
+.skip-link:focus{transform:none}
+.topbar{border-bottom:1px solid var(--line);gap:1.5rem}
+.topbar .brand{font-size:clamp(1.15rem,2vw,1.5rem);letter-spacing:.055em}
+.topbar .brand small{font-size:.58rem;letter-spacing:.2em;color:#626454}
+.topbar nav{gap:clamp(.8rem,2vw,2rem)}
+.topbar nav a{position:relative;font-size:.83rem;font-weight:500;letter-spacing:.01em}
+.topbar nav a:not(.workspace-link)[aria-current=page]{text-decoration:none}
+.topbar nav a:not(.workspace-link)[aria-current=page]:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#68714e}
+.topbar nav .workspace-link{border-radius:2px;padding:.7rem 1rem}
+.notice{background:#e7e6db;color:#4d5243;padding:.55rem max(4%,calc((100% - 1320px)/2))}
+#public .editorial-hero{padding-top:clamp(1.3rem,3vw,3.25rem)}
+#public .editorial-hero .hero-copy{padding-right:clamp(1.5rem,4vw,4.5rem)}
+#public .editorial-figure .hero-image{background-position:center 52%,center}
+#public .editorial-figure figcaption{font-size:.66rem;letter-spacing:.12em}
+.caption-dash{color:#93927e}
+#public .editorial-collection{padding-top:clamp(2rem,4vw,4.5rem)}
+#public .project-index{letter-spacing:.1em;font-size:.7rem}
+#public .property-copy h3{margin:.85rem 0 .65rem}
+#public .editorial-collection .property-copy .button{text-decoration:none;border-bottom:1px solid #8d9277;min-height:38px;padding:.35rem 0 .15rem}
+#public .editorial-collection .property-copy .button:after{margin-left:.5em}
+#public .editorial-contact .consultation-intro:before{height:clamp(170px,21vw,290px);width:min(100%,32rem);background-position:center 56%,center}
+#public .editorial-contact .consultation-panel{position:relative}
+#public .editorial-contact .consultation-panel>.eyebrow{margin:0 0 .55rem;font-size:.65rem}
+#public .editorial-contact .consultation-panel h2{margin-top:0}
+#public .editorial-contact .consultation-panel form{display:grid;gap:.9rem}
+#public .editorial-contact .consultation-panel label{margin:0;gap:.35rem}
+#public .editorial-contact .consultation-panel .muted{margin:0}
+#public .editorial-contact .consultation-panel .muted:empty{display:none}
+#public .editorial-contact .consultation-panel #lead-form button{margin-top:.25rem}
+.site-footer{background:#e9e5da;color:var(--ink);padding:clamp(2rem,4vw,3.75rem) max(5%,calc((100% - 1300px)/2)) 1.25rem;border:0}
+.footer-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem 3rem}
+.footer-identity{min-width:0;max-width:36rem}
+.footer-identity #footer-brand{font:400 clamp(1.4rem,2.5vw,2.2rem)/1.2 Georgia,serif;letter-spacing:.05em;overflow-wrap:anywhere}
+.footer-identity p{font-size:.85rem;line-height:1.6;color:#5d6052;margin:.75rem 0 0;overflow-wrap:anywhere}
+.footer-nav{display:flex;flex-wrap:wrap;gap:.65rem 1.6rem;font-size:.83rem}
+.footer-nav a{text-decoration:none;border-bottom:1px solid #a6a791;padding-bottom:.15rem}
+.footer-fineprint{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65rem 2rem;border-top:1px solid #d0cabc;margin-top:2.2rem;padding-top:1rem;color:#5d6052}
+.footer-fineprint .image-credit{margin:0}
+.public-detail .section,#project-detail .section{max-width:1180px;padding-top:clamp(2rem,5vw,4.5rem)}
+.public-detail .back-link,#project-detail .back-link{display:inline-block;font-size:.8rem;text-decoration:none;border-bottom:1px solid #9c9f86;margin-bottom:1.75rem;padding-bottom:.2rem}
+.public-detail article>h1,#detail-content>h1{font:400 clamp(2.8rem,6vw,5.4rem)/1.03 Georgia,serif;letter-spacing:-.05em;margin:.65rem 0;overflow-wrap:anywhere}
+.public-detail article>.eyebrow,#detail-content>.eyebrow{font-size:.7rem;margin:0;color:var(--muted)}
+.detail-location{font-size:.8rem;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:1rem 0 1.5rem}
+.public-detail .detail-art,#project-detail .detail-art{height:clamp(260px,47vw,560px);border-radius:0;margin:1.5rem 0 2rem}
+.detail-description{font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.75;max-width:60ch;margin:0 0 1.5rem;overflow-wrap:anywhere}
+.public-detail .actions,#detail-content .actions{gap:.6rem}
+#detail-content>.button{margin:0 .6rem .5rem 0}
+#detail-content>.muted{font-size:.78rem}
+.campaign-page .hero{background:#eee9de}
+.campaign-page .hero-copy{padding:clamp(2rem,5vw,5rem)}
+.campaign-page .hero-copy h1{font:400 clamp(3rem,5.5vw,5.8rem)/1.02 Georgia,serif;letter-spacing:-.055em}
+.campaign-concept h2{font-size:clamp(2.2rem,4.2vw,4rem);letter-spacing:-.045em}
+.campaign-concept .cards{border-top:1px solid var(--line);gap:clamp(1rem,3vw,3rem);padding-top:1.5rem}
+.campaign-concept .property{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:1rem 0 1.5rem}
+.campaign-concept .property h3{font:400 1.7rem/1.15 Georgia,serif;margin:.7rem 0}
+.campaign-concept .property p:not(.eyebrow){color:var(--muted);margin:0}
+#admin{background:#f1f0e9}
+#admin .admin-toolbar{background:#3e4732;border-radius:8px;padding:1rem;min-height:360px}
+#admin .admin-nav a{display:flex;align-items:center;gap:.55rem;font-size:.83rem}
+#admin .admin-nav a:before{content:"";display:block;flex:0 0 6px;width:6px;height:6px;border:1px solid #c0c4a9;border-radius:50%}
+#admin .admin-nav a[aria-current=page]:before{background:#e0e4ce;border-color:#e0e4ce}
+#admin .admin-nav a[aria-current=page]{background:#636e4c}
+#admin .stat{position:relative;padding:1.1rem 1.2rem;box-shadow:none}
+#admin .stat strong{font-variant-numeric:tabular-nums}
+#admin .stat .muted{font-size:.78rem}
+#admin .panel{box-shadow:0 1px 4px #27271d0b;border:1px solid #dedbd0;border-radius:8px}
+#admin .panel-head{border-bottom:1px solid #e0ddd2;padding-bottom:.8rem;margin-bottom:.35rem;align-items:center}
+#admin .panel-head h2{margin:0}
+#admin .record{padding:.85rem 0}
+#admin .record:last-child{border-bottom:0}
+#admin .record-thumb{border:1px solid #d8d5c8}
+#admin .record-heading strong{font-size:.9rem;line-height:1.4}
+#admin .record-info a{font-size:.76rem;color:#4a5a39}
+#admin .publication{border-radius:999px;line-height:1.6;font-size:.7rem}
+#admin .editor-panel>.eyebrow{font-size:.65rem;color:#72745f;margin:0 0 .35rem}
+#admin form label{font-size:.81rem;gap:.3rem;color:#34372d}
+#admin input,#admin textarea,#admin select{border-color:#c7cab9;border-radius:5px;font-size:.88rem;min-height:42px;background:#fffefa}
+#admin textarea{line-height:1.55}
+#admin input:focus,#admin select:focus,#admin textarea:focus{border-color:#75825d}
+#admin .landing-fields{border:1px solid #d9dacd;border-radius:6px;padding:.85rem}
+#admin .landing-fields summary{font-size:.82rem;font-weight:600;min-height:32px}
+#admin .landing-fields[open] summary{margin-bottom:.6rem}
+#admin .site-settings{max-width:840px}
+#admin .site-settings fieldset{border:1px solid #dfded4;border-radius:6px}
+#admin .site-settings legend{font-size:.82rem;font-weight:600;padding:0 .5rem}
+#admin .lead-stat{background:#f5f5ed;border:1px solid #dcdfd1;border-radius:6px}
+#admin .lead-entry{border:1px solid #e0ddd2;border-radius:6px;margin:.8rem 0;padding:.95rem}
+#admin .lead-title{margin:.05rem 0 .3rem;font-size:.95rem}
+#admin .lead-entry>.muted{margin:.35rem 0 .85rem;font-size:.77rem}
+#admin .feedback:not(:empty){border-radius:5px;font-size:.83rem;overflow-wrap:anywhere}
+#admin .maintenance{border:0;padding:.75rem 0}
+#admin .secondary.danger{border-color:#c9a69c;color:#943d32}
+#admin button,#admin .button{border-radius:5px;font-size:.83rem}
+@media(prefers-reduced-motion:no-preference){
+  .topbar nav a:after,.footer-nav a{transition:opacity .18s ease,border-color .18s ease}
+  .property-copy .button:after{transition:transform .24s ease}
+  #admin input,#admin select,#admin textarea{transition:border-color .18s ease,background-color .18s ease}
+  @media(hover:hover) and (pointer:fine){
+    .topbar nav a:hover,.footer-nav a:hover{color:#596640}
+    .topbar nav .workspace-link:hover{color:#fff}
+    #admin .record:hover{background:#f8f8f0}
+  }
+}
+@media(max-width:850px){#admin .admin-toolbar{min-height:0}#admin .stat{padding:.85rem}.footer-inner{flex-wrap:wrap}.topbar nav{gap:.7rem 1rem}}
+@media(max-width:680px){#public .editorial-hero .hero-copy{padding-right:0}#public .editorial-contact .consultation-intro:before{height:165px}.footer-nav{gap:.7rem 1rem}.footer-fineprint{margin-top:1.4rem}.campaign-concept .cards{grid-template-columns:1fr}}
+@media(max-width:420px){#admin .stat{padding:.6rem}#admin .record{gap:.55rem}#admin .record-info{flex-basis:50%}.topbar nav a{font-size:.78rem}.topbar nav .workspace-link{padding:.55rem .65rem}.footer-nav{font-size:.78rem}}
