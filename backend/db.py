@@ -5,7 +5,7 @@ import sqlite3
 
 from .models import slugify
 
-FIELDS = ("title", "location", "description", "status", "slug", "landingUrl", "seoTitle", "seoDescription")
+FIELDS = ("title", "location", "description", "status", "slug", "landingUrl", "seoTitle", "seoDescription", "coverImage", "coverAlt")
 SEED = (
     ("p1", "The Canopy", "Garden District · Fictional", "A quiet residential collection built around open green spaces.", "published", "the-canopy", "./landing-demo.html", "", ""),
     ("p2", "Meridian House", "Riverside · Fictional", "Contemporary homes with a connection to the waterfront.", "published", "meridian-house", "", "", ""),
@@ -59,7 +59,13 @@ def initialize(path: Path):
             )""")
             # Keep historical project snapshots even after project deletion.
             db.execute("PRAGMA user_version = 2")
-        elif version != 2:
+            version = 2
+        if version == 2:
+            db.execute("ALTER TABLE projects ADD COLUMN coverImage TEXT NOT NULL DEFAULT 'auto' CHECK(coverImage IN ('auto','hero','canopy','meridian','studio','interior'))")
+            db.execute("ALTER TABLE projects ADD COLUMN coverAlt TEXT NOT NULL DEFAULT ''")
+            db.execute("PRAGMA user_version = 3")
+            version = 3
+        if version != 3:
             raise RuntimeError("Unsupported database schema version")
 
 

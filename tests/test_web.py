@@ -67,3 +67,21 @@ class WebTests(unittest.TestCase):
                 self.assertIn('href="https://example.com/campaign?a=1&amp;b=2"', r.text)
                 self.assertIn('rel="noopener noreferrer"', r.text)
                 self.assertNotIn("location", r.headers)
+
+    def test_media_selection_persistence_and_validation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/"cms.sqlite3"
+            auth = {"Authorization": "Bearer "+"x"*40}
+            with TestClient(create_app(path, "x"*40), base_url="http://localhost") as client:
+                data = client.get("/api/projects/the-canopy").json()
+                project_id = data.pop("id")
+                self.assertEqual(data["coverImage"], "auto")
+                data.update(coverImage="interior", coverAlt='A room "with light"')
+                self.assertEqual(client.put("/api/admin/projects/"+project_id, json=data, headers=auth).status_code, 200)
+                self.assertIn('art-interior" role="img" aria-label="A room &quot;with light&quot;"', client.get("/projects/the-canopy").text)
+                self.assertEqual(client.put("/api/admin/projects/"+project_id, json={**data, "coverImage": "https://example.com/a.jpg"}, headers=auth).status_code, 422)
+                settings = client.get("/api/settings").json()
+                self.assertEqual(client.put("/api/admin/settings", json={**settings, "heroImage": "meridian"}, headers=auth).status_code, 200)
+            with TestClient(create_app(path, "x"*40), base_url="http://localhost") as client:
+                self.assertEqual(client.get("/api/projects/the-canopy").json()["coverImage"], "interior")
+                self.assertEqual(client.get("/api/settings").json()["heroImage"], "meridian")

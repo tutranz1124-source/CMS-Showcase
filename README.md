@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: release candidate; runtime and deployment verification pending.** Implemented features are not a claim of production readiness.
+**Status: public static demo available; local backend is a portfolio edition.** V8 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 
@@ -14,12 +14,14 @@ A compact full-stack real estate CMS portfolio project inspired by business webs
 | Data | Browser localStorage | REST API + SQLite |
 | Administration | Open fictional demo | Single-admin session and CSRF |
 | Project URLs | Hash routes | Server-rendered /projects/{slug} |
-| Hosting | GitHub Pages candidate | Loopback-only FastAPI |
+| Hosting | GitHub Pages | Loopback-only FastAPI |
 | Data sharing | Same browser only | Local database |
 
 The static edition is an interactive showcase, not a secure CMS or shared website editor. Its changes are visible only in that browser. Never enter real customer information in either edition.
 
 ## Implemented workflows
+
+- Curated media catalog: choose from five image scenes for property covers and the homepage hero; optional cover descriptions; no file upload yet. Both editions persist validated selections.
 
 - Projects: create, edit, delete, draft/publish, stable unique slugs and public listings.
 - Website settings: editable branding, homepage copy, call-to-action and footer.
@@ -72,7 +74,7 @@ Python integration tests and browser tests use disposable storage. The static br
 
 ## Deployment
 
-Static demo only. Configure Settings → Pages → Source → GitHub Actions. After reviewing the release gates, manually run **CMS verification** on main with the publish option enabled. The deployment job requires the regression job to succeed and uploads only the allowlisted static artifact. See [release notes](docs/CMS-05F.md). No deployed URL is claimed yet.
+Static demo only. Configure Settings → Pages → Source → GitHub Actions. After reviewing the release gates, manually run **CMS verification** on main with the publish option enabled. The deployment job requires the regression job to succeed and uploads only the allowlisted static artifact. See [release notes](docs/CMS-05F.md). The repository currently also has an active Pages deployment; see the live demo above and Actions for the exact revision.
 
 ## Design decisions and limitations
 

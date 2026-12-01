@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .models import MediaKey
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
@@ -15,6 +17,7 @@ class SiteSettings(StrictModel):
     heroTitle: str = Field(default="Spaces for\nwhat's next.", min_length=1, max_length=100)
     heroDescription: str = Field(default="Discover a collection of thoughtfully imagined homes and urban destinations.", min_length=1, max_length=300)
     heroButton: str = Field(default="Explore properties", min_length=1, max_length=40)
+    heroImage: MediaKey = "hero"
     collectionEyebrow: str = Field(default="The collection", min_length=1, max_length=80)
     collectionTitle: str = Field(default="Featured properties", min_length=1, max_length=80)
     footer: str = Field(default="Fictional brand · Independent CMS portfolio project", min_length=1, max_length=160)

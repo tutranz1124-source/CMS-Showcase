@@ -5,6 +5,7 @@ const DEFAULT_SITE=Object.freeze({
   "heroTitle": "Spaces for\nwhat's next.",
   "heroDescription": "Discover a collection of thoughtfully imagined homes and urban destinations.",
   "heroButton": "Explore properties",
+  "heroImage": "hero",
   "collectionEyebrow": "The collection",
   "collectionTitle": "Featured properties",
   "footer": "Fictional brand · Independent CMS portfolio project"
@@ -27,5 +28,6 @@ function normalizeSiteSettings(input){
     if(typeof raw!=="string"||!raw.trim()||textLength(raw.trim())>max)throw new Error("Invalid setting: "+key);
     result[key]=raw.trim();
   }
+  result.heroImage=normalizeMediaKey(input.heroImage,DEFAULT_SITE.heroImage);
   return result;
 }

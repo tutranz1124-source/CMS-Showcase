@@ -7,7 +7,19 @@ function availableSlug(title,used){const base=slugify(title)||"project";let cand
 
 function requiredProjectText(value,max){return typeof value==="string"&&value.trim().length>0&&textLength(value)<=max;}
 
-function normalizeProjects(data){if(!Array.isArray(data))throw new Error("Invalid projects");const used=new Set(),ids=new Set();const fields={title:80,location:100,description:500};for(const item of data){if(!item||typeof item.id!=="string"||!item.id.trim()||ids.has(item.id)||!["draft","published"].includes(item.status)||!Object.entries(fields).every(([k,max])=>requiredProjectText(item[k],max)))throw new Error("Invalid project");ids.add(item.id);if(item.slug!==undefined){if(!validSlug(item.slug)||used.has(item.slug))throw new Error("Invalid or duplicate slug");used.add(item.slug);}}return data.map(item=>{const landingUrl=normalizeLandingUrl(item.landingUrl);const seo=normalizeProjectSeo(item);if(item.slug!==undefined)return {...item,landingUrl,...seo};const slug=availableSlug(item.title,used);used.add(slug);return {...item,slug,landingUrl,...seo};});}
+const MEDIA_KEYS=Object.freeze(["hero","canopy","meridian","studio","interior"]);
+function normalizeMediaKey(value,fallback,allowAuto=false){
+  if(value===undefined)return fallback;
+  if(!MEDIA_KEYS.includes(value)&&!(allowAuto&&value==="auto"))throw new Error("Invalid image selection");
+  return value;
+}
+function normalizeCover(item){
+  const coverImage=normalizeMediaKey(item.coverImage,"auto",true);
+  const coverAlt=item.coverAlt===undefined?"":item.coverAlt;
+  if(typeof coverAlt!=="string"||textLength(coverAlt.trim())>160)throw new Error("Invalid image description");
+  return {coverImage,coverAlt:coverAlt.trim()};
+}
+function normalizeProjects(data){if(!Array.isArray(data))throw new Error("Invalid projects");const used=new Set(),ids=new Set();const fields={title:80,location:100,description:500};for(const item of data){if(!item||typeof item.id!=="string"||!item.id.trim()||ids.has(item.id)||!["draft","published"].includes(item.status)||!Object.entries(fields).every(([k,max])=>requiredProjectText(item[k],max)))throw new Error("Invalid project");ids.add(item.id);if(item.slug!==undefined){if(!validSlug(item.slug)||used.has(item.slug))throw new Error("Invalid or duplicate slug");used.add(item.slug);}}return data.map(item=>{const landingUrl=normalizeLandingUrl(item.landingUrl);const seo=normalizeProjectSeo(item);const cover=normalizeCover(item);if(item.slug!==undefined)return {...item,landingUrl,...seo,...cover};const slug=availableSlug(item.title,used);used.add(slug);return {...item,slug,landingUrl,...seo,...cover};});}
 
 function publishedProject(items,slug){return items.find(item=>item.slug===slug&&item.status==="published")||null;}
 

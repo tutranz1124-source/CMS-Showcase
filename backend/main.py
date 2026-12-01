@@ -73,7 +73,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 record = project.model_dump()
                 record["slug"] = record["slug"] or available_slug(db, project.title)
                 record["id"] = str(uuid4())
-                db.execute("INSERT INTO projects VALUES (?,?,?,?,?,?,?,?,?)", (record["id"], *(record[k] for k in FIELDS)))
+                db.execute("INSERT INTO projects (id, " + ", ".join(FIELDS) + ") VALUES (" + ",".join("?" for _ in range(len(FIELDS)+1)) + ")", (record["id"], *(record[k] for k in FIELDS)))
                 return record
         except sqlite3.IntegrityError:
             raise HTTPException(409, "Project slug already exists") from None

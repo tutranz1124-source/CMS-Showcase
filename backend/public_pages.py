@@ -36,7 +36,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=ux-8">
+<link rel="stylesheet" href="/styles.css?v=media-9">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
@@ -62,7 +62,15 @@ def load_published(path, slug):
 
 
 def art_class(project):
+    if project.coverImage != "auto":
+        return "art-" + project.coverImage
     return {"p2": "art-meridian", "p3": "art-studio"}.get(project.id, "art-canopy")
+
+
+def art_accessibility(project):
+    if project.coverAlt:
+        return 'role="img" aria-label="' + escape(project.coverAlt, quote=True) + '"'
+    return 'aria-hidden="true"'
 
 
 def project_page(path, slug, request):
@@ -76,7 +84,7 @@ def project_page(path, slug, request):
     content = f"""<article><p class="eyebrow">The collection</p>
 <h1 class="admin-title">{escape(project.title)}</h1>
 <p class="detail-location">{escape(project.location)}</p>
-<div class="property-art detail-art {art_class(project)}" aria-hidden="true"></div>
+<div class="property-art detail-art {art_class(project)}" {art_accessibility(project)}></div>
 <p class="detail-description">{escape(project.description)}</p>
 <div class="actions"><a class="button" href="{consult}">Request sample consultation</a>{campaign}</div>
 </article>"""
@@ -94,7 +102,7 @@ def campaign_page(path, slug, request):
     source = "?source=sample-campaign" if sample else ""
     consult = escape("/" + query + "#consultation/" + project.slug + source, quote=True)
     if sample:
-        campaign = f"""<div class="property-art detail-art {art_class(project)}" aria-hidden="true"></div>
+        campaign = f"""<div class="property-art detail-art {art_class(project)}" {art_accessibility(project)}></div>
 <p>Imagine contemporary homes arranged around landscaped gardens and shared spaces.</p>
 <p class="muted">Fictional campaign hosted on this CMS. No external provider is contacted.</p>"""
     else:

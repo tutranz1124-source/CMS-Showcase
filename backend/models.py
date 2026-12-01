@@ -13,6 +13,10 @@ def slugify(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:80].rstrip("-") or "project"
 
 
+MediaKey = Literal["hero", "canopy", "meridian", "studio", "interior"]
+CoverKey = Literal["auto", "hero", "canopy", "meridian", "studio", "interior"]
+
+
 class ProjectInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
 
@@ -24,6 +28,8 @@ class ProjectInput(BaseModel):
     landingUrl: str = Field(default="", max_length=2048)
     seoTitle: str = Field(default="", max_length=70)
     seoDescription: str = Field(default="", max_length=160)
+    coverImage: CoverKey = "auto"
+    coverAlt: str = Field(default="", max_length=160)
 
     @field_validator("slug")
     @classmethod

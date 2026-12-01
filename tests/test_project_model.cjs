@@ -40,6 +40,15 @@ test("Unicode length follows server code-point limits when loading records",()=>
   assert.equal(context.normalizeLeads([lead])[0].note,lead.note);
   assert.throws(()=>context.normalizeLeads([{...lead,note:"🏠".repeat(301)}]));
 });
+test("media selection is bounded and legacy records retain auto artwork",()=>{
+  const record={id:"p1",title:"Home",location:"Demo",description:"Example",status:"published"};
+  assert.equal(context.normalizeProjects([record])[0].coverImage,"auto");
+  assert.equal(context.normalizeProjects([{...record,coverImage:"interior",coverAlt:"A room"}])[0].coverAlt,"A room");
+  assert.throws(()=>context.normalizeProjects([{...record,coverImage:"https://example.com/image.jpg"}]));
+  assert.throws(()=>context.normalizeProjects([{...record,coverAlt:"x".repeat(161)}]));
+  assert.equal(context.normalizeSiteSettings({}).heroImage,"hero");
+  assert.throws(()=>context.normalizeSiteSettings({heroImage:"auto"}));
+});
 test("lead summary and historical title lookup",()=>{
   const counts=context.leadCounts([{status:"new"},{status:"new"},{status:"closed"}]);
   assert.equal(counts.new,2);assert.equal(counts.contacted,0);assert.equal(counts.closed,1);
