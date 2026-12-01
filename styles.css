@@ -590,3 +590,122 @@ input,textarea,select{border-radius:var(--radius-control)}
   #hero-projects .hero-project .record-thumb{flex-basis:46px;width:46px;height:36px}
   #public .hero-scroll span:last-child{width:32px;height:32px}
 }
+
+
+/* Habitat editorial chapters: the cinematic cover remains unchanged.
+   Reuse the existing licensed interior scene once in the collection introduction. */
+#public .editorial-collection{
+  padding-top:clamp(2.25rem,4.5vw,4.5rem);
+  padding-bottom:clamp(2.5rem,5vw,5rem);
+}
+#public .habitat-intro{
+  display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  align-items:stretch;gap:0;padding:0;border:0;
+  background:#efe9de;border-radius:clamp(22px,3vw,42px);
+  overflow:hidden;margin-bottom:clamp(2rem,4vw,3.5rem);isolation:isolate;
+}
+#public .habitat-copy{
+  position:relative;z-index:1;align-self:center;min-width:0;
+  padding:clamp(1.8rem,4vw,4rem);
+}
+#public .habitat-copy .eyebrow{font-size:.7rem;letter-spacing:.14em}
+#public .habitat-copy .eyebrow:after{
+  content:"";display:block;width:2.2rem;height:1px;margin-top:1rem;background:#9e947a;
+}
+#public .habitat-copy h2{
+  font-size:clamp(2.4rem,4.1vw,4.2rem);line-height:1.08;letter-spacing:-.045em;
+  margin:1.15rem 0 .45rem;
+}
+#public .habitat-line{
+  color:#72644e;font:italic 400 clamp(1.35rem,2.25vw,2.35rem)/1.25 Georgia,serif;
+  margin:.2rem 0 1.25rem;max-width:24ch;
+}
+#public .habitat-intro .image-disclosure{
+  max-width:38ch;color:#535347;line-height:1.75;margin:0;font-size:.85rem;
+}
+#public .habitat-image{
+  position:relative;min-height:clamp(300px,32vw,470px);min-width:0;
+  background:#d7cbbb url("./architecture-meridian.svg") center/cover no-repeat;
+}
+html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{background-image:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+#public .habitat-image:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#efe9de 0%,#efe9deb3 10%,#efe9de26 30%,transparent 58%);
+}
+/* Image-and-copy pairs rather than repeated full-size property cards. */
+#public #projects .cards{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(1.5rem,3vw,3rem);
+}
+#public .editorial-collection .property:has(.property-copy){
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  grid-column:auto;margin:0;align-items:center;gap:clamp(1rem,1.65vw,1.8rem);
+  min-width:0;padding:0 0 1.1rem;border:0;border-bottom:1px solid #ddd5c8;
+  background:transparent;box-shadow:none;
+}
+#public .editorial-collection .property:nth-of-type(even),
+#public .editorial-collection .property:only-of-type{grid-column:auto;margin:0}
+#public .editorial-collection .property .property-art,
+#public .editorial-collection .property:nth-of-type(even) .property-art{
+  aspect-ratio:4/4.5;height:auto;min-height:0;
+  border-radius:clamp(22px,2vw,32px);
+}
+#public .editorial-collection .property-copy{
+  display:flex;flex-direction:column;align-items:flex-start;
+  border:0;padding:.5rem 0;min-width:0;
+}
+#public .editorial-collection .project-index{
+  display:flex;flex-wrap:wrap;justify-content:flex-start;
+  gap:.3rem .6rem;font-size:.66rem;letter-spacing:.08em;color:#706b57;
+}
+#public .editorial-collection .project-index span:last-child{text-align:left}
+#public .editorial-collection .property-copy h3{
+  font-size:clamp(1.6rem,2.15vw,2.55rem);line-height:1.13;margin:.6rem 0;
+}
+#public .editorial-collection .property-copy>p{
+  font-size:.88rem;line-height:1.7;color:#5b5a4d;margin:0 0 .95rem;
+}
+#public .editorial-collection .property-copy .button{
+  margin:.2rem 0 0;border:0;border-bottom:1px solid #a6a48e;
+  border-radius:0;padding:.35rem 0;min-height:44px;background:transparent;
+}
+#public .editorial-collection .property-copy .button:hover{background:transparent;border-color:#536244}
+#public .editorial-collection .empty-state{grid-column:1/-1}
+/* A quiet sand-toned consultation chapter; the interior photograph now belongs
+   to the introduction rather than repeating in both sections. */
+#public .editorial-contact{
+  background:linear-gradient(125deg,#e9e2d3,#f1ebe0);
+  color:#32382b;border:1px solid #ddd5c6;
+}
+#public .editorial-contact .consultation-intro:before{display:none}
+#public .editorial-contact .consultation-intro .eyebrow{color:#625c47}
+#public .editorial-contact .consultation-intro h2{color:#353b2d}
+#public .editorial-contact .consultation-intro>p:not(.eyebrow){color:#55574a}
+#public .editorial-contact .consultation-panel{background:#fffcf6;border:1px solid #e1d9c9;box-shadow:0 14px 34px -27px #564d394d}
+@media(prefers-reduced-motion:no-preference){
+  #public .habitat-image{transition:filter .3s ease}
+  @media(hover:hover) and (pointer:fine){
+    #public .editorial-collection .property:has(.property-copy):hover{transform:translateY(-2px);box-shadow:none}
+  }
+}
+@media(max-width:1150px){
+  #public #projects .cards{grid-template-columns:minmax(0,1fr)}
+  #public .editorial-collection .property:has(.property-copy){
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.2rem,4vw,3rem);
+  }
+  #public .editorial-collection .property .property-art,
+  #public .editorial-collection .property:nth-of-type(even) .property-art{aspect-ratio:5/3}
+  #public .editorial-collection .property-copy h3{font-size:clamp(1.9rem,3vw,2.75rem)}
+}
+@media(max-width:680px){
+  #public .habitat-intro{grid-template-columns:minmax(0,1fr)}
+  #public .habitat-copy{padding:1.55rem 1.4rem 1.1rem}
+  #public .habitat-copy h2{font-size:clamp(2.2rem,8vw,3.3rem)}
+  #public .habitat-image{min-height:240px}
+  #public .habitat-image:before{background:linear-gradient(180deg,#efe9de 0%,#efe9de55 16%,transparent 42%)}
+  #public .editorial-collection .property:has(.property-copy){grid-template-columns:minmax(0,1fr);gap:.65rem}
+  #public .editorial-collection .property .property-art,
+  #public .editorial-collection .property:nth-of-type(even) .property-art{aspect-ratio:5/3.5}
+  #public .editorial-collection .property-copy{padding:.35rem .2rem .5rem}
+  #public .editorial-contact{width:92%;padding:1.4rem}
+}
