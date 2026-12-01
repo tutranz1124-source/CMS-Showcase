@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install test dependencies
-        run: python -m pip install -r backend/requirements-dev.txt 'playwright>=1.50,<2'
+        run: python -m pip install -r backend/requirements-dev.txt -c backend/requirements-lock.txt 'playwright>=1.50,<2'
       - name: Syntax checks
         run: |
           python -m compileall -q backend tests scripts
@@ -77,6 +77,25 @@ jobs:
         run: python scripts/launch_local.py --install-only
       - name: Launcher unit tests
         run: python -m unittest discover -s tests -p test_launcher.py -v
+
+  package:
+    needs: [regression, launcher]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build verified archives
+        run: python scripts/build_release.py release-dist --revision "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cms-release-packages
+          path: release-dist/
+          if-no-files-found: error
+          retention-days: 30
 
   publish:
     # Manual release only, on the verified main revision; never deploy a PR.

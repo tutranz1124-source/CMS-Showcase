@@ -10,6 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIREMENTS = ROOT / "backend" / "requirements.txt"
+LOCK = ROOT / "backend" / "requirements-lock.txt"
 LEGACY_DB = ROOT / "backend" / "data" / "cms.sqlite3"
 
 
@@ -50,10 +51,10 @@ def prepare_environment(directory, reinstall=False):
     if not python.is_file():
         run([sys.executable, "-m", "venv", directory])
     marker = directory / ".cms-requirements.sha256"
-    digest = hashlib.sha256(REQUIREMENTS.read_bytes()).hexdigest()
+    digest = hashlib.sha256(REQUIREMENTS.read_bytes() + b"\n" + LOCK.read_bytes()).hexdigest()
     previous = marker.read_text(encoding="ascii").strip() if marker.is_file() else ""
     if reinstall or previous != digest:
-        run([python, "-m", "pip", "install", "-r", REQUIREMENTS])
+        run([python, "-m", "pip", "install", "-r", REQUIREMENTS, "-c", LOCK])
         run([python, "-m", "pip", "check"])
         run([python, "-c", "import fastapi, pydantic, uvicorn, PIL; from backend.main import create_app"])
         marker.write_text(digest + "\n", encoding="ascii")

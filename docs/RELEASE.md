@@ -31,3 +31,7 @@ The current release is a portfolio candidate, not an internet-facing production 
 These bullets describe the implemented project, not paid client delivery, production metrics or unaided authorship. The project was developed through AI-assisted iterative implementation; be prepared to explain and demonstrate the architecture, constraints and tests yourself.
 
 [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/) · [Case study](CASE_STUDY.md) · [Architecture](ARCHITECTURE.md)
+
+## Distribution
+
+Main-branch CI packages only after regression and both launcher matrix jobs succeed. Download cms-release-packages from the successful workflow artifacts. Verify SHA256SUMS.txt; each ZIP has RELEASE-MANIFEST.json. Artifacts expire after 30 days and are not permanent GitHub Releases. Packages are deterministic for identical inputs and revision; dependency versions are constrained, not hash-pinned. Manual operational verification remains pending.

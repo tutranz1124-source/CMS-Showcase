@@ -115,6 +115,16 @@ Stop the local server, activate the existing Python environment, and run from th
 
 Use a new destination filename in an existing private directory outside the repository when possible. The command uses SQLite's backup API, verifies database integrity, validates stored content and checks image references. It refuses to overwrite any file and removes a failed snapshot. For a restore rehearsal, point `CMS_DB_PATH` at a separate copy of the verified snapshot before starting the server. To restore the live database, stop the server and preserve the current database separately before replacing it; never restore over a running database. Sessions and admin secrets are not included in snapshots. No automatic restore or encrypted backup is provided.
 
+## Release packages
+
+Successful main-branch CI publishes a **cms-release-packages** artifact containing separate local and static ZIPs and SHA256SUMS.txt. The local archive includes launchers, runtime code, locked dependency versions, backup tooling and the static build sources; the static archive contains only the public demo and credits. Both have a per-file integrity manifest. Extract into a new directory; no database, secrets, virtual environment, Git history or test caches are included. Runtime dependency constraints match the observed Windows/Ubuntu Python 3.12 install; Python and packages still need to be installed, and wheel hashes are not pinned. See [installation guide](docs/INSTALL.md). To build from a clean checkout:
+
+```sh
+python scripts/build_release.py release-dist --revision <full-commit-sha>
+```
+
+The supplied revision labels provenance; use the actual checked-out commit. ZIP contents, ordering, timestamps and text line endings are normalized. Archives are deterministic for identical allowlisted inputs and revision.
+
 ## Verify
 
 In the repository root, inside the Python environment:

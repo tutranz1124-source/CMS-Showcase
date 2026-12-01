@@ -9,14 +9,14 @@ from scripts import launch_local as launcher
 class LauncherTests(unittest.TestCase):
     def test_data_paths(self):
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp)
+            root=Path(temp).resolve()
             self.assertEqual(launcher.default_data_dir({"LOCALAPPDATA":str(root)},"win32",root),root/"FormFieldCMS")
             self.assertEqual(launcher.default_data_dir({},"darwin",root),root/"Library"/"Application Support"/"FormFieldCMS")
             self.assertEqual(launcher.default_data_dir({"XDG_DATA_HOME":"relative"},"linux",root),root/".local"/"share"/"form-field-cms")
 
     def test_existing_database_selection(self):
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp)
+            root=Path(temp).resolve()
             legacy=root/"legacy.sqlite3"
             user_data=root/"data"
             with patch.object(launcher,"default_data_dir",return_value=user_data):
