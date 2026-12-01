@@ -1,7 +1,7 @@
 "use strict";
 const KEY = "form-field.cms.v1";
 const seed = [
-  {id: "p1", title: "The Canopy", location: "Garden District · Fictional", description: "A quiet residential collection built around open green spaces.", status: "published"},
+  {id: "p1", title: "The Canopy", location: "Garden District · Fictional", description: "A quiet residential collection built around open green spaces.", status: "published", landingUrl: "./landing-demo.html"},
   {id: "p2", title: "Meridian House", location: "Riverside · Fictional", description: "Contemporary homes with a connection to the waterfront.", status: "published"},
   {id: "p3", title: "Studio Quarter", location: "Arts District · Fictional", description: "A mixed-use concept for creative urban living.", status: "draft"}
 ];
@@ -51,6 +51,7 @@ function render(){
   for(const item of items){
     const row=node("div",undefined,"record");const details=node("div");
     details.append(node("strong",item.title),node("div",item.status+" · /"+item.slug,"muted"));
+    if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
     if(item.status==="published"){const link=node("a","View live demo page","muted");link.href="#project/"+item.slug;details.append(link);}
     const edit=node("button","Edit","secondary");edit.type="button";edit.addEventListener("click",()=>openEditor(item.id));row.append(details,edit);rows.append(row);
   }
@@ -60,7 +61,7 @@ function render(){
 function openEditor(id){
   editing=id;form.reset();const item=items.find(x=>x.id===id);
   byId("editor-title").textContent=item?"Edit property":"New property";
-  if(item)for(const field of ["title","slug","location","description","status"])form.elements.namedItem(field).value=item[field];
+  if(item)for(const field of ["title","slug","location","description","status","landingUrl"])form.elements.namedItem(field).value=item[field];
   byId("delete").hidden=!item;
   form.elements.namedItem("title").focus();
 }
@@ -71,11 +72,13 @@ form.addEventListener("submit",event=>{
   const rawSlug=String(data.get("slug")).trim();
   item.slug=rawSlug||availableSlug(item.title,used);
   if(!validSlug(item.slug)||used.has(item.slug)){byId("feedback").textContent="Use a unique URL slug with lowercase letters, digits and single hyphens.";return;}
+  try{item.landingUrl=normalizeLandingUrl(data.get("landingUrl"));}catch{byId("feedback").textContent="Enter a valid HTTPS campaign URL, use the sample, or leave it blank.";return;}
   let next;
   try{next=normalizeProjects(editing?items.map(x=>x.id===editing?item:x):[...items,item]);}catch{byId("feedback").textContent="Complete all fields within their length limits.";return;}
   const saved=persist(next);openEditor(null);
   byId("feedback").textContent=saved?"Property saved. Website preview updated.":warning;
 });
+byId("use-demo-landing").addEventListener("click",()=>{form.elements.namedItem("landingUrl").value="./landing-demo.html";});
 byId("add").addEventListener("click",()=>openEditor(null));
 byId("cancel").addEventListener("click",()=>openEditor(null));
 byId("delete").addEventListener("click",()=>{
@@ -98,7 +101,13 @@ function route(){
   byId("admin").hidden=!admin;byId("public").hidden=admin||detail;byId("project-detail").hidden=!detail;
   const content=byId("detail-content");content.replaceChildren();
   if(detail){const item=publishedProject(items,location.hash.slice(9));
-    if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));}
+    if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
+      const landing=landingForProject(item);
+      if(landing){const campaign=node("a","Explore campaign","button");campaign.href=landing;
+        if(landing.startsWith("https://")){campaign.target="_blank";campaign.rel="noopener noreferrer";content.append(campaign,node("p","Opens the external campaign website in a new tab.","muted"));}
+        else{content.append(campaign,node("p","Bundled fictional campaign page.","muted"));}
+      }
+    }
     else{content.append(node("h1","Project not available","admin-title"),node("p","This project may be unpublished, removed or available only in another browser."));}
     document.title=(item?item.title:"Project not available")+" — "+site.brand;
   }else{document.title=(admin?(settingsView?"Website settings":"CMS workspace"):site.brand)+" — CMS Showcase";}
