@@ -38,12 +38,13 @@ The local API uses opaque administrator sessions, same-origin and CSRF checks, b
 
 ## Evidence
 
-The [verified application revision 726eb67](https://github.com/tutranz1124-source/CMS-Showcase/commit/726eb6750f4cd338c1b848cf9985765f0eec9fb7) passed [CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796) on December 1, 2026:
+The [verified application revision 35e7681](https://github.com/tutranz1124-source/CMS-Showcase/commit/35e7681eb8fef2fffee975c1521044a2d2a0863a) passed [CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525) on December 1, 2026:
 
 - 62 Python integration/packaging tests and 16 JavaScript tests.
 - Four Chromium browser smoke tests and two targeted audit scenarios spanning 54 view/viewport combinations.
 - Clean extracted application rehearsals on Windows and Ubuntu, including startup, conditional writes, restart persistence, token invalidation, backup reopen and occupied-port rejection.
-- Deterministic release archive generation, and [successful Pages deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620267185).
+- Thirty deployed assets matched the static package byte-for-byte; 48 live view/viewport/browser checks passed in Chromium, Firefox and WebKit, including responsive hero decoding.
+- Deterministic release archive generation, and [successful Pages deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621465347).
 
 The [release evidence](RELEASE.md) links to the downloadable archive, screenshots and audit report. These test counts and outcomes are verification evidence, not customer usage, revenue or measured business impact.
 
@@ -53,6 +54,6 @@ Explain the distinction between public and admin data, why the edit token must b
 
 ## Remaining limitations
 
-Local-only single-admin architecture, no multi-tenant permissions or public hosting hardening, no real customer intake, no real advertising events, no encrypted backup or automatic database recovery. Chromium checks are targeted automated checks rather than accessibility certification or live performance measurements. Manual Windows wrapper, macOS, Firefox/Safari and real-device inspection remain open.
+Local-only single-admin architecture, no multi-tenant permissions or public hosting hardening, no real customer intake, no real advertising events, no encrypted backup or automatic database recovery. Chromium checks are targeted automated checks rather than accessibility certification or live performance measurements. Manual Windows wrapper, macOS installation, actual Safari and real-device inspection remain open. Automated Firefox and WebKit live checks are verified; no human visual review is claimed.
 
 Feature scope is frozen for the portfolio candidate. Prefer demonstrable fixes and verification over further feature expansion.

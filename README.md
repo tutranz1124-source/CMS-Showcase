@@ -2,7 +2,7 @@
 
 **A full-stack portfolio project for property publishing, website content management and campaign enquiry workflows.**
 
-[**Explore the live website**](https://tutranz1124-source.github.io/CMS-Showcase/) · [**Try the CMS**](https://tutranz1124-source.github.io/CMS-Showcase/#admin) · [**Download the verified local edition**](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796/artifacts/15472776700)
+[**Explore the live website**](https://tutranz1124-source.github.io/CMS-Showcase/) · [**Try the CMS**](https://tutranz1124-source.github.io/CMS-Showcase/#admin) · [**Download verified release archives**](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525/artifacts/15473296324)
 
 [![CMS verification](https://github.com/tutranz1124-source/CMS-Showcase/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/tutranz1124-source/CMS-Showcase/actions/workflows/verify.yml)
 
@@ -40,7 +40,7 @@ Design priorities: fixed-layout content editing, shared frontend, validated data
 
 ## Engineering evidence
 
-Latest verified application baseline: [726eb67](https://github.com/tutranz1124-source/CMS-Showcase/commit/726eb6750f4cd338c1b848cf9985765f0eec9fb7), December 1, 2026.
+Release candidate (source revision, not a Git tag): [35e7681](https://github.com/tutranz1124-source/CMS-Showcase/commit/35e7681eb8fef2fffee975c1521044a2d2a0863a), December 1, 2026.
 
 | Verification | Result |
 | --- | --- |
@@ -50,9 +50,10 @@ Latest verified application baseline: [726eb67](https://github.com/tutranz1124-s
 | Chromium targeted audit | 2 scenarios, 54 view/viewport combinations passed |
 | Windows and Ubuntu | Clean packaged installation, startup, restart and separate backup recovery passed |
 | Distribution | Verified release archives produced |
-| Deployment | GitHub Pages succeeded |
+| Deployment | GitHub Pages succeeded; 30 deployed assets match the static package byte-for-byte |
+| Live browser audit | 48 checks passed across Chromium, Firefox and WebKit at 375px and 1440px |
 
-[CI evidence](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796) · [Deployment evidence](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620267185) · [Browser audit artifact](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796/artifacts/15471603938) · [Desktop/mobile screenshots](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796/artifacts/15473165206)
+[CI evidence](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525) · [Deployment evidence](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621465347) · [Browser audit artifact](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525/artifacts/15472942984) · [Desktop/mobile screenshots](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525/artifacts/15472757974) · [Live browser report and captures](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525/artifacts/15471614875)
 
 These are automated engineering results, not customer outcomes or production performance metrics. Artifacts require GitHub access and expire; see [release evidence](docs/RELEASE.md) for the dates and remaining manual checks.
 
@@ -86,4 +87,4 @@ The tests use disposable databases. From a clean source checkout, create static 
 
 ## Scope
 
-The local service is intentionally loopback-only, single-admin and single-worker. No live customer intake, ad tracking, payments, arbitrary page builder, multi-tenant permissions or public production deployment. Content-based concurrency tokens do not detect identical-state ABA; legacy bearer clients may omit tokens. Backups are plaintext and historical image references may be unavailable. Manual Windows wrapper, macOS, cross-browser and real-device visual checks remain outstanding. [Image credits](docs/IMAGE_CREDITS.md) · [Release limitations and CV wording](docs/RELEASE.md).
+The local service is intentionally loopback-only, single-admin and single-worker. No live customer intake, ad tracking, payments, arbitrary page builder, multi-tenant permissions or public production deployment. Content-based concurrency tokens do not detect identical-state ABA; legacy bearer clients may omit tokens. Backups are plaintext and historical image references may be unavailable. Automated live checks passed in Chromium, Firefox and WebKit; manual visual inspection, actual Safari, real-device testing, macOS installation and Windows wrapper/graceful shutdown remain outstanding. [Image credits](docs/IMAGE_CREDITS.md) · [Release limitations and CV wording](docs/RELEASE.md).

@@ -29,4 +29,4 @@ This is a recording script, not an existing video. The [verified CI workflow](ht
 
 ## Live presentation checks
 
-The separate live-review job checks deployed asset parity and captures desktop/mobile Chromium screenshots from the actual Pages site, with Firefox and WebKit navigation checks. The resulting cms-live-review artifact is available from successful current CI runs; inspect it manually before recording. The test uses fresh browser contexts and read-only network requests, not shared backend records.
+The separate live-review job checks deployed asset parity and captures desktop/mobile Chromium screenshots from the actual Pages site, with Firefox and WebKit navigation checks. The [verified live-review artifact](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46621468525/artifacts/15471614875) contains the report and ten planned Chromium captures from the successful December 1 audit. All 48 browser/view/viewport checks passed; inspect the captures manually before recording. The test uses fresh browser contexts and read-only network requests, not shared backend records.
