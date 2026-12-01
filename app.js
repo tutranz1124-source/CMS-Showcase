@@ -439,6 +439,7 @@ byId("tracking-reset").addEventListener("click",async()=>{if(confirm("Clear demo
 function clearSession(){
   authenticated=false;csrfToken="";items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
   uploadedMedia=[];renderMediaLibrary();
+  byId("hero-preview").querySelector(".uploaded-image")?.remove();
   editing=null;form.reset();updateCoverPreview();byId("editor-title").textContent="New property";byId("delete").hidden=true;
   render();renderTracking();route();
 }
