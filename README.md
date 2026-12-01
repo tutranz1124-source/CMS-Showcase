@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.2 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.3 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 
@@ -81,9 +81,12 @@ python -m unittest discover -s tests -v
 node --test tests/test_project_model.cjs
 python -m playwright install chromium
 python tests/browser_smoke.py
+python tests/browser_audit.py
 ```
 
 Python integration tests and browser tests use disposable storage. The static browser test uses the same allowlisted package as Pages, mounted under a project-site subpath. GitHub Actions runs syntax checks, API/model tests and browser smoke tests. Passing CI, local Windows verification and desktop/mobile visual review are release gates; no passing result is claimed until verified.
+
+The Chromium audit checks three viewport widths, one visible main and H1, native control labels, action names, duplicate IDs, image alt attributes, horizontal overflow, and external requests. It records local resource sizes and descriptive timing metrics in `audit-results/browser-audit.json`; GitHub Actions uploads the report. Package budgets are 256 KiB total, 96 KiB CSS and 96 KiB JavaScript, excluding remote stock photos. This is not a Lighthouse score or full accessibility compliance audit. Remote photos are blocked during tests, and no timing threshold is asserted.
 
 ## Deployment
 

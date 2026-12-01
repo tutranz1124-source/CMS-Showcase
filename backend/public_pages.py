@@ -37,7 +37,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=accessibility-15">
+<link rel="stylesheet" href="/styles.css?v=audit-16">
 </head>
 <body>
 <a class="skip-link button" href="#main-content">Skip to content</a>
@@ -79,7 +79,7 @@ def art_accessibility(project):
 def art_markup(project):
     image = ""
     if is_upload(project.coverImage):
-        image = f'<img class="uploaded-image" src="/api/media/{escape(project.coverImage, quote=True)}" alt="">'
+        image = f'<img class="uploaded-image" decoding="async" src="/api/media/{escape(project.coverImage, quote=True)}" alt="">'
     return f'<div class="property-art detail-art {art_class(project)}" {art_accessibility(project)}>{image}</div>'
 
 
@@ -96,7 +96,7 @@ def property_content(project):
         images = []
         for index, key in enumerate(project.gallery, 1):
             art = "art-canopy" if is_upload(key) else "art-" + key
-            image = f'<img class="uploaded-image" loading="lazy" src="/api/media/{escape(key, quote=True)}" alt="">' if is_upload(key) else ""
+            image = f'<img class="uploaded-image" loading="lazy" decoding="async" src="/api/media/{escape(key, quote=True)}" alt="">' if is_upload(key) else ""
             images.append(f'<figure><div class="property-art {art}" aria-hidden="true">{image}</div><figcaption>Illustrative view {index}</figcaption></figure>')
         result += '<section class="detail-section"><h2>Gallery</h2><div class="detail-gallery">' + "".join(images) + "</div></section>"
     return result

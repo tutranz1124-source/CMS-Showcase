@@ -9,3 +9,5 @@ backend/data/
 !.env.example
 
 _site/
+
+audit-results/

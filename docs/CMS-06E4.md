@@ -1,0 +1,5 @@
+# CMS-06E.4 — measured release audit
+
+Baseline d3acda6 passed CI and Pages. Fix malformed hero pseudo-element selector introduced by obsolete tower removal. Uploaded hero images request high priority and all uploaded images use async decoding; non-hero uploads remain lazy. No new runtime dependencies.
+
+Add repeatable Chromium audit of both editions at 320, 768 and 1440px, covering public home/detail/landing, local login and all five CMS views. Checks native names, landmarks, heading count, duplicate IDs, alt attributes, overflow and offline local mode. Explicit budgets for the packaged asset footprint (256 KiB total, 96 KiB CSS and 96 KiB JS); resource sizes and timings recorded for diagnosis, not asserted as performance scores. JSON artifact retained for 14 days. External photos blocked, so no CDN timing or image availability claim. These targeted checks do not establish full WCAG compliance, Lighthouse scores, cross-browser results, pixel parity or real device performance. Latest CI pending.

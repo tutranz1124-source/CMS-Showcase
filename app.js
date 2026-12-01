@@ -112,7 +112,9 @@ function attachUpload(element,key,privateView=false){
   previous?.remove();
   const img=node("img",undefined,"uploaded-image");img.alt="";
   img.src=src;
-  if(!element.classList.contains("hero-image"))img.loading="lazy";
+  img.decoding="async";
+  if(element.classList.contains("hero-image"))img.fetchPriority="high";
+  else img.loading="lazy";
   element.append(img);
 }
 const GALLERY_FIELDS=["gallery1","gallery2","gallery3"];

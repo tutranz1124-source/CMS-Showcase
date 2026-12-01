@@ -40,6 +40,16 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Browser smoke tests
         run: python tests/browser_smoke.py
+      - name: Browser accessibility and resource audit
+        run: python tests/browser_audit.py
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-browser-audit
+          path: audit-results/browser-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   publish:
     # Manual release only, on the verified main revision; never deploy a PR.
