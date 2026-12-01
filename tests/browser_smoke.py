@@ -82,7 +82,11 @@ class BrowserSmoke(unittest.TestCase):
         self.page.wait_for_function("document.documentElement.scrollWidth <= innerWidth")
 
     def test_static_edition(self):
-        url = start_server(self, "http.server", ["{port}", "--bind", "127.0.0.1"])
+        # Test the exact allowlisted package at a GitHub project-site subpath.
+        webroot = Path(self.temp.name) / "webroot"
+        packaged = webroot / "CMS-Showcase"
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "build_pages.py"), str(packaged)], check=True, cwd=ROOT)
+        url = start_server(self, "http.server", ["{port}", "--bind", "127.0.0.1", "--directory", str(webroot)]) + "/CMS-Showcase"
         self.admin(url)
         self.create_property("Browser Smoke Property")
         self.page.reload()
@@ -96,6 +100,8 @@ class BrowserSmoke(unittest.TestCase):
         expect(self.page.locator("#lead-rows .lead-entry")).to_have_count(1)
         self.assert_mobile()
         self.assertEqual(self.errors, [])
+        for private_path in ["/backend/main.py", "/README.md", "/tests/browser_smoke.py", "/.github/workflows/verify.yml"]:
+            self.assertEqual(self.context.request.get(url + private_path).status, 404)
 
     def test_full_stack_edition(self):
         token = secrets.token_urlsafe(32)
