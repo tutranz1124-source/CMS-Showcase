@@ -26,6 +26,8 @@ ASSETS = (
     "motion-view.js",
     "business-view.js",
     "content-preview.js",
+    "media-view.js",
+    "editor-state.js",
     "architecture-canopy.svg",
     "architecture-meridian.svg",
     "architecture-studio.svg",

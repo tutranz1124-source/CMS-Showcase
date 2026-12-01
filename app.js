@@ -68,100 +68,25 @@ function updateEditorSelection(){
 byId("project-search").addEventListener("input",filterProjectRows);
 byId("project-filter").addEventListener("change",filterProjectRows);
 let uploadedMedia=[];
-function artClass(item){return MEDIA_KEYS.includes(item.coverImage)?"art-"+item.coverImage:item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
-function attachUpload(element,key,privateView=false){
-  const previous=element.querySelector(".uploaded-image");
-  const allowed=LOCAL_MODE&&isUploadedMedia(key)&&(!privateView||(authenticated&&uploadedMedia.some(item=>item.id===key)));
-  if(!allowed){previous?.remove();return;}
-  const src=(privateView?"/api/admin/media/":"/api/media/")+key;
-  if(previous?.getAttribute("src")===src)return;
-  previous?.remove();
-  const img=node("img",undefined,"uploaded-image");img.alt="";
-  img.src=src;
-  img.decoding="async";
-  if(element.classList.contains("hero-image"))img.fetchPriority="high";
-  else img.loading="lazy";
-  element.append(img);
-}
-const GALLERY_FIELDS=["gallery1","gallery2","gallery3"];
-function mediaSelectors(){return [form.elements.namedItem("coverImage"),siteForm.elements.namedItem("heroImage"),...GALLERY_FIELDS.map(key=>form.elements.namedItem(key))];}
-function updateGalleryPreview(){
-  GALLERY_FIELDS.forEach((name,index)=>{
-    const key=form.elements.namedItem(name).value;
-    const preview=byId("gallery-preview-"+(index+1));
-    preview.hidden=!key;
-    setImageClass(preview,MEDIA_KEYS.includes(key)?"art-"+key:"art-canopy");
-    attachUpload(preview,key,true);
-  });
-}
-for(const key of GALLERY_FIELDS)form.elements.namedItem(key).addEventListener("change",updateGalleryPreview);
-function setMediaSelection(select,key){
-  if(isUploadedMedia(key)&&![...select.options].some(option=>option.value===key)){
-    const missing=new Option("Image unavailable — choose another",key);
-    missing.disabled=true;select.add(missing);
-  }
-  select.value=key;
-  validateMediaSelection(select);
-}
-function validateMediaSelection(select){
-  const key=select.value;
-  const option=select.selectedOptions[0];
-  const optional=GALLERY_FIELDS.includes(select.name);
-  const valid=Boolean(option&&!option.disabled&&(key||optional)&&(!isUploadedMedia(key)||uploadedMedia.some(item=>item.id===key)));
-  if(valid)select.removeAttribute("aria-invalid");else select.setAttribute("aria-invalid","true");
-  return valid;
-}
-function editorMediaValid(editor){
-  return mediaSelectors().filter(select=>select.form===editor).map(validateMediaSelection).every(Boolean);
-}
-function editorData(editor){
-  // FormData omits a selected disabled option. Preserve its actual value so that
-  // an unavailable reference cannot disappear from a dirty snapshot.
-  const data=new FormData(editor);
-  for(const select of mediaSelectors())if(select.form===editor)data.set(select.name,select.value);
-  return data;
-}
-for(const key of ["coverImage",...GALLERY_FIELDS])form.elements.namedItem(key).addEventListener("change",event=>validateMediaSelection(event.currentTarget));
-function renderMediaLibrary(){
-  byId("local-media").hidden=!LOCAL_MODE||!authenticated;
-  for(const select of mediaSelectors()){
-    const selected=select.value;
-    for(const option of [...select.options])if(isUploadedMedia(option.value))option.remove();
-    for(const item of uploadedMedia)select.add(new Option(item.name,item.id));
-    if(isUploadedMedia(selected)&&!authenticated)select.selectedIndex=0;
-    else if(selected||[...select.options].some(option=>option.value===""))setMediaSelection(select,selected);
-    else select.selectedIndex=0;
-  }
-  const grid=byId("uploaded-media");grid.replaceChildren();
-  byId("media-usage").textContent=uploadedMedia.length+" / 40 uploads · "+(uploadedMedia.reduce((sum,item)=>sum+item.bytes,0)/1048576).toFixed(1)+" / 40 MiB";
-  for(const item of uploadedMedia){
-    const tile=node("div",undefined,"media-tile");
-    const preview=node("div",undefined,"media-preview");preview.setAttribute("aria-hidden","true");attachUpload(preview,item.id,true);
-    const remove=node("button",item.usage?"In use":"Delete image","secondary");remove.type="button";remove.disabled=item.usage>0;
-    remove.addEventListener("click",async()=>{
-      if(mediaSelectors().some(select=>select.value===item.id)){
-        byId("media-feedback").textContent="Choose another image in the open editor before deleting.";return;
-      }
-      if(!confirm("Delete this unused uploaded image?"))return;
-      await localAction("media-feedback",async()=>{await api("/api/admin/media/"+item.id,"DELETE");await refreshMedia();return "Image deleted.";});
-    });
-    tile.append(preview,node("strong",item.name),node("small",item.width+" × "+item.height+" · "+item.usage+" saved reference(s)"),remove);grid.append(tile);
-  }
-}
-async function refreshMedia(){uploadedMedia=await api("/api/admin/media");renderMediaLibrary();updateCoverPreview();updateGalleryPreview();updateHeroPreview();renderContentPreview();updateDirtyState();}
-byId("media-upload").addEventListener("submit",async event=>{
-  event.preventDefault();if(!LOCAL_MODE||!authenticated||pending)return;
-  const file=byId("media-file").files[0];
-  if(!file||file.size>5*1024*1024){byId("media-feedback").textContent="Choose an image up to 5 MiB.";return;}
-  await localAction("media-feedback",async()=>{
+const siteForm=byId("site-editor");
+const {artClass,attachUpload,updateGalleryPreview,setMediaSelection,validateMediaSelection,editorMediaValid,editorData,renderMediaLibrary,setImageClass,describeArt,updateCoverPreview,updateHeroPreview}=createMediaView({
+  byId,node,form,siteForm,localMode:LOCAL_MODE,
+  isAuthenticated:()=>authenticated,isPending:()=>pending,
+  getUploadedMedia:()=>uploadedMedia,getEditing:()=>editing,
+  onDelete:id=>localAction("media-feedback",async()=>{
+    await api("/api/admin/media/"+id,"DELETE");await refreshMedia();return "Image deleted.";
+  }),
+  onUpload:(file,editor)=>localAction("media-feedback",async()=>{
     await api("/api/admin/media?name="+encodeURIComponent(Array.from(file.name).slice(0,80).join("")),"POST",file);
-    event.target.reset();await refreshMedia();return "Image uploaded. Select it in a content editor.";
-  });
+    editor.reset();await refreshMedia();return "Image uploaded. Select it in a content editor.";
+  })
 });
-function setImageClass(element,cls){for(const key of MEDIA_KEYS)element.classList.remove("art-"+key);element.classList.add(cls);}
-function describeArt(element,item){if(item.coverAlt){element.setAttribute("role","img");element.setAttribute("aria-label",item.coverAlt);}else element.setAttribute("aria-hidden","true");}
-function updateCoverPreview(){const key=form.elements.namedItem("coverImage").value;const preview=byId("cover-preview");setImageClass(preview,artClass({id:editing,coverImage:key}));attachUpload(preview,key,true);}
-form.elements.namedItem("coverImage").addEventListener("change",updateCoverPreview);
+async function refreshMedia(){
+  uploadedMedia=await api("/api/admin/media");
+  renderMediaLibrary();updateCoverPreview();updateGalleryPreview();updateHeroPreview();
+  renderContentPreview();updateDirtyState();
+}
+
 function render(){
   const published=items.filter(x=>x.status==="published");
   const cards=byId("cards");cards.replaceChildren();
@@ -341,7 +266,6 @@ function route(options={}){
 }
 // Independent keys keep website settings and project reset operations isolated.
 const SITE_KEY="form-field.cms.site.v1";
-const siteForm=byId("site-editor");
 let siteWarning="";
 function loadSite(){
   try{const raw=localStorage.getItem(SITE_KEY);return normalizeSiteSettings(raw===null?{}:JSON.parse(raw));}
@@ -362,8 +286,6 @@ function renderSite(){
   const second=first===collection?consultation:collection;
   if(first.nextElementSibling!==second)byId("public").insertBefore(first,second);
 }
-function updateHeroPreview(){const key=siteForm.elements.namedItem("heroImage").value;const preview=byId("hero-preview");setImageClass(preview,MEDIA_KEYS.includes(key)?"art-"+key:"art-hero");attachUpload(preview,key,true);}
-siteForm.elements.namedItem("heroImage").addEventListener("change",event=>{validateMediaSelection(event.currentTarget);updateHeroPreview();});
 function fillSiteForm(){
   for(const key of [...Object.keys(SITE_LIMITS),...Object.keys(SITE_OPTIONS)])siteForm.elements.namedItem(key).value=site[key];
   const key=LOCAL_MODE&&!authenticated?"hero":site.heroImage;
@@ -376,30 +298,9 @@ function renderContentPreview(){
     items,allowed:!LOCAL_MODE||authenticated,node,setImageClass,attachUpload
   });
 }
-const cleanForms=new Map();
-let unloadGuard=false;
-function formSnapshot(editor){return JSON.stringify([...editorData(editor).entries()]);}
-function editorDirty(editor){return cleanForms.has(editor)&&cleanForms.get(editor)!==formSnapshot(editor);}
-function beforeUnload(event){event.preventDefault();event.returnValue="";}
-function updateDirtyState(){
-  const propertyDirty=editorDirty(form),siteDirty=editorDirty(siteForm);
-  for(const [id,dirty] of [["project-dirty",propertyDirty],["site-dirty",siteDirty]]){
-    const status=byId(id);const message=dirty?"Unsaved changes":"No unsaved changes";
-    if(status.textContent!==message)status.textContent=message;
-    status.classList.toggle("is-dirty",dirty);
-  }
-  const guard=propertyDirty||siteDirty;
-  if(guard!==unloadGuard){
-    unloadGuard=guard;
-    if(guard)window.addEventListener("beforeunload",beforeUnload);
-    else window.removeEventListener("beforeunload",beforeUnload);
-  }
-}
-function markClean(editor){cleanForms.set(editor,formSnapshot(editor));updateDirtyState();}
-form.addEventListener("input",updateDirtyState);
-form.addEventListener("change",updateDirtyState);
-siteForm.addEventListener("input",()=>{updateDirtyState();renderContentPreview();});
-siteForm.addEventListener("change",()=>{updateDirtyState();renderContentPreview();});
+const {editorDirty,markClean,updateDirtyState}=createEditorState({
+  byId,form,siteForm,editorData,renderContentPreview
+});
 async function saveSite(next,message){
   if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();await refreshMedia();return message;});return;}
   try{localStorage.setItem(SITE_KEY,JSON.stringify(next));siteWarning="";}

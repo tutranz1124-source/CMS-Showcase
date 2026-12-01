@@ -72,7 +72,7 @@ This diagram shows logical associations, not database foreign-key constraints. P
 | --- | --- |
 | Mode and API client | api-client.js; server mode marker in backend/web.py |
 | Application composition and models | app.js, project-model.js, site-model.js, lead-model.js, marketing-model.js |
-| Presentation modules | motion-view.js (scroll/reveal), business-view.js (overview/campaigns), content-preview.js (unsaved preview) |
+| Presentation modules | motion-view.js (scroll/reveal), business-view.js (overview/campaigns), content-preview.js (unsaved preview), media-view.js (media selections and rendering), editor-state.js (dirty-state tracking) |
 | Project CRUD, publication | backend/main.py; backend/models.py |
 | Settings, tracking and leads | backend/content_routes.py; backend/content_models.py |
 | Media validation and serving | backend/media.py |
