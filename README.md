@@ -51,7 +51,7 @@ $env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(sec
 .\.venv\Scripts\python.exe -m uvicorn backend.main:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000/docs for the interactive API. Authorize with the token held in the shell environment; do not commit or expose it. Use a new random token for local development. No default credential, no CORS, no public deployment. Optional CMS_DB_PATH changes the SQLite location. The database is seeded once and is excluded from version control.
+Open http://127.0.0.1:8000/docs for the local API reference and OpenAPI JSON. Use a local HTTP client with the token held in the shell environment; do not commit or expose it. The CDN-backed interactive Swagger UI was removed in CMS-05B. Use a new random token for local development. No default credential, no CORS, no public deployment. Optional CMS_DB_PATH changes the SQLite location. The database is seeded once and is excluded from version control.
 
 Run the prepared integration tests with `python -m pip install -r backend/requirements-dev.txt` and `python -m unittest discover -s tests -v` in the environment. Tests use temporary databases. Tests have been authored but not executed against the committed backend yet. Next: settings/leads storage and server-side session authentication, then frontend integration. No claim of production readiness.
 
@@ -98,3 +98,5 @@ The local edition now links published projects to /projects/{slug}, with server-
 Feature scope is now frozen: proceed to stabilization, security review, browser/API tests and portfolio release. Two new web integration test methods are authored, not executed. Domain masking, automatic provider sync and live advertising integration are explicitly outside this compact showcase's current scope.
 
 CMS-05A starts the feature-frozen stabilization phase. See [correctness review](docs/CMS-05A.md) for fixes and test limitations. Local server writes are never automatically retried after an ambiguous outcome. Reload to refresh server state when requested.
+
+CMS-05B hardens local browser responses, blocks explicit cross-origin writes and requires JSON for public lead intake. See [security review](docs/CMS-05B.md). The static demo retains browser-local storage and is not a secure admin service.

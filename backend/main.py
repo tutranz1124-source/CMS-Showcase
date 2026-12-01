@@ -13,6 +13,7 @@ from .content_routes import content_router
 from .db import FIELDS, available_slug, connection, initialize
 from .models import Project, ProjectInput
 from .web import web_router
+from .security import reject_browser_write, harden_response
 
 DEFAULT_DB = Path(__file__).resolve().parent / "data" / "cms.sqlite3"
 
@@ -28,17 +29,16 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         initialize(path)
         yield
 
-    app = FastAPI(title="CMS Showcase API", version="0.4.4", lifespan=lifespan)
+    app = FastAPI(title="CMS Showcase API", version="0.5.0", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
     auth_router, require_admin = build_auth(token)
     app.include_router(auth_router)
 
     @app.middleware("http")
-    async def api_cache_control(request: Request, call_next):
-        response = await call_next(request)
-        if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
-        return response
+    async def browser_security(request: Request, call_next):
+        rejection = reject_browser_write(request)
+        response = rejection if rejection is not None else await call_next(request)
+        return harden_response(request, response)
 
     admin = [Depends(require_admin)]
 
