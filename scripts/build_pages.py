@@ -35,6 +35,7 @@ ASSETS = (
     "editor-state.js",
     "portability-model.js",
     "portability-view.js",
+    "browser-content-store.js",
     "architecture-canopy.svg",
     "architecture-meridian.svg",
     "architecture-studio.svg",

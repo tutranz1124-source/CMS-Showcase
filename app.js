@@ -1,5 +1,4 @@
 "use strict";
-const KEY = "form-field.cms.v1";
 const seed = [
   {id: "p1", title: "The Canopy", location: "Garden District · Fictional", description: "A quiet residential collection built around open green spaces.", status: "published", landingUrl: "./landing-demo.html", propertyType: "Residential", developmentStage: "Concept", extendedDescription: "The Canopy is a fictional design study exploring a quieter relationship between home and landscape. Shared garden spaces and sheltered thresholds connect the imagined residences to the outdoors.\n\nThe collection studies how natural textures, generous daylight and simple circulation can support everyday routines. Images illustrate the design direction rather than a real development.", highlights: ["Landscape-led residential concept","Sheltered outdoor gathering spaces","Natural textures and generous daylight"], gallery: ["hero","interior"]},
   {id: "p2", title: "Meridian House", location: "Riverside · Fictional", description: "Contemporary homes with a connection to the waterfront.", status: "published", propertyType: "Residential", developmentStage: "Concept", extendedDescription: "Meridian House imagines an urban waterfront address shaped by light, views and the rhythm of the surrounding landscape. The concept pairs a contemporary building silhouette with welcoming shared spaces.\n\nInterior studies emphasize flexible rooms, warm finishes and a gradual transition between private living and communal areas. This is an illustrative portfolio concept.", highlights: ["Waterfront-inspired architectural concept","Flexible living arrangements","Warm, understated interior palette"], gallery: ["interior","studio"]},
@@ -10,27 +9,31 @@ const form = byId("editor");
 let editing = null;
 let warning = "";
 function fresh(){return normalizeProjects(seed);}
-function load(){
-  try {
-    const raw = localStorage.getItem(KEY);
-    if(raw===null)return fresh();
-    const data=JSON.parse(raw);
-    return normalizeProjects(data);
-  } catch {
-    warning="Stored demo data is unavailable or invalid. Showing defaults; reset or save to replace it.";
-    return fresh();
+let contentStore=null,siteWarning="";
+let items=LOCAL_MODE?[]:fresh(),site=normalizeSiteSettings({});
+if(!LOCAL_MODE){
+  try{
+    contentStore=createBrowserContentStore({storage:localStorage,locks:navigator.locks,fresh});
+    const saved=contentStore.load();items=saved.projects;site=saved.site;
+  }catch{
+    warning=siteWarning="Stored browser content is unavailable or invalid. Showing defaults; existing storage has not been changed.";
   }
 }
-let items=LOCAL_MODE?[]:load();
 let authenticated=false;
 let ready=!LOCAL_MODE;
 let pending=false;
 let reloadRequired=false;
 let lastRenderedHash=null;
-function persist(next){
-  try { localStorage.setItem(KEY,JSON.stringify(next)); }
-  catch { warning="Browser storage unavailable. Changes are session-only."; items=next; render(); return false; }
-  warning=""; items=next;render();return true;
+async function commitBrowserContent(projects,settings){
+  if(pending||!contentStore)throw new Error("Browser content storage is unavailable or busy.");
+  setPending(true);
+  try{await contentStore.commit(projects,settings);items=projects;site=settings;warning=siteWarning="";}
+  finally{setPending(false);}
+}
+async function persist(next){
+  try{await commitBrowserContent(next,site);}
+  catch(error){warning=error.message||"Browser write failed. Nothing saved.";return false;}
+  render();return true;
 }
 function node(tag,text,className){
   const el=document.createElement(tag);
@@ -169,7 +172,7 @@ form.addEventListener("submit",async event=>{
   }
   let next;
   try{next=normalizeProjects(editing?items.map(x=>x.id===editing?item:x):[...items,item]);}catch{byId("feedback").textContent="Complete all fields within their length limits.";return;}
-  const saved=persist(next);openEditor(null,false);
+  const saved=await persist(next);if(saved)openEditor(null,false);
   byId("feedback").textContent=saved?"Property saved. Website preview updated.":warning;
 });
 byId("use-demo-landing").addEventListener("click",()=>{form.elements.namedItem("landingUrl").value="./landing-demo.html";updateDirtyState();});
@@ -179,13 +182,13 @@ byId("delete").addEventListener("click",async()=>{
   const item=items.find(x=>x.id===editing);
   if(!item||!confirm("Delete this property and remove its public page?"))return;
   if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");return refreshAfterProjectWrite("Property deleted.");});return;}
-  const saved=persist(items.filter(x=>x.id!==item.id));openEditor(null,false);
+  const saved=await persist(items.filter(x=>x.id!==item.id));if(saved)openEditor(null,false);
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
-byId("reset").addEventListener("click",()=>{
+byId("reset").addEventListener("click",async()=>{
   if(LOCAL_MODE)return;
   if(!confirm("Replace this browser\'s project demo data with fictional defaults?"))return;
-  const saved=persist(fresh());openEditor(null,false);byId("feedback").textContent=saved?"Demo reset.":warning;
+  const saved=await persist(fresh());if(saved)openEditor(null,false);byId("feedback").textContent=saved?"Demo reset.":warning;
 });
 byId("skip-content").addEventListener("click",()=>{
   const active=document.querySelector("main:not([hidden])");
@@ -265,13 +268,6 @@ function route(options={}){
   });
 }
 // Independent keys keep website settings and project reset operations isolated.
-const SITE_KEY="form-field.cms.site.v1";
-let siteWarning="";
-function loadSite(){
-  try{const raw=localStorage.getItem(SITE_KEY);return normalizeSiteSettings(raw===null?{}:JSON.parse(raw));}
-  catch{siteWarning="Website settings could not be loaded. Defaults are displayed.";return normalizeSiteSettings({});}
-}
-let site=LOCAL_MODE?normalizeSiteSettings({}):loadSite();
 const siteElements={collectionTagline:"collection-tagline",collectionDescription:"collection-description",consultationEyebrow:"consultation-eyebrow",consultationTitle:"consultation-title",consultationDescription:"consultation-description",brand:"site-brand",heroEyebrow:"hero-eyebrow",heroTitle:"hero-title",heroDescription:"hero-description",heroButton:"hero-button",collectionEyebrow:"collection-eyebrow",collectionTitle:"collection-title",footer:"footer-text"};
 function renderSite(){
   for(const [key,id] of Object.entries(siteElements))byId(id).textContent=site[key];
@@ -303,9 +299,9 @@ const {editorDirty,markClean,updateDirtyState}=createEditorState({
 });
 async function saveSite(next,message){
   if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();await refreshMedia();return message;});return;}
-  try{localStorage.setItem(SITE_KEY,JSON.stringify(next));siteWarning="";}
-  catch{siteWarning="Browser storage unavailable. Website changes are session-only.";}
-  site=next;renderSite();fillSiteForm();route();
+  try{await commitBrowserContent(items,next);}
+  catch(error){siteWarning=error.message||"Browser write failed. Nothing saved.";byId("site-feedback").textContent=siteWarning;return;}
+  renderSite();fillSiteForm();route();
   byId("site-feedback").textContent=siteWarning||message;
 }
 siteForm.addEventListener("submit",async event=>{
@@ -447,7 +443,7 @@ const portabilityView=createPortabilityView({
         return exportContent(projects,settings);
       });return;
     }
-    try{byId("content-export-feedback").textContent=exportContent(items,site)+(warning||siteWarning?" Current browser state may include session-only changes.":"");}
+    try{byId("content-export-feedback").textContent=exportContent(items,site)+(warning||siteWarning?" Browser content storage has a warning; review the exported records.":"");}
     catch{byId("content-export-feedback").textContent="Content export failed.";}
   },
   onImportPreview:async(candidate,show)=>{
@@ -458,13 +454,29 @@ const portabilityView=createPortabilityView({
         show(result);return "Validation preview complete. No changes applied.";
       });return;
     }
-    show(previewContentPackage(candidate,items,site));
-    byId("import-feedback").textContent="Validation preview complete. No changes applied.";
+    const result=previewContentPackage(candidate,items,site);
+    try{
+      if(!contentStore)throw new Error("Browser storage unavailable.");
+      contentStore.assertCurrent();
+      if(!navigator.locks?.request)throw new Error("Safe browser writes require Web Locks.");
+      result.review=JSON.stringify(makeContentPackage(items,site));
+      show(result);byId("import-feedback").textContent="Validation preview complete. No changes applied.";
+    }catch(error){show(result);byId("import-feedback").textContent=error.message;}
   },
   onImportApply:async(candidate,review)=>{
-    if(!LOCAL_MODE||!ready||pending||!authenticated)return;
+    if(!ready||pending||(LOCAL_MODE&&!authenticated))return;
     if(editorDirty(form)||editorDirty(siteForm)){
       byId("import-feedback").textContent="Discard or save unsaved editor changes, then preview again.";return;
+    }
+    if(!LOCAL_MODE){
+      try{
+        if(JSON.stringify(makeContentPackage(items,site))!==review)throw new Error("Content changed since preview. Review again.");
+        const validated=validateContentPackage(candidate);
+        await commitBrowserContent(validated.projects,validated.site);
+      }catch(error){byId("import-feedback").textContent=error.message||"Browser import failed. Nothing saved.";return;}
+      try{render();renderSite();openEditor(null,false);fillSiteForm();route();byId("import-feedback").textContent="Content replaced successfully. Enquiries retained.";}
+      catch{requireReload("Content replaced. Reload to refresh the workspace.");}
+      return;
     }
     await localAction("import-feedback",async()=>{
       await api("/api/admin/content-import/apply","PUT",{package:candidate,review,confirmation:"replace-content"});

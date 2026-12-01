@@ -169,3 +169,28 @@ test("uploaded media manifest and availability are explicit",()=>{
     raw.requiredMedia=[];assert.throws(()=>context.validateContentPackage(raw),/manifest/);
   }finally{delete context.LOCAL_MODE;}
 });
+
+vm.runInContext(fs.readFileSync(path.join(__dirname,"..","browser-content-store.js"),"utf8"),context);
+test("combined browser content migrates legacy on write, rejects stale writers and retains state on quota failure",async()=>{
+  const map=new Map(),project={id:"p1",title:"Legacy",location:"Fictional",description:"Example",status:"draft"};
+  map.set("form-field.cms.v1",JSON.stringify([project]));map.set("form-field.cms.site.v1",JSON.stringify({brand:"Legacy brand"}));
+  let fail=false;
+  const storage={getItem:key=>map.get(key)??null,setItem:(key,value)=>{if(fail)throw Error("quota");map.set(key,value);}};
+  const locks={request:async(key,options,fn)=>fn()};
+  const make=()=>context.createBrowserContentStore({storage,locks,fresh:()=>[]});
+  const a=make(),b=make(),initial=a.load();b.load();
+  assert.equal(initial.projects[0].title,"Legacy");assert.equal(initial.site.brand,"Legacy brand");
+  assert.equal(map.has("form-field.cms.content.v2"),false);
+  fail=true;await assert.rejects(a.commit(initial.projects,{...initial.site,brand:"Failed"}),/quota/);
+  assert.equal(map.has("form-field.cms.content.v2"),false);
+  fail=false;await a.commit(initial.projects,{...initial.site,brand:"Saved"});
+  assert.equal(make().load().site.brand,"Saved");
+  assert.equal(JSON.parse(map.get("form-field.cms.site.v1")).brand,"Legacy brand");
+  await assert.rejects(b.commit([],{brand:"Stale"}),/another tab/);
+  assert.equal(make().load().projects.length,1);
+  const before=map.get("form-field.cms.content.v2");
+  fail=true;await assert.rejects(a.commit([],{brand:"Failed replacement"}),/quota/);
+  assert.equal(map.get("form-field.cms.content.v2"),before);
+  const noLock=context.createBrowserContentStore({storage,locks:null,fresh:()=>[]});noLock.load();
+  await assert.rejects(noLock.commit([],{}),/Web Locks/);
+});

@@ -218,6 +218,9 @@ class BrowserSmoke(unittest.TestCase):
         expect(self.page.locator("#import-preview")).to_contain_text("1 changed")
         expect(self.page.locator("#import-preview")).to_contain_text("Website fields changed: brand")
         self.assertEqual(self.page.evaluate("JSON.stringify(localStorage)"),before)
+        self.page.once("dialog",lambda dialog:dialog.dismiss())
+        self.page.locator("#apply-import").click()
+        self.assertEqual(self.page.evaluate("JSON.stringify(localStorage)"),before)
         self.page.locator("#clear-import-preview").click()
         expect(self.page.locator("#import-preview")).to_be_hidden()
         expect(self.page.locator("#overview-recent")).to_contain_text("Property information")
@@ -280,6 +283,38 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(self.errors, [])
         for private_path in ["/backend/main.py", "/README.md", "/tests/browser_smoke.py", "/.github/workflows/verify.yml"]:
             self.assertEqual(self.context.request.get(url + private_path).status, 404)
+
+    def test_static_content_replacement(self):
+        webroot = Path(self.temp.name) / "site"
+        subprocess.run([sys.executable,str(ROOT/"scripts/build_pages.py"),str(webroot)],check=True,cwd=ROOT)
+        url = start_server(self,"http.server",["{port}","--bind","127.0.0.1","--directory",str(webroot)])
+        page = self.page
+        page.goto(url+"/#admin/overview")
+        page.evaluate("""() => {
+            localStorage.setItem("form-field.cms.v1", JSON.stringify([{id:"p1",title:"Legacy property",location:"Fictional",description:"Example",status:"published"}]));
+            localStorage.setItem("form-field.cms.site.v1", JSON.stringify({brand:"Legacy brand"}));
+        }""")
+        page.reload()
+        expect(page.locator("#admin-brand")).to_have_text("Legacy brand")
+        with page.expect_download() as info:
+            page.locator("#export-content").click()
+        data=json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
+        self.assertEqual(data["projects"][0]["title"],"Legacy property")
+        data["projects"][0]["title"]="Imported property"
+        data["site"]["brand"]="Imported brand"
+        page.locator("#import-tools summary").click()
+        page.locator("#import-file").set_input_files({"name":"valid.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+        page.locator("#preview-import").click()
+        expect(page.locator("#apply-import")).to_be_visible()
+        page.once("dialog",lambda dialog:dialog.accept())
+        page.locator("#apply-import").click()
+        expect(page.locator("#import-feedback")).to_contain_text("Content replaced successfully")
+        page.reload()
+        expect(page.locator("#admin-brand")).to_have_text("Imported brand")
+        page.locator("#projects-tab").click()
+        expect(page.locator("#rows")).to_contain_text("Imported property")
+        self.assertEqual(page.evaluate('JSON.parse(localStorage.getItem("form-field.cms.v1"))[0].title'),"Legacy property")
+        self.assertEqual(self.errors,[])
 
     def test_full_stack_edition(self):
         token = secrets.token_urlsafe(32)
@@ -362,6 +397,7 @@ class BrowserSmoke(unittest.TestCase):
         data = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
         self.assertEqual(len(data["projects"]),4)
         self.assertIn(key,data["requiredMedia"])
+        original = json.loads(json.dumps(data))
         page.locator("#import-tools summary").click()
         data["site"]["brand"] = "Preview-only local brand"
         missing = "upload-" + "0"*32
@@ -374,6 +410,14 @@ class BrowserSmoke(unittest.TestCase):
         expect(page.locator("#apply-import")).to_have_count(0)
         page.locator("#clear-import-preview").click()
         expect(page.locator("#import-preview")).to_be_hidden()
+        original["site"]["brand"] = "Imported local brand"
+        page.locator("#import-file").set_input_files({"name":"valid.json","mimeType":"application/json","buffer":json.dumps(original).encode()})
+        page.locator("#preview-import").click()
+        expect(page.locator("#apply-import")).to_be_visible()
+        page.once("dialog",lambda dialog:dialog.accept())
+        page.locator("#apply-import").click()
+        expect(page.locator("#import-feedback")).to_contain_text("Content replaced successfully")
+        expect(page.locator("#admin-brand")).to_have_text("Imported local brand")
         page.locator("#leads-tab").click()
         with page.expect_download() as info:
             page.locator("#export-leads").click()
