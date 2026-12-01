@@ -50,22 +50,24 @@ function render(){
     const card=node("article",undefined,"property");
     const art=node("div",undefined,"property-art");art.setAttribute("aria-hidden","true");
     const link=node("a","View project","button");link.href=projectHref(item);
-    card.append(art,node("h3",item.title),node("p",item.location,"muted"),node("p",item.description),link);cards.append(card);
+    const copy=node("div",undefined,"property-copy");
+    copy.append(node("p",item.location,"eyebrow"),node("h3",item.title),node("p",item.description),link);card.append(art,copy);cards.append(card);
   }
-  if(!published.length)cards.append(node("p","No published properties."));
+  if(!published.length)cards.append(node("p","No published properties. Check back for the next collection.","empty-state"));
   const stats=byId("stats");stats.replaceChildren();
   for(const [label,count] of [["Properties",items.length],["Published",published.length],["Drafts",items.length-published.length]]){
     const stat=node("div",undefined,"stat");stat.append(node("strong",String(count)),node("span",label,"muted"));stats.append(stat);
   }
   const rows=byId("rows");rows.replaceChildren();
   for(const item of items){
-    const row=node("div",undefined,"record");const details=node("div");
-    details.append(node("strong",item.title),node("div",item.status+" · "+(LOCAL_MODE?"/projects/":"/")+item.slug,"muted"));
+    const row=node("div",undefined,"record");const details=node("div",undefined,"record-info");
+    const heading=node("div",undefined,"record-heading");heading.append(node("strong",item.title),node("span",item.status==="published"?"Published":"Draft","publication "+item.status));
+    details.append(heading,node("div",(LOCAL_MODE?"/projects/":"#project/")+item.slug,"muted"));
     if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
     if(item.status==="published"){const link=node("a",LOCAL_MODE?"View published page":"View live demo page","muted");link.href=projectHref(item);details.append(link);}
-    const edit=node("button","Edit","secondary");edit.type="button";edit.addEventListener("click",()=>openEditor(item.id));row.append(details,edit);rows.append(row);
+    const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));row.append(details,edit);rows.append(row);
   }
-  if(!items.length)rows.append(node("p","No properties. Create one to begin."));
+  if(!items.length)rows.append(node("p","No properties yet. Select New property to get started.","empty-state"));
   byId("feedback").textContent=warning;
   renderLeadProjects(published);
   renderLeads();
@@ -75,6 +77,7 @@ function openEditor(id){
   byId("editor-title").textContent=item?"Edit property":"New property";
   if(item)for(const field of ["title","slug","location","description","status","landingUrl","seoTitle","seoDescription"])form.elements.namedItem(field).value=item[field];
   byId("delete").hidden=!item;
+  for(const group of form.querySelectorAll("details"))group.open=Boolean(item&&(group.querySelector("[name=landingUrl]")?item.landingUrl:item.seoTitle||item.seoDescription));
   form.elements.namedItem("title").focus();
 }
 form.addEventListener("submit",async event=>{
@@ -242,7 +245,8 @@ leadForm.elements.namedItem("projectId").addEventListener("change",()=>{
 });
 function renderLeadStats(){
   const counts=leadCounts(leads);
-  byId("lead-stats").textContent=LEAD_STATES.map(s=>s+": "+counts[s]).join(" · ");
+  const summary=byId("lead-stats");summary.replaceChildren();
+  for(const state of LEAD_STATES){const stat=node("div",undefined,"lead-stat");stat.append(node("strong",String(counts[state])),node("span",state,"muted"));summary.append(stat);}
 }
 function renderLeads(){
   const rows=byId("lead-rows");rows.replaceChildren();
@@ -251,11 +255,11 @@ function renderLeads(){
   for(const lead of [...leads].sort((a,b)=>b.createdAt-a.createdAt)){
     const entry=node("article",undefined,"lead-entry");
     const title=leadProjectTitle(lead,projectsById);
-    entry.append(node("strong","Sample visitor · "+lead.topic),node("p",title+" · "+lead.source+" · "+new Date(lead.createdAt).toLocaleString(),"muted"));
+    entry.append(node("h3",lead.topic,"lead-title"),node("p",title+" · "+lead.source+" · "+new Date(lead.createdAt).toLocaleString(),"muted"));
     const campaign=attributionText(lead.attribution);if(campaign)entry.append(node("p",campaign,"muted"));
     const editor=node("form");
     const stateLabel=node("label","Status");const state=node("select");
-    for(const value of LEAD_STATES)state.add(new Option(value,value));
+    for(const value of LEAD_STATES)state.add(new Option(value[0].toUpperCase()+value.slice(1),value));
     state.value=lead.status;stateLabel.append(state);
     const noteLabel=node("label","Internal demo note");const note=node("textarea");note.maxLength=300;note.rows=2;note.value=lead.note;noteLabel.append(note);
     const save=node("button","Save");save.type="submit";
@@ -268,7 +272,7 @@ function renderLeads(){
     });
     entry.append(editor);rows.append(entry);
   }
-  if(!leads.length)rows.append(node("p","No enquiries yet. Submit a sample enquiry from the website."));
+  if(!leads.length)rows.append(node("p","No enquiries yet. Submit a sample enquiry from the website.","empty-state"));
   byId("lead-admin-feedback").textContent=leadWarning;
 }
 leadForm.addEventListener("submit",async event=>{
@@ -304,6 +308,7 @@ function clearSession(){
 }
 function setPending(value){
   pending=value;
+  byId("busy-status").hidden=!value;
   for(const id of ["admin-content","login-form","lead-form"]){const element=byId(id);element.inert=value;element.setAttribute("aria-busy",String(value));}
 }
 function requireReload(message){
@@ -354,7 +359,8 @@ async function bootstrap(){
     byId("mode-notice").textContent="Local full-stack edition · SQLite storage · Fictional data only.";
     byId("admin-mode").textContent="Content operations / Local server";
     byId("admin-description").textContent="Manage website content stored on the local server.";
-    byId("reset").hidden=true;
+    byId("reset").closest(".maintenance").hidden=true;
+    byId("seo-help").textContent="Title and description are rendered by the local server on published project pages.";
     byId("app-status").hidden=false;byId("app-status").textContent="Loading local CMS…";route();
     try{
       const [projects,settings]=await Promise.all([api("/api/projects"),api("/api/settings")]);

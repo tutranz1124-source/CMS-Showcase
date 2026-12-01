@@ -42,7 +42,7 @@ def page_response(brand, title, description, content, query=""):
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
 <nav aria-label="Navigation"><a href="{home}">Properties</a><a href="{admin}">CMS workspace</a></nav></header>
 <aside class="notice">Local full-stack edition · Fictional properties only.</aside>
-<main><section class="section"><a href="{home}">← All properties</a>{content}</section></main>
+<main class="public-detail"><section class="section"><a class="back-link" href="{home}">← All properties</a>{content}</section></main>
 <footer>{escape(brand)} · Independent fictional CMS portfolio project</footer>
 </body></html>"""
     return HTMLResponse(body, headers={
@@ -69,7 +69,7 @@ def project_page(path, slug, request):
     if project.landingUrl:
         href = escape("/campaigns/" + project.slug + query, quote=True)
         campaign = f'<a class="button secondary" href="{href}">Explore campaign</a>'
-    content = f"""<article>
+    content = f"""<article><p class="eyebrow">The collection</p>
 <h1 class="admin-title">{escape(project.title)}</h1>
 <p class="muted">{escape(project.location)}</p>
 <div class="property-art detail-art" aria-hidden="true"></div>

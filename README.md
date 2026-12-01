@@ -102,3 +102,5 @@ CMS-05A starts the feature-frozen stabilization phase. See [correctness review](
 CMS-05B hardens local browser responses, blocks explicit cross-origin writes and requires JSON for public lead intake. See [security review](docs/CMS-05B.md). The static demo retains browser-local storage and is not a secure admin service.
 
 CMS-05C performs targeted cleanup of Unicode model lengths, lead rendering and route refresh behavior; see [cleanup review](docs/CMS-05C.md). No feature expansion or architectural rewrite.
+
+CMS-05D refines the shared website and admin UI without changing the API or data schema. See [presentation review](docs/CMS-05D.md). Visual and runtime verification remain pending.
