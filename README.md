@@ -72,3 +72,16 @@ The same SQLite database now migrates from schema 1 to 2 transactionally, preser
 Lead intake accepts only predefined topics, a published project ID (or general enquiry), source labels and bounded UTM labels. The server generates identity, time, status and the project-title snapshot. No email, name or phone fields. Admin updates are limited to status and fictional notes; historical leads survive deletion of a project. The 500-lead cap is enforced inside the write transaction. The public response contains only the generated ID and initial status. Clear leads is independent of project and settings data.
 
 This remains a local development API, not an internet-facing intake service. No rate limiter or CAPTCHA is provided, and source/UTM values are unverified client-supplied labels. Frontend integration and session authentication are pending. Six additional integration test methods cover authorization, validation, persistence, migration and lead workflows; authored, not yet executed.
+
+
+## CMS-04C — single-admin browser authentication
+
+Use the existing randomly generated CMS_ADMIN_TOKEN as the single local admin login secret. No password database, default password, account registration or extra dependencies. The login response issues an opaque session cookie (HttpOnly, SameSite=Strict, /api path, Secure when served over HTTPS) and a separate CSRF token. The browser should retain the CSRF token in memory, recover it from GET /api/auth/session after reload, and send it as X-CSRF-Token on cookie-authenticated mutations. Login and cookie mutations require an exact same-origin Origin header. Login accepts JSON only; logout revokes the session and clears the cookie. API responses use Cache-Control: no-store.
+
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | /api/auth/login | Same-origin JSON with token |
+| GET | /api/auth/session | Valid session cookie |
+| POST | /api/auth/logout | Valid session, origin and CSRF |
+
+Existing Authorization: Bearer API clients remain supported; explicit invalid authorization never falls back to a session. Sessions are process-local, hashed by opaque token, expire after eight hours (absolute), limited to 64 active sessions, and invalidated on restart. Successful re-login rotates the current browser session. No schema migration is needed. Use a single worker bound to loopback; HTTP loopback intentionally does not set Secure. No internet-facing deployment, multi-worker session sharing or rate limiter is claimed. Do not use a human-chosen weak token. Frontend login and API integration remain pending. Seven new auth test methods are authored, not yet executed.

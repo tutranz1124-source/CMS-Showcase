@@ -1,15 +1,14 @@
 """Local-only CMS API. No frontend or live tracking is served yet."""
 from contextlib import asynccontextmanager
-import hmac
 import os
 from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Response
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .auth import build_auth
 from .content_routes import content_router
 from .db import FIELDS, available_slug, connection, initialize
 from .models import Project, ProjectInput
@@ -20,7 +19,7 @@ DEFAULT_DB = Path(__file__).resolve().parent / "data" / "cms.sqlite3"
 def create_app(db_path: Path | None = None, admin_token: str | None = None) -> FastAPI:
     path = Path(db_path or os.environ.get("CMS_DB_PATH", DEFAULT_DB))
     token = admin_token if admin_token is not None else os.environ.get("CMS_ADMIN_TOKEN", "")
-    if len(token) < 32 or not token.isascii() or any(c.isspace() for c in token):
+    if not 32 <= len(token) <= 512 or any(not 33 <= ord(c) <= 126 for c in token):
         raise RuntimeError("Set CMS_ADMIN_TOKEN to a randomly generated ASCII token (at least 32 characters).")
 
     @asynccontextmanager
@@ -28,13 +27,17 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         initialize(path)
         yield
 
-    app = FastAPI(title="CMS Showcase API", version="0.4.1", lifespan=lifespan)
+    app = FastAPI(title="CMS Showcase API", version="0.4.2", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
-    bearer = HTTPBearer(auto_error=False)
+    auth_router, require_admin = build_auth(token)
+    app.include_router(auth_router)
 
-    def require_admin(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
-        if credentials is None or not hmac.compare_digest(credentials.credentials.encode("utf-8"), token.encode("ascii")):
-            raise HTTPException(401, "Admin authentication required", headers={"WWW-Authenticate": "Bearer"})
+    @app.middleware("http")
+    async def api_cache_control(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     admin = [Depends(require_admin)]
 
