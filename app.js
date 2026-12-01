@@ -47,6 +47,13 @@ function artClass(item){return item.id==="p2"?"art-meridian":item.id==="p3"?"art
 function render(){
   const published=items.filter(x=>x.status==="published");
   const cards=byId("cards");cards.replaceChildren();
+  const heroProjects=byId("hero-projects");heroProjects.replaceChildren();
+  for(const item of published.slice(0,3)){
+    const link=node("a",undefined,"hero-project");link.href=projectHref(item);
+    const thumb=node("span",undefined,"record-thumb "+artClass(item));thumb.setAttribute("aria-hidden","true");
+    link.append(thumb,node("span",item.title,"hero-project-title"));heroProjects.append(link);
+  }
+  heroProjects.parentElement.hidden=published.length===0;
   for(const [index,item] of published.entries()){
     const card=node("article",undefined,"property");
     const art=node("div",undefined,"property-art "+artClass(item));art.setAttribute("aria-hidden","true");
