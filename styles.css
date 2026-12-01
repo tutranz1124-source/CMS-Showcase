@@ -120,9 +120,9 @@ body{font-size:15px;color:var(--ink);background:var(--paper)}
 #projects h2{font-size:clamp(2rem,3.5vw,3.5rem);letter-spacing:-.04em;margin:.6rem 0 1.65rem}
 .property:has(.property-copy){border-radius:6px;border-color:#ded9cc;background:var(--surface);box-shadow:0 3px 14px #2b2a2310}
 .property-art,.record-thumb{background-color:#d1ceba;background-position:center;background-size:cover;background-repeat:no-repeat}
-.property-art.art-canopy,.record-thumb.art-canopy{background-image:url("./architecture-canopy.svg")}
-.property-art.art-meridian,.record-thumb.art-meridian{background-image:url("./architecture-meridian.svg")}
-.property-art.art-studio,.record-thumb.art-studio{background-image:url("./architecture-studio.svg")}
+.property .property-art.art-canopy,.property-art.art-canopy,.record-thumb.art-canopy{background-image:url("./architecture-canopy.svg")}
+.property .property-art.art-meridian,.property-art.art-meridian,.record-thumb.art-meridian{background-image:url("./architecture-meridian.svg")}
+.property .property-art.art-studio,.property-art.art-studio,.record-thumb.art-studio{background-image:url("./architecture-studio.svg")}
 .property-art.art-canopy:before,.property-art.art-canopy:after,.property-art.art-meridian:before,.property-art.art-meridian:after,.property-art.art-studio:before,.property-art.art-studio:after{display:none}
 .property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:clamp(200px,25vw,310px)}
 .property-copy{padding:1.4rem}
