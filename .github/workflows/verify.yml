@@ -95,6 +95,31 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  live-review:
+    # Keep public network checks separate from the reproducible packaging gate.
+    needs: package
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser tooling
+        run: |
+          python -m pip install 'playwright>=1.50,<2'
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Verify actual Pages delivery and browser views
+        run: python tests/live_pages.py --revision "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cms-live-review
+          path: live-audit-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
   publish:
     # Manual release only, on the verified main revision; never deploy a PR.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_pages == true

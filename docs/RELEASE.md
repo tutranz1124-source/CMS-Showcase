@@ -51,3 +51,7 @@ The public deployment is the existing branch-based Pages site, distinct from the
 For a compact CV, select the two most relevant bullets. These describe an independent AI-assisted project, not paid work or unaided authorship. Only claim personal skills you can explain and demonstrate; do not use test counts as customer or production metrics.
 
 [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/) · [Case study](CASE_STUDY.md) · [Architecture](ARCHITECTURE.md)
+
+## Live deployment verification
+
+Documentation baseline [1761af0](https://github.com/tutranz1124-source/CMS-Showcase/commit/1761af092042c8e0e0575f2f14b767cb3e4e282d) passed [CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620805726) and [Pages deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620802881). A separate live-review CI job checks the actual HTTPS Pages response bytes against the allowlisted static package (including all ten photographs), then visits eight public/CMS views at 375px and 1440px in Chromium, Firefox and WebKit. It rejects external/write requests, failed resources, JavaScript errors, overflow and selected accessibility defects; Chromium captures five views at each width. It waits for matching application bytes within a bounded window to account for branch deployment lag. The report is a new pending gate, not yet verified. The package job remains independent of network-dependent checks. Automated WebKit is not actual Safari or real-device visual testing. A live-review artifact is not a human visual inspection.

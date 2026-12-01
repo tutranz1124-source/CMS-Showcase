@@ -26,3 +26,7 @@ Follow the [installation guide](INSTALL.md) using a disposable database. Show ad
 0:00–0:25 — Public website and mobile layout. 0:25–1:05 — Draft, media assignment, publishing. 1:05–1:30 — Live content preview. 1:30–2:00 — Tagged campaign and enquiry. 2:00–2:30 — Local architecture, security and CI evidence.
 
 This is a recording script, not an existing video. The [verified CI workflow](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796) captures selected desktop/mobile views as a [downloadable artifact](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796/artifacts/15473165206). Captures use synthetic data and block external requests. Static captures use the committed WebP photographs; local captures use bundled illustrations. They do not prove the live deployment is visually identical. For a portfolio video, record the actual live Pages view separately and keep credentials out of frame.
+
+## Live presentation checks
+
+The separate live-review job checks deployed asset parity and captures desktop/mobile Chromium screenshots from the actual Pages site, with Firefox and WebKit navigation checks. The resulting cms-live-review artifact is available from successful current CI runs; inspect it manually before recording. The test uses fresh browser contexts and read-only network requests, not shared backend records.
