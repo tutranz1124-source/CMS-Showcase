@@ -83,3 +83,5 @@ Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md)
 The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. No external image dependency. See [visual refresh](docs/VISUAL_REFRESH.md).
 
 The public static demo now uses [licensed architectural photography](docs/IMAGE_CREDITS.md) with SVG fallbacks and restrained CSS motion. Local full-stack operation remains offline-capable; no third-party image requests from local mode.
+
+The public presentation uses an architecture-editorial composition, with overlapping hero, asymmetric project gallery and contrasting consultation chapter. See [art direction](docs/EDITORIAL_REFRESH.md).

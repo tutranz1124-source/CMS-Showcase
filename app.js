@@ -47,12 +47,13 @@ function artClass(item){return item.id==="p2"?"art-meridian":item.id==="p3"?"art
 function render(){
   const published=items.filter(x=>x.status==="published");
   const cards=byId("cards");cards.replaceChildren();
-  for(const item of published){
+  for(const [index,item] of published.entries()){
     const card=node("article",undefined,"property");
     const art=node("div",undefined,"property-art "+artClass(item));art.setAttribute("aria-hidden","true");
     const link=node("a","View project","button");link.href=projectHref(item);
     const copy=node("div",undefined,"property-copy");
-    copy.append(node("p",item.location,"eyebrow"),node("h3",item.title),node("p",item.description),link);card.append(art,copy);cards.append(card);
+    const label=node("div",undefined,"project-index");label.append(node("span",String(index+1).padStart(2,"0")+" /"),node("span",item.location));
+    copy.append(label,node("h3",item.title),node("p",item.description),link);card.append(art,copy);cards.append(card);
   }
   if(!published.length)cards.append(node("p","No published properties. Check back for the next collection.","empty-state"));
   const stats=byId("stats");stats.replaceChildren();
