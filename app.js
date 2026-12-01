@@ -21,7 +21,10 @@ function load(){
     return fresh();
   }
 }
-let items=load();
+let items=LOCAL_MODE?[]:load();
+let authenticated=false;
+let ready=!LOCAL_MODE;
+let pending=false;
 function persist(next){
   try { localStorage.setItem(KEY,JSON.stringify(next)); }
   catch { warning="Browser storage unavailable. Changes are session-only."; items=next; render(); return false; }
@@ -67,15 +70,22 @@ function openEditor(id){
   byId("delete").hidden=!item;
   form.elements.namedItem("title").focus();
 }
-form.addEventListener("submit",event=>{
-  event.preventDefault();const data=new FormData(form);
+form.addEventListener("submit",async event=>{
+  event.preventDefault();if(LOCAL_MODE&&(!ready||!authenticated||pending))return;const data=new FormData(form);
   const item={id:editing|| (globalThis.crypto?.randomUUID?.() ?? ("p"+Date.now()+"-"+Math.random().toString(36).slice(2))),title:String(data.get("title")).trim(),location:String(data.get("location")).trim(),description:String(data.get("description")).trim(),status:String(data.get("status"))};
   const used=new Set(items.filter(x=>x.id!==editing).map(x=>x.slug));
   const rawSlug=String(data.get("slug")).trim();
-  item.slug=rawSlug||availableSlug(item.title,used);
-  if(!validSlug(item.slug)||used.has(item.slug)){byId("feedback").textContent="Use a unique URL slug with lowercase letters, digits and single hyphens.";return;}
+  item.slug=LOCAL_MODE?rawSlug:rawSlug||availableSlug(item.title,used);
+  if((item.slug&&!validSlug(item.slug))||(!LOCAL_MODE&&used.has(item.slug))){byId("feedback").textContent="Use a unique URL slug with lowercase letters, digits and single hyphens.";return;}
   try{item.landingUrl=normalizeLandingUrl(data.get("landingUrl"));}catch{byId("feedback").textContent="Enter a valid HTTPS campaign URL, use the sample, or leave it blank.";return;}
   try{Object.assign(item,normalizeProjectSeo({seoTitle:data.get("seoTitle"),seoDescription:data.get("seoDescription")}));}catch{byId("feedback").textContent="SEO title or description is too long.";return;}
+  if(LOCAL_MODE){
+    const {id,...payload}=item;const target=editing;
+    await localAction("feedback",async()=>{
+      const saved=await api(target?"/api/admin/projects/"+encodeURIComponent(target):"/api/admin/projects",target?"PUT":"POST",payload);
+      items=normalizeProjects(target?items.map(x=>x.id===target?saved:x):[...items,saved]);render();openEditor(null);route();return "Property saved to SQLite.";
+    });return;
+  }
   let next;
   try{next=normalizeProjects(editing?items.map(x=>x.id===editing?item:x):[...items,item]);}catch{byId("feedback").textContent="Complete all fields within their length limits.";return;}
   const saved=persist(next);openEditor(null);
@@ -84,13 +94,15 @@ form.addEventListener("submit",event=>{
 byId("use-demo-landing").addEventListener("click",()=>{form.elements.namedItem("landingUrl").value="./landing-demo.html";});
 byId("add").addEventListener("click",()=>openEditor(null));
 byId("cancel").addEventListener("click",()=>openEditor(null));
-byId("delete").addEventListener("click",()=>{
+byId("delete").addEventListener("click",async()=>{
   const item=items.find(x=>x.id===editing);
   if(!item||!confirm("Delete this property and remove its public page?"))return;
+  if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");items=items.filter(x=>x.id!==item.id);render();openEditor(null);route();return "Property deleted.";});return;}
   const saved=persist(items.filter(x=>x.id!==item.id));openEditor(null);
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
 byId("reset").addEventListener("click",()=>{
+  if(LOCAL_MODE)return;
   if(!confirm("Replace this browser\'s project demo data with fictional defaults?"))return;
   const saved=persist(fresh());openEditor(null);byId("feedback").textContent=saved?"Demo reset.":warning;
 });
@@ -103,7 +115,10 @@ function route(){
   byId("leads-admin").hidden=!leadsView;
   for(const [id,active] of [["projects-tab",!settingsView&&!leadsView],["settings-tab",settingsView],["leads-tab",leadsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
   const detail=location.hash.startsWith("#project/");
-  byId("admin").hidden=!admin;byId("public").hidden=admin||detail;byId("project-detail").hidden=!detail;
+  byId("admin").hidden=!ready||!admin;byId("public").hidden=!ready||admin||detail;byId("project-detail").hidden=!ready||!detail;
+  byId("login-panel").hidden=!LOCAL_MODE||authenticated;
+  byId("admin-content").hidden=LOCAL_MODE&&!authenticated;
+  byId("session-actions").hidden=!LOCAL_MODE||!authenticated;
   const content=byId("detail-content");content.replaceChildren();
   const project=detail?publishedProject(items,location.hash.slice(9)):null;
   if(detail){const item=project;
@@ -137,28 +152,29 @@ function loadSite(){
   try{const raw=localStorage.getItem(SITE_KEY);return normalizeSiteSettings(raw===null?{}:JSON.parse(raw));}
   catch{siteWarning="Website settings could not be loaded. Defaults are displayed.";return normalizeSiteSettings({});}
 }
-let site=loadSite();
+let site=LOCAL_MODE?normalizeSiteSettings({}):loadSite();
 const siteElements={brand:"site-brand",heroEyebrow:"hero-eyebrow",heroTitle:"hero-title",heroDescription:"hero-description",heroButton:"hero-button",collectionEyebrow:"collection-eyebrow",collectionTitle:"collection-title",footer:"footer-text"};
 function renderSite(){
   for(const [key,id] of Object.entries(siteElements))byId(id).textContent=site[key];
   byId("footer-brand").textContent=site.brand;
 }
 function fillSiteForm(){for(const key of Object.keys(SITE_LIMITS))siteForm.elements.namedItem(key).value=site[key];}
-function saveSite(next,message){
+async function saveSite(next,message){
+  if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();return message;});return;}
   try{localStorage.setItem(SITE_KEY,JSON.stringify(next));siteWarning="";}
   catch{siteWarning="Browser storage unavailable. Website changes are session-only.";}
   site=next;renderSite();fillSiteForm();route();
   byId("site-feedback").textContent=siteWarning||message;
 }
-siteForm.addEventListener("submit",event=>{
+siteForm.addEventListener("submit",async event=>{
   event.preventDefault();
   let next;
   try{next=normalizeSiteSettings(Object.fromEntries(new FormData(siteForm)));}
   catch{byId("site-feedback").textContent="Complete all website fields within their length limits.";return;}
-  saveSite(next,"Website settings saved.");
+  await saveSite(next,"Website settings saved.");
 });
 byId("site-discard").addEventListener("click",()=>{fillSiteForm();byId("site-feedback").textContent=siteWarning||"Unsaved changes discarded.";});
-byId("site-reset").addEventListener("click",()=>{if(confirm("Restore default website text? Projects will not change."))saveSite(normalizeSiteSettings({}),"Website defaults restored.");});
+byId("site-reset").addEventListener("click",async()=>{if(confirm("Restore default website text? Projects will not change."))await saveSite(normalizeSiteSettings({}),"Website defaults restored.");});
 const LEAD_KEY="form-field.cms.leads.v1";
 const leadForm=byId("lead-form");
 let leadWarning="";
@@ -171,7 +187,7 @@ function loadLeads(){
   try{const raw=localStorage.getItem(LEAD_KEY);return normalizeLeads(raw===null?[]:JSON.parse(raw));}
   catch{leadWarning="Lead storage unavailable or invalid. No records loaded.";return [];}
 }
-let leads=loadLeads();
+let leads=LOCAL_MODE?[]:loadLeads();
 function persistLeads(next){
   const normalized=normalizeLeads(next);
   try{localStorage.setItem(LEAD_KEY,JSON.stringify(normalized));leadWarning="";}
@@ -214,8 +230,9 @@ function renderLeads(){
     const noteLabel=node("label","Internal demo note");const note=node("textarea");note.maxLength=300;note.rows=2;note.value=lead.note;noteLabel.append(note);
     const save=node("button","Save");save.type="submit";
     editor.append(stateLabel,noteLabel,save);
-    editor.addEventListener("submit",event=>{
+    editor.addEventListener("submit",async event=>{
       event.preventDefault();
+      if(LOCAL_MODE){await localAction("lead-admin-feedback",async()=>{const updated=await api("/api/admin/leads/"+encodeURIComponent(lead.id),"PUT",{status:state.value,note:note.value.trim()});leads=normalizeLeads(leads.map(l=>l.id===lead.id?updated:l));renderLeads();return "Lead updated.";});return;}
       try{const saved=persistLeads(leads.map(l=>l.id===lead.id?{...l,status:state.value,note:note.value.trim()}:l));byId("lead-admin-feedback").textContent=saved?"Lead updated.":leadWarning;}
       catch{byId("lead-admin-feedback").textContent="Invalid lead update.";}
     });
@@ -224,26 +241,81 @@ function renderLeads(){
   if(!leads.length)rows.append(node("p","No enquiries yet. Submit a sample enquiry from the website."));
   byId("lead-admin-feedback").textContent=leadWarning;
 }
-leadForm.addEventListener("submit",event=>{
+leadForm.addEventListener("submit",async event=>{
   event.preventDefault();
   if(leads.length>=500){byId("lead-feedback").textContent="Demo limit reached. Clear leads in CMS before continuing.";return;}
   const data=new FormData(leadForm);
+  if(LOCAL_MODE){await localAction("lead-feedback",async()=>{await api("/api/leads","POST",{topic:data.get("topic"),source:leadSource,projectId:data.get("projectId"),attribution});
+    if(authenticated){try{leads=normalizeLeads(await api("/api/admin/leads"));renderLeads();}catch(error){if(error.status===401)clearSession();return "Enquiry saved. Reload CMS to refresh the lead list.";}}
+    return "Sample enquiry saved to the server.";},false);return;}
   try{
     const lead=makeDemoLead({id:globalThis.crypto?.randomUUID?.()??("l"+Date.now()+"-"+Math.random().toString(36).slice(2)),createdAt:Date.now(),topic:data.get("topic"),source:leadSource,projectId:data.get("projectId"),attribution},items);
     const saved=persistLeads([...leads,lead]);
     byId("lead-feedback").textContent=saved?"Sample enquiry saved. View it in CMS Leads.":leadWarning;
   }catch{byId("lead-feedback").textContent="Unable to submit this sample enquiry.";}
 });
-byId("lead-reset").addEventListener("click",()=>{if(confirm("Clear all fictional enquiries? Projects and website settings will not change.")){const saved=persistLeads([]);byId("lead-admin-feedback").textContent=saved?"Demo leads cleared.":leadWarning;}});
+byId("lead-reset").addEventListener("click",async()=>{if(!confirm("Clear all fictional enquiries? Projects and website settings will not change."))return;
+  if(LOCAL_MODE){await localAction("lead-admin-feedback",async()=>{await api("/api/admin/leads","DELETE");leads=[];renderLeads();return "Demo leads cleared.";});return;}
+  const saved=persistLeads([]);byId("lead-admin-feedback").textContent=saved?"Demo leads cleared.":leadWarning;});
 const TRACKING_KEY="form-field.cms.tracking.v1";
 const trackingForm=byId("tracking-editor");
 let trackingWarning="";
 function loadTracking(){try{const raw=localStorage.getItem(TRACKING_KEY);return normalizeTracking(raw===null?{}:JSON.parse(raw));}catch{trackingWarning="Tracking configuration unavailable; showing defaults.";return normalizeTracking({});}}
-let tracking=loadTracking();
+let tracking=LOCAL_MODE?normalizeTracking({}):loadTracking();
 function renderTracking(){for(const key of Object.keys(tracking))trackingForm.elements.namedItem(key).value=tracking[key];byId("tracking-preview").textContent=JSON.stringify({mode:"preview-only",...tracking},null,2);}
-function saveTracking(next){try{localStorage.setItem(TRACKING_KEY,JSON.stringify(next));trackingWarning="";}catch{trackingWarning="Browser storage unavailable; changes are session-only.";}tracking=next;renderTracking();byId("tracking-feedback").textContent=trackingWarning||"Configuration saved (preview only).";}
-trackingForm.addEventListener("submit",event=>{event.preventDefault();try{saveTracking(normalizeTracking(Object.fromEntries(new FormData(trackingForm))));}catch{byId("tracking-feedback").textContent="Check the identifier formats shown in the fields.";}});
-byId("tracking-reset").addEventListener("click",()=>{if(confirm("Clear demo tracking identifiers?"))saveTracking(normalizeTracking({}));});
-renderTracking();byId("tracking-feedback").textContent=trackingWarning;
+async function saveTracking(next){if(LOCAL_MODE){await localAction("tracking-feedback",async()=>{tracking=normalizeTracking(await api("/api/admin/tracking","PUT",next));renderTracking();return "Configuration saved (preview only).";});return;}try{localStorage.setItem(TRACKING_KEY,JSON.stringify(next));trackingWarning="";}catch{trackingWarning="Browser storage unavailable; changes are session-only.";}tracking=next;renderTracking();byId("tracking-feedback").textContent=trackingWarning||"Configuration saved (preview only).";}
+trackingForm.addEventListener("submit",async event=>{event.preventDefault();try{await saveTracking(normalizeTracking(Object.fromEntries(new FormData(trackingForm))));}catch{byId("tracking-feedback").textContent="Check the identifier formats shown in the fields.";}});
+byId("tracking-reset").addEventListener("click",async()=>{if(confirm("Clear demo tracking identifiers?"))await saveTracking(normalizeTracking({}));});
+function clearSession(){
+  authenticated=false;csrfToken="";items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
+  editing=null;form.reset();byId("editor-title").textContent="New property";byId("delete").hidden=true;
+  render();renderTracking();route();
+}
+async function localAction(feedback,action,adminRequired=true){
+  if(pending||!ready||(adminRequired&&!authenticated))return;
+  pending=true;
+  try{byId(feedback).textContent=await action();}
+  catch(error){
+    if(error.status===401){clearSession();byId("login-feedback").textContent="Session expired. Sign in again.";}
+    byId(feedback).textContent=error instanceof ApiError?error.message:"Request could not be confirmed. Reload before retrying.";
+  }finally{pending=false;}
+}
+async function loadPrivate(session){
+  // Stage data before revealing the workspace.
+  const [projects,records,config]=await Promise.all([api("/api/admin/projects"),api("/api/admin/leads"),api("/api/admin/tracking")]);
+  const nextItems=normalizeProjects(projects),nextLeads=normalizeLeads(records),nextTracking=normalizeTracking(config);
+  csrfToken=session.csrfToken;items=nextItems;leads=nextLeads;tracking=nextTracking;authenticated=true;
+}
+byId("login-form").addEventListener("submit",async event=>{
+  event.preventDefault();if(!LOCAL_MODE||!ready||pending||authenticated)return;
+  const loginForm=event.currentTarget;const token=loginForm.elements.namedItem("token").value;
+  loginForm.reset();pending=true;
+  try{const session=await api("/api/auth/login","POST",{token});await loadPrivate(session);render();renderTracking();route();byId("login-feedback").textContent="";}
+  catch(error){clearSession();byId("login-feedback").textContent=error instanceof ApiError?error.message:"Login or loading failed. Try again.";}
+  finally{pending=false;}
+});
+byId("logout").addEventListener("click",async()=>{
+  await localAction("app-status",async()=>{await api("/api/auth/logout","POST");clearSession();location.reload();return "Signed out.";});
+  if(authenticated&&byId("app-status").textContent)byId("app-status").hidden=false;
+});
+async function bootstrap(){
+  if(LOCAL_MODE){
+    byId("mode-notice").textContent="Local full-stack edition · SQLite storage · Fictional data only.";
+    byId("admin-mode").textContent="Content operations / Local server";
+    byId("admin-description").textContent="Manage website content stored on the local server.";
+    byId("reset").hidden=true;
+    byId("app-status").hidden=false;byId("app-status").textContent="Loading local CMS…";route();
+    try{
+      const [projects,settings]=await Promise.all([api("/api/projects"),api("/api/settings")]);
+      items=normalizeProjects(projects);site=normalizeSiteSettings(settings);
+      try{const session=await api("/api/auth/session");await loadPrivate(session);}
+      catch(error){if(error.status!==401)byId("login-feedback").textContent="Unable to restore session. Sign in again.";}
+      ready=true;byId("app-status").hidden=true;
+    }catch{byId("app-status").textContent="Local server data unavailable. Reload to retry. Demo storage is not used.";return;}
+  }
+  render();renderSite();fillSiteForm();renderTracking();
+  byId("site-feedback").textContent=siteWarning;byId("tracking-feedback").textContent=trackingWarning;
+  configureEnquiry(location.hash);route();
+}
 window.addEventListener("hashchange",route);
-render();renderSite();fillSiteForm();byId("site-feedback").textContent=siteWarning;configureEnquiry(location.hash);route();
+bootstrap();

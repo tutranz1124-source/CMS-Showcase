@@ -1,4 +1,4 @@
-"""Local-only CMS API. No frontend or live tracking is served yet."""
+"""Local-only CMS API and shared frontend. No live tracking."""
 from contextlib import asynccontextmanager
 import os
 from pathlib import Path
@@ -12,6 +12,7 @@ from .auth import build_auth
 from .content_routes import content_router
 from .db import FIELDS, available_slug, connection, initialize
 from .models import Project, ProjectInput
+from .web import web_router
 
 DEFAULT_DB = Path(__file__).resolve().parent / "data" / "cms.sqlite3"
 
@@ -27,7 +28,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         initialize(path)
         yield
 
-    app = FastAPI(title="CMS Showcase API", version="0.4.2", lifespan=lifespan)
+    app = FastAPI(title="CMS Showcase API", version="0.4.3", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
     auth_router, require_admin = build_auth(token)
     app.include_router(auth_router)
@@ -101,4 +102,5 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         return Response(status_code=204)
 
     app.include_router(content_router(path, admin))
+    app.include_router(web_router())
     return app

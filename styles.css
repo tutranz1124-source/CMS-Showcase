@@ -6,3 +6,5 @@
 .landing-fields{border:1px solid var(--line);border-radius:4px;margin:1rem 0;padding:1rem;min-width:0}.landing-fields legend{font-weight:700;padding:0 .4rem}.landing-fields .actions{margin-top:.75rem}
 
 .consultation-panel{max-width:720px}.lead-entry{border-top:1px solid var(--line);padding:1rem 0;overflow-wrap:anywhere}.lead-entry form{display:grid;grid-template-columns: minmax(120px,1fr) minmax(0,3fr) auto;gap:.75rem;align-items:end}.lead-entry form label{margin:0}.lead-entry textarea{resize:vertical}.detail-art~a.button{margin:0 .5rem .5rem 0}@media(max-width:760px){.lead-entry form{grid-template-columns:1fr}}
+
+#login-panel{margin:1rem 0}#session-actions{justify-content:flex-end}#app-status{overflow-wrap:anywhere}
