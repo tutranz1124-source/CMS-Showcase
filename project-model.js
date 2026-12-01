@@ -23,3 +23,16 @@ function normalizeLandingUrl(value){
 }
 
 function landingForProject(item){return item&&item.status==="published" ? normalizeLandingUrl(item.landingUrl) : "";}
+
+function chooseDemoSlug(rawSlug,title,previous,used){return rawSlug||previous?.slug||availableSlug(title,used);}
+
+function resolveEnquiry(hash,projects){
+  if(hash==="#consultation?source=sample-campaign")return {projectId:"",source:"sample-campaign",unavailable:false};
+  if(hash.startsWith("#consultation/")){
+    const [slug,source]=hash.slice("#consultation/".length).split("?",2);
+    const project=projects.find(p=>p.slug===slug&&p.status==="published");
+    if(!project)return {projectId:"",source:"website",unavailable:true};
+    return {projectId:project.id,source:source==="source=sample-campaign"&&project.landingUrl==="./landing-demo.html"?"sample-campaign":"project",unavailable:false};
+  }
+  return {projectId:"",source:"website",unavailable:false};
+}

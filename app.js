@@ -25,6 +25,7 @@ let items=LOCAL_MODE?[]:load();
 let authenticated=false;
 let ready=!LOCAL_MODE;
 let pending=false;
+let reloadRequired=false;
 function persist(next){
   try { localStorage.setItem(KEY,JSON.stringify(next)); }
   catch { warning="Browser storage unavailable. Changes are session-only."; items=next; render(); return false; }
@@ -80,15 +81,15 @@ form.addEventListener("submit",async event=>{
   const item={id:editing|| (globalThis.crypto?.randomUUID?.() ?? ("p"+Date.now()+"-"+Math.random().toString(36).slice(2))),title:String(data.get("title")).trim(),location:String(data.get("location")).trim(),description:String(data.get("description")).trim(),status:String(data.get("status"))};
   const used=new Set(items.filter(x=>x.id!==editing).map(x=>x.slug));
   const rawSlug=String(data.get("slug")).trim();
-  item.slug=LOCAL_MODE?rawSlug:rawSlug||availableSlug(item.title,used);
+  item.slug=LOCAL_MODE?rawSlug:chooseDemoSlug(rawSlug,item.title,items.find(x=>x.id===editing),used);
   if((item.slug&&!validSlug(item.slug))||(!LOCAL_MODE&&used.has(item.slug))){byId("feedback").textContent="Use a unique URL slug with lowercase letters, digits and single hyphens.";return;}
   try{item.landingUrl=normalizeLandingUrl(data.get("landingUrl"));}catch{byId("feedback").textContent="Enter a valid HTTPS campaign URL, use the sample, or leave it blank.";return;}
   try{Object.assign(item,normalizeProjectSeo({seoTitle:data.get("seoTitle"),seoDescription:data.get("seoDescription")}));}catch{byId("feedback").textContent="SEO title or description is too long.";return;}
   if(LOCAL_MODE){
     const {id,...payload}=item;const target=editing;
     await localAction("feedback",async()=>{
-      const saved=await api(target?"/api/admin/projects/"+encodeURIComponent(target):"/api/admin/projects",target?"PUT":"POST",payload);
-      items=normalizeProjects(target?items.map(x=>x.id===target?saved:x):[...items,saved]);render();openEditor(null);route();return "Property saved to SQLite.";
+      await api(target?"/api/admin/projects/"+encodeURIComponent(target):"/api/admin/projects",target?"PUT":"POST",payload);
+      return refreshAfterProjectWrite("Property saved to SQLite.");
     });return;
   }
   let next;
@@ -102,7 +103,7 @@ byId("cancel").addEventListener("click",()=>openEditor(null));
 byId("delete").addEventListener("click",async()=>{
   const item=items.find(x=>x.id===editing);
   if(!item||!confirm("Delete this property and remove its public page?"))return;
-  if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");items=items.filter(x=>x.id!==item.id);render();openEditor(null);route();return "Property deleted.";});return;}
+  if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");return refreshAfterProjectWrite("Property deleted.");});return;}
   const saved=persist(items.filter(x=>x.id!==item.id));openEditor(null);
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
@@ -185,6 +186,7 @@ const LEAD_KEY="form-field.cms.leads.v1";
 const leadForm=byId("lead-form");
 let leadWarning="";
 let leadSource="website";
+let enquiryUnavailable=false;
 // Capture only the current document query; never forward attribution to external destinations.
 const query=new URLSearchParams(location.search);
 const attribution=normalizeAttribution(Object.fromEntries(UTM_FIELDS.map(key=>[key,query.get(key)])));
@@ -205,22 +207,30 @@ function renderLeadProjects(){
   const previous=select.value;
   select.replaceChildren(new Option("General enquiry",""));
   for(const item of items.filter(p=>p.status==="published"))select.add(new Option(item.title,item.id));
-  select.value=items.some(p=>p.id===previous&&p.status==="published")?previous:"";
+  if(enquiryUnavailable||(previous&&previous!=="__unavailable__"&&!items.some(p=>p.id===previous&&p.status==="published"))){
+    enquiryUnavailable=true;
+    const option=new Option("Previous project unavailable — choose an option","__unavailable__");option.disabled=true;select.add(option);select.value=option.value;
+  }else select.value=items.some(p=>p.id===previous&&p.status==="published")?previous:"";
 }
 function configureEnquiry(hash){
-  leadSource="website";
-  let projectId="";
-  if(hash==="#consultation?source=sample-campaign")leadSource="sample-campaign";
-  else if(hash.startsWith("#consultation/")){
-    const [slug,source]=hash.slice("#consultation/".length).split("?",2);
-    const project=publishedProject(items,slug);
-    if(project){projectId=project.id;leadSource=source==="source=sample-campaign"&&project.landingUrl==="./landing-demo.html"?"sample-campaign":"project";}
-  }
-  renderLeadProjects();leadForm.elements.namedItem("projectId").value=projectId;
+  const context=resolveEnquiry(hash,items);
+  leadSource=context.source;enquiryUnavailable=context.unavailable;
+  const select=leadForm.elements.namedItem("projectId");
+  // Clear previous selection deliberately on navigation to a new enquiry context.
+  select.value="";
+  renderLeadProjects();
+  if(!enquiryUnavailable)select.value=context.projectId;
   byId("lead-source").textContent="Demo source: "+leadSource;
   byId("lead-attribution").textContent=attributionText(attribution);
-  byId("lead-feedback").textContent="";
+  byId("lead-feedback").textContent=enquiryUnavailable?"The linked project is no longer available. Choose a property or General enquiry to continue.":"";
 }
+leadForm.elements.namedItem("projectId").addEventListener("change",()=>{
+  if(enquiryUnavailable){
+    enquiryUnavailable=false;leadSource="website";
+    byId("lead-source").textContent="Demo source: "+leadSource;
+    byId("lead-feedback").textContent="";
+  }
+});
 function renderLeads(){
   const rows=byId("lead-rows");rows.replaceChildren();
   byId("lead-stats").textContent=LEAD_STATES.map(s=>s+": "+leads.filter(l=>l.status===s).length).join(" · ");
@@ -250,10 +260,11 @@ function renderLeads(){
 }
 leadForm.addEventListener("submit",async event=>{
   event.preventDefault();
-  if(leads.length>=500){byId("lead-feedback").textContent="Demo limit reached. Clear leads in CMS before continuing.";return;}
+  if(enquiryUnavailable){byId("lead-feedback").textContent="Choose an available project or General enquiry first.";return;}
+  if(!LOCAL_MODE&&leads.length>=500){byId("lead-feedback").textContent="Demo limit reached. Clear leads in CMS before continuing.";return;}
   const data=new FormData(leadForm);
   if(LOCAL_MODE){await localAction("lead-feedback",async()=>{await api("/api/leads","POST",{topic:data.get("topic"),source:leadSource,projectId:data.get("projectId"),attribution});
-    if(authenticated){try{leads=normalizeLeads(await api("/api/admin/leads"));renderLeads();}catch(error){if(error.status===401)clearSession();return "Enquiry saved. Reload CMS to refresh the lead list.";}}
+    if(authenticated){try{leads=normalizeLeads(await api("/api/admin/leads"));renderLeads();}catch(error){if(error.status===401)clearSession();requireReload("Enquiry saved. Reload to refresh the lead list.");return "Enquiry saved. Reload required.";}}
     return "Sample enquiry saved to the server.";},false);return;}
   try{
     const lead=makeDemoLead({id:globalThis.crypto?.randomUUID?.()??("l"+Date.now()+"-"+Math.random().toString(36).slice(2)),createdAt:Date.now(),topic:data.get("topic"),source:leadSource,projectId:data.get("projectId"),attribution},items);
@@ -278,14 +289,33 @@ function clearSession(){
   editing=null;form.reset();byId("editor-title").textContent="New property";byId("delete").hidden=true;
   render();renderTracking();route();
 }
+function setPending(value){
+  pending=value;
+  for(const id of ["admin-content","login-form","lead-form"]){const element=byId(id);element.inert=value;element.setAttribute("aria-busy",String(value));}
+}
+function requireReload(message){
+  reloadRequired=true;byId("app-status").textContent=message;byId("app-status").hidden=false;
+}
+async function refreshAfterProjectWrite(message){
+  try{
+    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null);route();return message;
+  }catch(error){
+    if(error.status===401)clearSession();
+    requireReload(message+" Reload to refresh server data before making further changes.");
+    return message+" Reload required.";
+  }
+}
 async function localAction(feedback,action,adminRequired=true){
   if(pending||!ready||(adminRequired&&!authenticated))return;
-  pending=true;
+  if(reloadRequired&&feedback!=="app-status"){byId(feedback).textContent="Reload required before further changes.";return;}
+  setPending(true);
   try{byId(feedback).textContent=await action();}
   catch(error){
     if(error.status===401){clearSession();byId("login-feedback").textContent="Session expired. Sign in again.";}
+    if(!(error instanceof ApiError)||error.status>=500)requireReload("Request outcome could not be confirmed. Reload to check server data before retrying.");
+    else if(error.status===403&&adminRequired)requireReload("Authorization or CSRF check failed. Reload to refresh your session.");
     byId(feedback).textContent=error instanceof ApiError?error.message:"Request could not be confirmed. Reload before retrying.";
-  }finally{pending=false;}
+  }finally{setPending(false);}
 }
 async function loadPrivate(session){
   // Stage data before revealing the workspace.
@@ -295,11 +325,12 @@ async function loadPrivate(session){
 }
 byId("login-form").addEventListener("submit",async event=>{
   event.preventDefault();if(!LOCAL_MODE||!ready||pending||authenticated)return;
+  if(reloadRequired){byId("login-feedback").textContent="Reload before signing in again.";return;}
   const loginForm=event.currentTarget;const token=loginForm.elements.namedItem("token").value;
-  loginForm.reset();pending=true;
+  loginForm.reset();setPending(true);
   try{const session=await api("/api/auth/login","POST",{token});await loadPrivate(session);render();renderTracking();route();byId("login-feedback").textContent="";}
   catch(error){clearSession();byId("login-feedback").textContent=error instanceof ApiError?error.message:"Login or loading failed. Try again.";}
-  finally{pending=false;}
+  finally{setPending(false);}
 });
 byId("logout").addEventListener("click",async()=>{
   await localAction("app-status",async()=>{await api("/api/auth/logout","POST");clearSession();location.reload();return "Signed out.";});
