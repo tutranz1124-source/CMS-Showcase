@@ -24,7 +24,7 @@ function normalizeSiteSettings(input){
   const result={};
   for(const [key,max] of Object.entries(SITE_LIMITS)){
     const raw=Object.hasOwn(input,key)?input[key]:DEFAULT_SITE[key];
-    if(typeof raw!=="string"||!raw.trim()||raw.trim().length>max)throw new Error("Invalid setting: "+key);
+    if(typeof raw!=="string"||!raw.trim()||textLength(raw.trim())>max)throw new Error("Invalid setting: "+key);
     result[key]=raw.trim();
   }
   return result;

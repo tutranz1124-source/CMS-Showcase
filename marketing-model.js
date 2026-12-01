@@ -1,5 +1,7 @@
 "use strict";
-function optionalText(value,max){if(value===undefined)return "";if(typeof value!=="string"||value.trim().length>max)throw new Error("Invalid text");return value.trim();}
+function textLength(value){return Array.from(value).length;}
+
+function optionalText(value,max){if(value===undefined)return "";if(typeof value!=="string"||textLength(value.trim())>max)throw new Error("Invalid text");return value.trim();}
 
 function normalizeProjectSeo(item){return {seoTitle:optionalText(item.seoTitle,70),seoDescription:optionalText(item.seoDescription,160)};}
 

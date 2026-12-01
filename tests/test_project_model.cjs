@@ -26,3 +26,25 @@ test("campaign context preserves valid project selection",()=>{
   assert.equal(sample.projectId,"p1");assert.equal(sample.source,"sample-campaign");
   assert.equal(context.resolveEnquiry("#consultation/external?source=sample-campaign",records).source,"project");
 });
+
+for(const file of ["site-model.js","lead-model.js"]){
+  vm.runInContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),context);
+}
+test("Unicode length follows server code-point limits when loading records",()=>{
+  const record={id:"unicode",title:"🏠".repeat(80),location:"Fictional",description:"Demo",status:"published",seoTitle:"🏠".repeat(70)};
+  assert.equal(context.normalizeProjects([record])[0].title,record.title);
+  assert.throws(()=>context.normalizeProjects([{...record,title:"🏠".repeat(81)}]));
+  assert.throws(()=>context.normalizeProjects([{...record,seoTitle:"🏠".repeat(71)}]));
+  assert.equal(context.normalizeSiteSettings({brand:"🏠".repeat(60)}).brand,"🏠".repeat(60));
+  const lead={id:"l1",createdAt:1,projectId:"unicode",projectTitle:record.title,topic:"Book a viewing",source:"project",status:"new",note:"🏠".repeat(300)};
+  assert.equal(context.normalizeLeads([lead])[0].note,lead.note);
+  assert.throws(()=>context.normalizeLeads([{...lead,note:"🏠".repeat(301)}]));
+});
+test("lead summary and historical title lookup",()=>{
+  const counts=context.leadCounts([{status:"new"},{status:"new"},{status:"closed"}]);
+  assert.equal(counts.new,2);assert.equal(counts.contacted,0);assert.equal(counts.closed,1);
+  const lead={projectId:"p1",projectTitle:"Original"};
+  assert.equal(context.leadProjectTitle(lead,new Map([["p1",{title:"Renamed"}]])),"Renamed");
+  assert.equal(context.leadProjectTitle(lead,new Map()),"Original (removed project)");
+  assert.equal(context.leadProjectTitle({projectTitle:""},new Map()),"General enquiry");
+});

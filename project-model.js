@@ -5,7 +5,9 @@ function validSlug(value){return typeof value==="string"&&value.length<=80&&/^[a
 
 function availableSlug(title,used){const base=slugify(title)||"project";let candidate=base;let i=2;while(used.has(candidate)){const suffix="-"+i++;candidate=base.slice(0,80-suffix.length).replace(/-+$/g,"")+suffix;}return candidate;}
 
-function normalizeProjects(data){if(!Array.isArray(data))throw new Error("Invalid projects");const used=new Set(),ids=new Set();const fields={title:80,location:100,description:500};for(const item of data){if(!item||typeof item.id!=="string"||!item.id.trim()||ids.has(item.id)||!["draft","published"].includes(item.status)||!Object.entries(fields).every(([k,max])=>typeof item[k]==="string"&&item[k].trim()&&item[k].length<=max))throw new Error("Invalid project");ids.add(item.id);if(item.slug!==undefined){if(!validSlug(item.slug)||used.has(item.slug))throw new Error("Invalid or duplicate slug");used.add(item.slug);}}return data.map(item=>{const landingUrl=normalizeLandingUrl(item.landingUrl);const seo=normalizeProjectSeo(item);if(item.slug!==undefined)return {...item,landingUrl,...seo};const slug=availableSlug(item.title,used);used.add(slug);return {...item,slug,landingUrl,...seo};});}
+function requiredProjectText(value,max){return typeof value==="string"&&value.trim().length>0&&textLength(value)<=max;}
+
+function normalizeProjects(data){if(!Array.isArray(data))throw new Error("Invalid projects");const used=new Set(),ids=new Set();const fields={title:80,location:100,description:500};for(const item of data){if(!item||typeof item.id!=="string"||!item.id.trim()||ids.has(item.id)||!["draft","published"].includes(item.status)||!Object.entries(fields).every(([k,max])=>requiredProjectText(item[k],max)))throw new Error("Invalid project");ids.add(item.id);if(item.slug!==undefined){if(!validSlug(item.slug)||used.has(item.slug))throw new Error("Invalid or duplicate slug");used.add(item.slug);}}return data.map(item=>{const landingUrl=normalizeLandingUrl(item.landingUrl);const seo=normalizeProjectSeo(item);if(item.slug!==undefined)return {...item,landingUrl,...seo};const slug=availableSlug(item.title,used);used.add(slug);return {...item,slug,landingUrl,...seo};});}
 
 function publishedProject(items,slug){return items.find(item=>item.slug===slug&&item.status==="published")||null;}
 
@@ -30,7 +32,7 @@ function resolveEnquiry(hash,projects){
   if(hash==="#consultation?source=sample-campaign")return {projectId:"",source:"sample-campaign",unavailable:false};
   if(hash.startsWith("#consultation/")){
     const [slug,source]=hash.slice("#consultation/".length).split("?",2);
-    const project=projects.find(p=>p.slug===slug&&p.status==="published");
+    const project=publishedProject(projects,slug);
     if(!project)return {projectId:"",source:"website",unavailable:true};
     return {projectId:project.id,source:source==="source=sample-campaign"&&project.landingUrl==="./landing-demo.html"?"sample-campaign":"project",unavailable:false};
   }

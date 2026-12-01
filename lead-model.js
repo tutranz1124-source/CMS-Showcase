@@ -9,8 +9,8 @@ function normalizeLeads(data){
     if(!item||typeof item.id!=="string"||!item.id.trim()||ids.has(item.id)||item.id.length>100||
       !Number.isInteger(item.createdAt)||item.createdAt<0||item.createdAt>8640000000000000||
       !LEAD_TOPICS.includes(item.topic)||!LEAD_SOURCES.includes(item.source)||!LEAD_STATES.includes(item.status)||
-      typeof item.projectId!=="string"||item.projectId.length>100||typeof item.projectTitle!=="string"||item.projectTitle.length>80||
-      Boolean(item.projectId)!==Boolean(item.projectTitle)||typeof item.note!=="string"||item.note.length>300)throw new Error("Invalid lead");
+      typeof item.projectId!=="string"||item.projectId.length>100||typeof item.projectTitle!=="string"||textLength(item.projectTitle)>80||
+      Boolean(item.projectId)!==Boolean(item.projectTitle)||typeof item.note!=="string"||textLength(item.note)>300)throw new Error("Invalid lead");
     ids.add(item.id);
     return {id:item.id,createdAt:item.createdAt,topic:item.topic,source:item.source,status:item.status,projectId:item.projectId,projectTitle:item.projectTitle,note:item.note,attribution:normalizeAttribution(item.attribution)};
   });
@@ -21,3 +21,7 @@ function makeDemoLead({id,createdAt,topic,source,projectId,attribution},projects
   if(projectId&&!project)throw new Error("Project is unavailable");
   return normalizeLeads([{id,createdAt,topic,source,status:"new",projectId:project?.id||"",projectTitle:project?.title||"",note:"",attribution}])[0];
 }
+
+function leadCounts(records){const counts={new:0,contacted:0,closed:0};for(const record of records)if(Object.hasOwn(counts,record.status))counts[record.status]++;return counts;}
+
+function leadProjectTitle(lead,projectsById){if(!lead.projectTitle)return "General enquiry";const current=projectsById.get(lead.projectId);return current?current.title:lead.projectTitle+" (removed project)";}

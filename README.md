@@ -100,3 +100,5 @@ Feature scope is now frozen: proceed to stabilization, security review, browser/
 CMS-05A starts the feature-frozen stabilization phase. See [correctness review](docs/CMS-05A.md) for fixes and test limitations. Local server writes are never automatically retried after an ambiguous outcome. Reload to refresh server state when requested.
 
 CMS-05B hardens local browser responses, blocks explicit cross-origin writes and requires JSON for public lead intake. See [security review](docs/CMS-05B.md). The static demo retains browser-local storage and is not a secure admin service.
+
+CMS-05C performs targeted cleanup of Unicode model lengths, lead rendering and route refresh behavior; see [cleanup review](docs/CMS-05C.md). No feature expansion or architectural rewrite.
