@@ -10,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .auth import build_auth
 from .content_routes import content_router
+from .portability import portability_router
 from .db import FIELDS, available_slug, connection, initialize, project_record, project_values
 from .models import Project, ProjectInput
 from .media import ensure_media_exists, media_router
@@ -111,5 +112,6 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
 
     app.include_router(media_router(path, admin))
     app.include_router(content_router(path, admin))
+    app.include_router(portability_router(path, admin))
     app.include_router(web_router(path))
     return app

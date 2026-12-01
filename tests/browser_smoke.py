@@ -371,6 +371,7 @@ class BrowserSmoke(unittest.TestCase):
         page.locator("#preview-import").click()
         expect(page.locator("#import-preview")).to_contain_text("Blocked: 1 uploaded image reference")
         expect(page.locator("#import-preview")).to_contain_text(missing)
+        expect(page.locator("#apply-import")).to_have_count(0)
         page.locator("#clear-import-preview").click()
         expect(page.locator("#import-preview")).to_be_hidden()
         page.locator("#leads-tab").click()

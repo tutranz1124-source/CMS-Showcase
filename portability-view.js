@@ -1,6 +1,6 @@
 "use strict";
 // Files are downloaded locally; no upload, persistence change or external service.
-function createPortabilityView({byId,onContentExport,onLeadExport,onImportPreview}){
+function createPortabilityView({byId,onContentExport,onLeadExport,onImportPreview,onImportApply}){
   function download(content,type,name){
     const url=URL.createObjectURL(new Blob([content],{type}));
     const link=document.createElement("a");link.href=url;link.download=name;
@@ -27,7 +27,7 @@ function createPortabilityView({byId,onContentExport,onLeadExport,onImportPrevie
   function add(parent,tag,text){
     const element=document.createElement(tag);element.textContent=text;parent.append(element);return element;
   }
-  function show(result){
+  function show(result,candidate){
     preview.replaceChildren();preview.hidden=false;
     add(preview,"h3","Proposed replacement");
     const c=result.counts;
@@ -40,11 +40,21 @@ function createPortabilityView({byId,onContentExport,onLeadExport,onImportPrevie
       for(const key of result.missingMedia)add(list,"li",key);
     }
     const list=document.createElement("ul");preview.append(list);
-    for(const change of result.changes.slice(0,30)){
+    for(const change of (result.review?result.changes:result.changes.slice(0,30))){
       add(list,"li",change.kind+": "+change.title+" ("+change.id+")"+(change.fields.length?" — "+change.fields.join(", "):""));
     }
-    if(result.changes.length>30)add(preview,"p","Showing first 30 of "+result.changes.length+" changed records.");
+    if(!result.review&&result.changes.length>30)add(preview,"p","Showing first 30 of "+result.changes.length+" changed records.");
     add(preview,"p","Preview only. Nothing has been saved.");
+    if(result.review&&!result.missingMedia.length){
+      add(preview,"p","Replacement removes properties absent from this file. Enquiries, uploaded images and tracking configuration are retained. Export or back up your content first.");
+      const button=add(preview,"button","Replace saved content");
+      button.type="button";button.id="apply-import";button.className="secondary";
+      button.addEventListener("click",async()=>{
+        if(!confirm("Replace all saved properties and website settings with this reviewed package? This cannot be undone here."))return;
+        clearPreview(true);
+        await onImportApply(candidate,result.review);
+      });
+    }
   }
   input.addEventListener("change",()=>clearPreview());
   byId("clear-import-preview").addEventListener("click",()=>clearPreview(true));
@@ -61,7 +71,7 @@ function createPortabilityView({byId,onContentExport,onLeadExport,onImportPrevie
       try{parsed=JSON.parse(text);}catch{throw new Error("Invalid JSON package.");}
       const candidate=validateContentPackage(parsed);
       if(!active())return;
-      await onImportPreview(candidate,result=>{if(active())show(result);});
+      await onImportPreview(candidate,result=>{if(active())show(result,candidate);});
     }catch(error){
       if(active())byId("import-feedback").textContent=error.message||"Unable to validate package.";
     }

@@ -454,13 +454,31 @@ const portabilityView=createPortabilityView({
     if(!ready||pending||(LOCAL_MODE&&!authenticated))return;
     if(LOCAL_MODE){
       await localAction("import-feedback",async()=>{
-        const [projects,settings,media]=await Promise.all([api("/api/admin/projects"),api("/api/settings"),api("/api/admin/media")]);
-        const result=previewContentPackage(candidate,projects,settings,media.map(item=>item.id));
+        const result=await api("/api/admin/content-import/preview","POST",candidate);
         show(result);return "Validation preview complete. No changes applied.";
       });return;
     }
     show(previewContentPackage(candidate,items,site));
     byId("import-feedback").textContent="Validation preview complete. No changes applied.";
+  },
+  onImportApply:async(candidate,review)=>{
+    if(!LOCAL_MODE||!ready||pending||!authenticated)return;
+    if(editorDirty(form)||editorDirty(siteForm)){
+      byId("import-feedback").textContent="Discard or save unsaved editor changes, then preview again.";return;
+    }
+    await localAction("import-feedback",async()=>{
+      await api("/api/admin/content-import/apply","PUT",{package:candidate,review,confirmation:"replace-content"});
+      try{
+        const [projects,settings]=await Promise.all([api("/api/admin/projects"),api("/api/settings")]);
+        items=normalizeProjects(projects);site=normalizeSiteSettings(settings);
+        render();renderSite();openEditor(null,false);fillSiteForm();await refreshMedia();route();
+        return "Content replaced successfully. Enquiries and media retained.";
+      }catch(error){
+        if(error.status===401)clearSession();
+        requireReload("Content replaced. Reload to refresh the workspace.");
+        return "Content replaced. Reload required.";
+      }
+    });
   },
   onLeadExport:async exportLeads=>{
     if(!ready||pending)return;

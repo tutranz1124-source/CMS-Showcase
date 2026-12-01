@@ -44,6 +44,8 @@ def harden_response(request: Request, response):
 
 
 MAX_JSON_BODY = 64 * 1024
+MAX_IMPORT_BODY = 2 * 1024 * 1024 + 4096
+IMPORT_PATHS = frozenset({"/api/admin/content-import/preview", "/api/admin/content-import/apply"})
 
 
 class BoundedJsonWrites:
@@ -65,6 +67,7 @@ class BoundedJsonWrites:
             await self.app(scope, receive, send)
             return
 
+        limit = MAX_IMPORT_BODY if path in IMPORT_PATHS else MAX_JSON_BODY
         headers = Headers(scope=scope)
         content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
         if content_type != "application/json":
@@ -80,7 +83,7 @@ class BoundedJsonWrites:
             except ValueError:
                 await JSONResponse({"detail": "Invalid content length"}, status_code=400)(scope, receive, send)
                 return
-            if size > MAX_JSON_BODY:
+            if size > limit:
                 await JSONResponse({"detail": "JSON request too large"}, status_code=413)(scope, receive, send)
                 return
 
@@ -92,7 +95,7 @@ class BoundedJsonWrites:
             if message["type"] != "http.request":
                 continue
             chunk = message.get("body", b"")
-            if len(body) + len(chunk) > MAX_JSON_BODY:
+            if len(body) + len(chunk) > limit:
                 await JSONResponse({"detail": "JSON request too large"}, status_code=413)(scope, receive, send)
                 return
             body.extend(chunk)
