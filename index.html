@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fictional real estate website and interactive CMS portfolio demo.">
+<title>FORM & FIELD — CMS Showcase</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#public">FORM<span>&</span>FIELD <small>CMS SHOWCASE</small></a><nav aria-label="View"><a href="#public">Website</a><a href="#admin">CMS workspace</a></nav></header>
+<aside class="notice">Portfolio demo · Fictional properties · Edits stay in this browser. Do not enter real customer data.</aside>
+<main id="public">
+<section class="hero"><div class="hero-copy"><p class="eyebrow">A considered way to live / 01</p><h1>Spaces for<br>what's next.</h1><p>Discover a collection of thoughtfully imagined homes and urban destinations.</p><a class="button" href="#projects">Explore properties</a></div><div class="art" aria-hidden="true"><div class="tower"></div><div class="tower second"></div><span>FORM / 001</span></div></section>
+<section id="projects" class="section"><p class="eyebrow">The collection</p><h2>Featured properties</h2><div id="cards" class="cards"></div></section>
+</main>
+<main id="admin" hidden>
+<section class="section"><p class="eyebrow">Content operations / Demo mode</p><h1 class="admin-title">CMS workspace</h1><p>Manage the fictional public property collection. Drafts are not shown on the website.</p>
+<div class="stats" id="stats"></div>
+<div class="workspace"><div class="panel"><div class="panel-head"><h2>Properties</h2><button id="add" type="button">New property</button></div><div id="rows"></div></div>
+<div class="panel"><h2 id="editor-title">Property editor</h2><form id="editor"><label>Title<input name="title" required maxlength="80"></label><label>Location<input name="location" required maxlength="100"></label><label>Description<textarea name="description" required maxlength="500" rows="5"></textarea></label><label>Publication status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label><div class="actions"><button type="submit">Save property</button><button type="button" class="secondary" id="cancel">Clear</button></div></form></div></div>
+<p id="feedback" role="status" aria-live="polite"></p><button class="secondary" id="reset" type="button">Reset demo data</button>
+</section></main>
+<footer>FORM & FIELD · Fictional brand · Independent CMS portfolio project</footer>
+</body></html>
