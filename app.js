@@ -116,6 +116,7 @@ function route(){
     else{content.append(node("h1","Project not available","admin-title"),node("p","This project may be unpublished, removed or available only in another browser."));}
     document.title=(item?item.title:"Project not available")+" — "+site.brand;
   }else{document.title=(admin?(settingsView?"Website settings":leadsView?"Consultation leads":"CMS workspace"):site.brand)+" — CMS Showcase";}
+  if(!admin&&!detail&&!location.hash.startsWith("#consultation"))configureEnquiry("#consultation");
   if(location.hash==="#projects")requestAnimationFrame(()=>byId("projects").scrollIntoView());
   else if(location.hash==="#consultation"||location.hash==="#consultation?source=sample-campaign"||location.hash.startsWith("#consultation/")){
     configureEnquiry(location.hash);requestAnimationFrame(()=>byId("consultation").scrollIntoView());
