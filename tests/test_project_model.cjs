@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
-const context=vm.createContext({URL});
+const context=vm.createContext({URL,URLSearchParams});
 for(const file of ["marketing-model.js","project-model.js"]){
   vm.runInContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),context);
 }
