@@ -16,14 +16,17 @@ PUBLIC_FILES = frozenset({
 def web_router(path):
     router = APIRouter(include_in_schema=False)
 
-    @router.get("/")
-    @router.get("/index.html")
-    def index():
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+    def local_html(filename):
+        html = (ROOT / filename).read_text(encoding="utf-8")
         marker = '<meta name="cms-mode" content="demo">'
         if html.count(marker) != 1:
             raise RuntimeError("Missing frontend mode marker")
         return HTMLResponse(html.replace(marker, '<meta name="cms-mode" content="local">'), headers={"Cache-Control":"no-store"})
+
+    @router.get("/")
+    @router.get("/index.html")
+    def index():
+        return local_html("index.html")
 
     @router.get("/projects/{slug}")
     def project(slug: str, request: Request):
@@ -50,6 +53,8 @@ def web_router(path):
     def asset(filename: str):
         if filename not in PUBLIC_FILES:
             raise HTTPException(404, "Not found")
+        if filename == "landing-demo.html":
+            return local_html(filename)
         return FileResponse(ROOT / filename, headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"})
 
     return router

@@ -172,3 +172,38 @@ button,.button{border-radius:4px}
 @media(max-width:1180px){.admin-main .workspace{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){#admin-content{grid-template-columns:minmax(0,1fr);gap:1rem}.admin-toolbar{position:static;min-height:0;gap:.5rem;padding:.8rem}.sidebar-brand{padding:0 .3rem .6rem}.sidebar-label{display:none}.admin-toolbar .admin-nav{flex-direction:row;flex-wrap:wrap}.sidebar-return{padding:.3rem}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero-copy{padding:3rem 5%}.hero-image{min-height:340px}}
 @media(max-width:480px){.hero-copy{padding:2.5rem 5%}.hero h1{font-size:clamp(2.7rem,11vw,4rem)}.hero-image{min-height:240px}.hero-actions .button{font-size:.83rem}.record{flex-wrap:wrap;align-items:flex-start}.record-info{flex:1 1 50%;min-width:0}.record-thumb{flex-basis:46px;width:46px;height:42px}.record .secondary{margin-left:0}.admin-nav a{font-size:.8rem;padding:.65rem .45rem}.property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:220px}.public-detail .detail-art,#project-detail .detail-art{height:240px}}
+
+/* Licensed stock photography is used only in the public static edition.
+   The second background layer is the bundled offline illustration. */
+html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:linear-gradient(180deg,#30291d08,#30291d1c),url("https://images.pexels.com/photos/7031607/pexels-photo-7031607.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg");background-position:center,center,center;background-size:cover;background-repeat:no-repeat}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:url("https://images.pexels.com/photos/7031607/pexels-photo-7031607.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-meridian,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-meridian{background-image:url("https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-studio,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-studio{background-image:url("https://images.pexels.com/photos/8134821/pexels-photo-8134821.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-studio.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{background-image:url("https://images.pexels.com/photos/7587880/pexels-photo-7587880.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+.image-disclosure{color:#66695a;font-size:.76rem;margin:-.7rem 0 1.25rem;max-width:76ch}
+.image-credit{display:block;margin-top:.65rem;color:#66695a}
+.image-credit a{text-underline-offset:3px}
+.hero-image span{background:#343b2fdd}
+.property-copy .button{position:relative}
+.property-copy .button:after{content:" →";display:inline-block;margin-left:.35em}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ff-enter{from{opacity:.15;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes ff-photo-enter{from{opacity:.35;transform:scale(1.018)}to{opacity:1;transform:scale(1)}}
+  .hero-copy>*{animation:ff-enter .48s cubic-bezier(.2,.7,.3,1) both}
+  .hero-copy h1{animation-delay:.06s}
+  .hero-copy>p:not(.eyebrow){animation-delay:.12s}
+  .hero-actions{animation-delay:.18s}
+  .hero-image{animation:ff-photo-enter .65s ease-out both}
+  #project-detail:not([hidden]) article,.public-detail article{animation:ff-enter .3s ease-out both}
+  button,.button,.admin-nav a{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  .property:has(.property-copy){transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+  .property-art,.record-thumb{transition:filter .24s ease}
+  .property-copy .button:after{transition:transform .2s ease}
+  @media(hover:hover) and (pointer:fine){
+    .property:has(.property-copy):hover{transform:translateY(-4px);box-shadow:0 10px 28px #292b2420;border-color:#b9b7a5}
+    .property:has(.property-copy):hover .property-art{filter:saturate(1.04) brightness(1.025)}
+    .property-copy .button:hover:after{transform:translateX(3px)}
+    .hero-actions .button:hover{transform:translateY(-2px)}
+  }
+}
+@media(prefers-reduced-motion:reduce){.hero-copy>*,.hero-image,#project-detail article,.public-detail article{animation:none!important;transform:none!important}}

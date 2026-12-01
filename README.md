@@ -81,3 +81,5 @@ Keep the architecture intentionally small: one frontend, one local FastAPI proce
 Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md), [cleanup](docs/CMS-05C.md), [presentation](docs/CMS-05D.md), [verification](docs/CMS-05E.md).
 
 The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. No external image dependency. See [visual refresh](docs/VISUAL_REFRESH.md).
+
+The public static demo now uses [licensed architectural photography](docs/IMAGE_CREDITS.md) with SVG fallbacks and restrained CSS motion. Local full-stack operation remains offline-capable; no third-party image requests from local mode.

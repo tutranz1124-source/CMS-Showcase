@@ -87,12 +87,19 @@ class BrowserSmoke(unittest.TestCase):
         packaged = webroot / "CMS-Showcase"
         subprocess.run([sys.executable, str(ROOT / "scripts" / "build_pages.py"), str(packaged)], check=True, cwd=ROOT)
         url = start_server(self, "http.server", ["{port}", "--bind", "127.0.0.1", "--directory", str(webroot)]) + "/CMS-Showcase"
+        # The functional suite must not depend on the stock-photo CDN.
+        self.context.route("https://images.pexels.com/**", lambda route: route.abort())
         self.admin(url)
         self.create_property("Browser Smoke Property")
         self.page.reload()
         expect(self.page.locator("#rows").get_by_text("Browser Smoke Property", exact=True)).to_be_visible()
-        self.page.locator('.topbar a[href="#public"]').click()
+        self.page.locator('.topbar nav a[href="#public"]').click()
         expect(self.page.locator("#cards").get_by_role("heading", name="Browser Smoke Property")).to_be_visible()
+        background = self.page.locator(".hero-image").evaluate("(el) => getComputedStyle(el).backgroundImage")
+        self.assertIn("images.pexels.com", background)
+        self.assertIn("architecture-canopy.svg", background)
+        self.page.emulate_media(reduced_motion="reduce")
+        self.assertEqual(self.page.locator(".hero-image").evaluate("(el) => getComputedStyle(el).animationName"), "none")
         self.page.locator('.topbar a[href="#consultation"]').click()
         self.page.locator('#lead-form button[type="submit"]').click()
         expect(self.page.locator("#lead-feedback")).to_contain_text("Sample enquiry saved")
