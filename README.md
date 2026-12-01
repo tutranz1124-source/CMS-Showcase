@@ -141,3 +141,7 @@ The existing public Pages demo uses the configured branch deployment. A separate
 - Online photography is illustrative and licensed; [image credits and license](docs/IMAGE_CREDITS.md). Live image delivery and real-device visual review remain outstanding.
 
 [Release evidence and gates](docs/RELEASE.md) · [Technical case study](docs/CASE_STUDY.md) · [Original development notes](docs/CMS-05F.md)
+
+### Local editing concurrency
+
+The authenticated browser reads `/api/admin/editor-state` for one consistent project/site snapshot and resource-specific quoted edit tokens. Updates/deletes of existing projects and website settings send `If-Match`; the server checks it inside the write transaction. Stale writes return 412 and retain unsaved form inputs, requiring a reload before further mutations. Cookie clients must provide a token (428 if absent); existing authenticated bearer clients may omit it for compatibility, or opt into conditional writes. Tokens describe content, not monotonic revisions; identical-state ABA is not detected. New property creation, tracking and enquiry edits are outside this guard.

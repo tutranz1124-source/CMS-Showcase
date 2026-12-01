@@ -432,6 +432,30 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('form-field.cms.'))"), [])
         self.assertEqual(self.errors, [])
 
+    def test_local_stale_editor(self):
+        token=secrets.token_urlsafe(32)
+        env={**os.environ,"CMS_ADMIN_TOKEN":token,"CMS_DB_PATH":str(Path(self.temp.name)/"stale.sqlite3")}
+        url=start_server(self,"uvicorn",["backend.main:create_app","--factory","--host","127.0.0.1","--port","{port}"],env)
+        page=self.page
+        page.goto(url+"/#admin")
+        page.locator('#login-form [name="token"]').fill(token)
+        page.locator('#login-form button[type="submit"]').click()
+        expect(page.locator("#rows")).to_be_visible()
+        page.get_by_role("button",name="Edit The Canopy",exact=True).click()
+        title=page.locator('#editor [name="title"]')
+        title.fill("Unsaved browser edit")
+        auth={"Authorization":"Bearer "+token}
+        record=page.request.get(url+"/api/admin/projects",headers=auth).json()[0]
+        record.pop("id")
+        record["title"]="Concurrent saved edit"
+        self.assertEqual(page.request.put(url+"/api/admin/projects/p1",headers=auth,data=record).status,200)
+        page.locator('#editor button[type="submit"]').click()
+        expect(page.locator("#feedback")).to_contain_text("Saved content changed")
+        expect(title).to_have_value("Unsaved browser edit")
+        expect(page.locator("#project-dirty")).to_have_text("Unsaved changes")
+        self.assertEqual(page.request.get(url+"/api/projects/the-canopy").json()["title"],"Concurrent saved edit")
+        self.assertEqual(self.errors,[])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

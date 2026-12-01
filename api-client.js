@@ -5,9 +5,10 @@ let csrfToken="";
 class ApiError extends Error {
   constructor(status,message){super(message);this.status=status;}
 }
-async function api(path,method="GET",body){
+async function api(path,method="GET",body,ifMatch){
   if(!LOCAL_MODE||!path.startsWith("/api/"))throw new Error("API unavailable in static mode");
   const headers={Accept:"application/json"};
+  if(ifMatch!==undefined)headers["If-Match"]=ifMatch;
   const binary=body instanceof Blob;
   if(body!==undefined)headers["Content-Type"]=binary?"application/octet-stream":"application/json";
   if(csrfToken&&method!=="GET")headers["X-CSRF-Token"]=csrfToken;

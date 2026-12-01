@@ -9,7 +9,9 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .auth import build_auth
-from .content_routes import content_router
+from .content_routes import content_router, read_settings
+from .content_models import SiteSettings
+from .edit_guard import edit_token, require_current
 from .portability import portability_router
 from .db import FIELDS, available_slug, connection, initialize, project_record, project_values
 from .models import Project, ProjectInput
@@ -69,6 +71,16 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         with connection(path) as db:
             return [project_record(row) for row in db.execute("SELECT * FROM projects ORDER BY rowid")]
 
+    @app.get("/api/admin/editor-state", dependencies=admin)
+    def editor_state():
+        with connection(path) as db:
+            db.execute("BEGIN")
+            projects = [project_record(row) for row in db.execute("SELECT * FROM projects ORDER BY rowid")]
+            site = read_settings(db, "site", SiteSettings).model_dump()
+            return {"projects": projects, "site": site,
+                    "projectTokens": {p["id"]: edit_token("project:" + p["id"], p) for p in projects},
+                    "siteToken": edit_token("site", site)}
+
     @app.post("/api/admin/projects", response_model=Project, status_code=201, dependencies=admin)
     def create_project(project: ProjectInput):
         try:
@@ -85,12 +97,13 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
             raise HTTPException(409, "Project slug already exists") from None
 
     @app.put("/api/admin/projects/{project_id}", response_model=Project, dependencies=admin)
-    def update_project(project_id: str, project: ProjectInput):
+    def update_project(project_id: str, project: ProjectInput, request: Request):
         try:
             with connection(path, write=True) as db:
-                previous = db.execute("SELECT slug FROM projects WHERE id = ?", (project_id,)).fetchone()
+                previous = db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
                 if previous is None:
                     raise HTTPException(404, "Project not found")
+                require_current(request, "project:" + project_id, project_record(previous))
                 ensure_media_exists(db, project.coverImage)
                 for key in project.gallery:
                     ensure_media_exists(db, key)
@@ -103,8 +116,12 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
             raise HTTPException(409, "Project slug already exists") from None
 
     @app.delete("/api/admin/projects/{project_id}", status_code=204, dependencies=admin)
-    def delete_project(project_id: str):
+    def delete_project(project_id: str, request: Request):
         with connection(path, write=True) as db:
+            previous = db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+            if previous is None:
+                raise HTTPException(404, "Project not found")
+            require_current(request, "project:" + project_id, project_record(previous))
             result = db.execute("DELETE FROM projects WHERE id = ?", (project_id,))
             if result.rowcount != 1:
                 raise HTTPException(404, "Project not found")

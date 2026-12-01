@@ -41,7 +41,10 @@ class AuthTests(unittest.TestCase):
         path = "/api/admin/settings"
         for headers in [{}, self.origin, {"X-CSRF-Token": csrf}, {"Origin": "http://evil.example", "X-CSRF-Token": csrf}, {**self.origin, "X-CSRF-Token": "bad"}]:
             self.assertEqual(self.client.put(path, json={"brand": "Changed"}, headers=headers).status_code, 403)
-        self.assertEqual(self.client.put(path, json={"brand":"Changed"}, headers={**self.origin, "X-CSRF-Token":csrf}).status_code, 200)
+        headers={**self.origin, "X-CSRF-Token":csrf}
+        self.assertEqual(self.client.put(path, json={"brand":"Changed"}, headers=headers).status_code, 428)
+        token=self.client.get("/api/admin/editor-state").json()["siteToken"]
+        self.assertEqual(self.client.put(path, json={"brand":"Changed"}, headers={**headers,"If-Match":token}).status_code, 200)
         self.assertEqual(self.client.get("/api/settings").json()["brand"], "Changed")
 
     def test_login_origin_and_invalid_input(self):

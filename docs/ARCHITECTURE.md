@@ -91,3 +91,5 @@ Writes open a SQLite BEGIN IMMEDIATE transaction and commit or roll back atomica
 Uploaded images are bounded, decoded and re-encoded as JPEG, then stored as SQLite BLOBs. Unused and draft-only images require admin access. Published references and the active hero are publicly served by controlled endpoints. The backup CLI uses SQLite's snapshot API, validates records and references, and refuses overwrite.
 
 See [security review](CMS-06E3.md) for operational limits. This is a single-worker loopback application, not a multi-tenant deployment architecture.
+
+Local editing uses resource-specific optimistic concurrency tokens (`backend/edit_guard.py`, `/api/admin/editor-state`). Existing project updates/deletes and site writes check the baseline inside `BEGIN IMMEDIATE`; browser cookie clients require the token, bearer compatibility is preserved. Content imports invalidate tokens for changed records without a schema migration.

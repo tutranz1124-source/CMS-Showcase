@@ -20,6 +20,7 @@ if(!LOCAL_MODE){
   }
 }
 let authenticated=false;
+let projectTokens=new Map(),siteToken=undefined;
 let ready=!LOCAL_MODE;
 let pending=false;
 let reloadRequired=false;
@@ -166,7 +167,7 @@ form.addEventListener("submit",async event=>{
   if(LOCAL_MODE){
     const {id,...payload}=item;const target=editing;
     await localAction("feedback",async()=>{
-      await api(target?"/api/admin/projects/"+encodeURIComponent(target):"/api/admin/projects",target?"PUT":"POST",payload);
+      await api(target?"/api/admin/projects/"+encodeURIComponent(target):"/api/admin/projects",target?"PUT":"POST",payload,target?projectTokens.get(target):undefined);
       return refreshAfterProjectWrite("Property saved to SQLite.");
     });return;
   }
@@ -181,7 +182,7 @@ byId("cancel").addEventListener("click",()=>openEditor(null));
 byId("delete").addEventListener("click",async()=>{
   const item=items.find(x=>x.id===editing);
   if(!item||!confirm("Delete this property and remove its public page?"))return;
-  if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");return refreshAfterProjectWrite("Property deleted.");});return;}
+  if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE",undefined,projectTokens.get(item.id));return refreshAfterProjectWrite("Property deleted.");});return;}
   const saved=await persist(items.filter(x=>x.id!==item.id));if(saved)openEditor(null,false);
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
@@ -298,7 +299,20 @@ const {editorDirty,markClean,updateDirtyState}=createEditorState({
   byId,form,siteForm,editorData,renderContentPreview
 });
 async function saveSite(next,message){
-  if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();await refreshMedia();return message;});return;}
+  if(LOCAL_MODE){
+    await localAction("site-feedback",async()=>{
+      await api("/api/admin/settings","PUT",next,siteToken);
+      try{
+        const snapshot=await api("/api/admin/editor-state");
+        site=normalizeSiteSettings(snapshot.site);siteToken=snapshot.siteToken;
+        renderSite();fillSiteForm();route();await refreshMedia();return message;
+      }catch(error){
+        if(error.status===401)clearSession();
+        requireReload(message+" Reload to refresh server data.");
+        return message+" Reload required.";
+      }
+    });return;
+  }
   try{await commitBrowserContent(items,next);}
   catch(error){siteWarning=error.message||"Browser write failed. Nothing saved.";byId("site-feedback").textContent=siteWarning;return;}
   renderSite();fillSiteForm();route();
@@ -481,8 +495,9 @@ const portabilityView=createPortabilityView({
     await localAction("import-feedback",async()=>{
       await api("/api/admin/content-import/apply","PUT",{package:candidate,review,confirmation:"replace-content"});
       try{
-        const [projects,settings]=await Promise.all([api("/api/admin/projects"),api("/api/settings")]);
-        items=normalizeProjects(projects);site=normalizeSiteSettings(settings);
+        const snapshot=await api("/api/admin/editor-state");
+        items=normalizeProjects(snapshot.projects);site=normalizeSiteSettings(snapshot.site);
+        projectTokens=new Map(Object.entries(snapshot.projectTokens));siteToken=snapshot.siteToken;
         render();renderSite();openEditor(null,false);fillSiteForm();await refreshMedia();route();
         return "Content replaced successfully. Enquiries and media retained.";
       }catch(error){
@@ -503,7 +518,7 @@ const portabilityView=createPortabilityView({
 });
 function clearSession(){
   portabilityView.clear();
-  authenticated=false;csrfToken="";items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
+  authenticated=false;csrfToken="";projectTokens.clear();siteToken=undefined;items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
   uploadedMedia=[];renderMediaLibrary();
   byId("hero-preview").querySelector(".uploaded-image")?.remove();
   byId("site-preview-content").replaceChildren();
@@ -520,7 +535,9 @@ function requireReload(message){
 }
 async function refreshAfterProjectWrite(message){
   try{
-    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null,false);route();await refreshMedia();return message;
+    const snapshot=await api("/api/admin/editor-state");
+    items=normalizeProjects(snapshot.projects);projectTokens=new Map(Object.entries(snapshot.projectTokens));
+    render();openEditor(null,false);route();await refreshMedia();return message;
   }catch(error){
     if(error.status===401)clearSession();
     requireReload(message+" Reload to refresh server data before making further changes.");
@@ -536,14 +553,16 @@ async function localAction(feedback,action,adminRequired=true){
     if(error.status===401){clearSession();byId("login-feedback").textContent="Session expired. Sign in again.";}
     if(!(error instanceof ApiError)||error.status>=500)requireReload("Request outcome could not be confirmed. Reload to check server data before retrying.");
     else if(error.status===403&&adminRequired)requireReload("Authorization or CSRF check failed. Reload to refresh your session.");
+    else if(error.status===412||error.status===428)requireReload("Saved content is stale. Copy unsaved edits before reloading.");
     byId(feedback).textContent=error instanceof ApiError?error.message:"Request could not be confirmed. Reload before retrying.";
   }finally{setPending(false);}
 }
 async function loadPrivate(session){
   // Stage data before revealing the workspace.
-  const [projects,records,config,media]=await Promise.all([api("/api/admin/projects"),api("/api/admin/leads"),api("/api/admin/tracking"),api("/api/admin/media")]);
-  const nextItems=normalizeProjects(projects),nextLeads=normalizeLeads(records),nextTracking=normalizeTracking(config);
-  csrfToken=session.csrfToken;items=nextItems;leads=nextLeads;tracking=nextTracking;uploadedMedia=media;authenticated=true;renderMediaLibrary();fillSiteForm();
+  const [snapshot,records,config,media]=await Promise.all([api("/api/admin/editor-state"),api("/api/admin/leads"),api("/api/admin/tracking"),api("/api/admin/media")]);
+  const nextItems=normalizeProjects(snapshot.projects),nextSite=normalizeSiteSettings(snapshot.site),nextLeads=normalizeLeads(records),nextTracking=normalizeTracking(config);
+  csrfToken=session.csrfToken;items=nextItems;site=nextSite;projectTokens=new Map(Object.entries(snapshot.projectTokens));siteToken=snapshot.siteToken;
+  leads=nextLeads;tracking=nextTracking;uploadedMedia=media;authenticated=true;renderMediaLibrary();fillSiteForm();renderSite();
 }
 byId("login-form").addEventListener("submit",async event=>{
   event.preventDefault();if(!LOCAL_MODE||!ready||pending||authenticated)return;
