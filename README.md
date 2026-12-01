@@ -117,7 +117,7 @@ Use a new destination filename in an existing private directory outside the repo
 
 ## Release packages
 
-Successful main-branch CI publishes a **cms-release-packages** artifact containing separate local and static ZIPs and SHA256SUMS.txt. The local archive includes launchers, runtime code, locked dependency versions, backup tooling and the static build sources; the static archive contains only the public demo and credits. Both have a per-file integrity manifest. Extract into a new directory; no database, secrets, virtual environment, Git history or test caches are included. Runtime dependency constraints match the observed Windows/Ubuntu Python 3.12 install; Python and packages still need to be installed, and wheel hashes are not pinned. See [installation guide](docs/INSTALL.md). To build from a clean checkout:
+Successful main-branch CI (including packaged Windows and Ubuntu operational rehearsals) publishes a **cms-release-packages** artifact containing separate local and static ZIPs and SHA256SUMS.txt. The local archive includes launchers, runtime code, locked dependency versions, backup tooling and the static build sources; the static archive contains only the public demo and credits. Both have a per-file integrity manifest. Extract into a new directory; no database, secrets, virtual environment, Git history or test caches are included. Runtime dependency constraints match the observed Windows/Ubuntu Python 3.12 install; Python and packages still need to be installed, and wheel hashes are not pinned. See [installation guide](docs/INSTALL.md). To build from a clean checkout:
 
 ```sh
 python scripts/build_release.py release-dist --revision <full-commit-sha>

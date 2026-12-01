@@ -65,18 +65,16 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare local environment
-        run: python scripts/launch_local.py --install-only
-      - name: Verify repeat preparation
-        run: python scripts/launch_local.py --install-only
       - name: Launcher unit tests
         run: python -m unittest discover -s tests -p test_launcher.py -v
+      - name: Operational rehearsal from a clean release archive
+        run: python scripts/verify_install.py --revision ${{ github.sha }}
 
   package:
     needs: [regression, launcher]
