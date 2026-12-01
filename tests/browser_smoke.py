@@ -209,6 +209,17 @@ class BrowserSmoke(unittest.TestCase):
         self.assertEqual(data["requiredMedia"],[])
         self.assertNotIn("leads",data)
         self.assertTrue(any(p["status"]=="draft" for p in data["projects"]))
+        self.page.locator("#import-tools summary").click()
+        before = self.page.evaluate("JSON.stringify(localStorage)")
+        data["projects"][0]["title"] = "Preview-only title"
+        data["site"]["brand"] = "Preview-only brand"
+        self.page.locator("#import-file").set_input_files({"name":"content.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+        self.page.locator("#preview-import").click()
+        expect(self.page.locator("#import-preview")).to_contain_text("1 changed")
+        expect(self.page.locator("#import-preview")).to_contain_text("Website fields changed: brand")
+        self.assertEqual(self.page.evaluate("JSON.stringify(localStorage)"),before)
+        self.page.locator("#clear-import-preview").click()
+        expect(self.page.locator("#import-preview")).to_be_hidden()
         expect(self.page.locator("#overview-recent")).to_contain_text("Property information")
         self.page.locator("#campaigns-tab").click()
         expect(self.page.locator("#campaign-rows .campaign-entry")).to_have_count(4)
@@ -351,6 +362,17 @@ class BrowserSmoke(unittest.TestCase):
         data = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
         self.assertEqual(len(data["projects"]),4)
         self.assertIn(key,data["requiredMedia"])
+        page.locator("#import-tools summary").click()
+        data["site"]["brand"] = "Preview-only local brand"
+        missing = "upload-" + "0"*32
+        data["site"]["heroImage"] = missing
+        data["requiredMedia"] = sorted(set(data["requiredMedia"]+[missing]))
+        page.locator("#import-file").set_input_files({"name":"content.json","mimeType":"application/json","buffer":json.dumps(data).encode()})
+        page.locator("#preview-import").click()
+        expect(page.locator("#import-preview")).to_contain_text("Blocked: 1 uploaded image reference")
+        expect(page.locator("#import-preview")).to_contain_text(missing)
+        page.locator("#clear-import-preview").click()
+        expect(page.locator("#import-preview")).to_be_hidden()
         page.locator("#leads-tab").click()
         with page.expect_download() as info:
             page.locator("#export-leads").click()

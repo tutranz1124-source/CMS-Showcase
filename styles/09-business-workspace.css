@@ -19,3 +19,11 @@
 #campaign-result{padding:1rem;margin-top:1rem;background:#f1f2e9;border-radius:12px}
 @media(max-width:760px){.overview-grid,.campaign-labels{grid-template-columns:minmax(0,1fr)}.campaign-labels{gap:0}}
 
+/* Read-only portability preview. */
+#admin #import-tools{margin-top:1rem;border-top:1px solid var(--line);padding-top:.75rem}
+#admin #import-tools summary{cursor:pointer;min-height:44px;padding:.55rem 0;font-weight:600}
+#admin #import-file{max-width:100%;min-width:0}
+#admin #import-preview{margin-top:.75rem;padding:.85rem;background:#f1f2e9;border-radius:12px;overflow-wrap:anywhere}
+#admin #import-preview h3{margin:0 0 .5rem;font-size:1rem}
+#admin #import-preview ul{padding-inline-start:1.2rem}
+

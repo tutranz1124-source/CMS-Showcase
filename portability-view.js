@@ -1,6 +1,6 @@
 "use strict";
 // Files are downloaded locally; no upload, persistence change or external service.
-function createPortabilityView({byId,onContentExport,onLeadExport}){
+function createPortabilityView({byId,onContentExport,onLeadExport,onImportPreview}){
   function download(content,type,name){
     const url=URL.createObjectURL(new Blob([content],{type}));
     const link=document.createElement("a");link.href=url;link.download=name;
@@ -18,5 +18,56 @@ function createPortabilityView({byId,onContentExport,onLeadExport}){
   }
   byId("export-content").addEventListener("click",()=>onContentExport(exportContent));
   byId("export-leads").addEventListener("click",()=>onLeadExport(exportLeads));
-  return Object.freeze({clear(){byId("content-export-feedback").textContent="";byId("lead-export-feedback").textContent="";}});
+  const input=byId("import-file"),preview=byId("import-preview");
+  let generation=0;
+  function clearPreview(resetInput=false){
+    generation++;preview.hidden=true;preview.replaceChildren();byId("import-feedback").textContent="";
+    if(resetInput)input.value="";
+  }
+  function add(parent,tag,text){
+    const element=document.createElement(tag);element.textContent=text;parent.append(element);return element;
+  }
+  function show(result){
+    preview.replaceChildren();preview.hidden=false;
+    add(preview,"h3","Proposed replacement");
+    const c=result.counts;
+    add(preview,"p",c.added+" added · "+c.changed+" changed · "+c.removed+" removed · "+c.unchanged+" unchanged");
+    add(preview,"p",result.published+" published properties in package. "+(result.orderChanged?"Property membership or order differs.":"Property order unchanged."));
+    add(preview,"p",result.siteFields.length?"Website fields changed: "+result.siteFields.join(", "):"Website settings unchanged.");
+    if(result.missingMedia.length){
+      add(preview,"p","Blocked: "+result.missingMedia.length+" uploaded image reference(s) are unavailable in this database.");
+      const list=document.createElement("ul");preview.append(list);
+      for(const key of result.missingMedia)add(list,"li",key);
+    }
+    const list=document.createElement("ul");preview.append(list);
+    for(const change of result.changes.slice(0,30)){
+      add(list,"li",change.kind+": "+change.title+" ("+change.id+")"+(change.fields.length?" — "+change.fields.join(", "):""));
+    }
+    if(result.changes.length>30)add(preview,"p","Showing first 30 of "+result.changes.length+" changed records.");
+    add(preview,"p","Preview only. Nothing has been saved.");
+  }
+  input.addEventListener("change",()=>clearPreview());
+  byId("clear-import-preview").addEventListener("click",()=>clearPreview(true));
+  byId("preview-import").addEventListener("click",async()=>{
+    clearPreview();
+    const current=generation,file=input.files[0];
+    const active=()=>current===generation;
+    if(!file){byId("import-feedback").textContent="Choose a JSON package first.";return;}
+    if(file.size>IMPORT_MAX_BYTES){byId("import-feedback").textContent="Package exceeds 2 MiB.";return;}
+    try{
+      const text=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+      if(!active())return;
+      let parsed;
+      try{parsed=JSON.parse(text);}catch{throw new Error("Invalid JSON package.");}
+      const candidate=validateContentPackage(parsed);
+      if(!active())return;
+      await onImportPreview(candidate,result=>{if(active())show(result);});
+    }catch(error){
+      if(active())byId("import-feedback").textContent=error.message||"Unable to validate package.";
+    }
+  });
+  return Object.freeze({clear(){
+    clearPreview(true);
+    byId("content-export-feedback").textContent="";byId("lead-export-feedback").textContent="";
+  }});
 }

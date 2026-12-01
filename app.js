@@ -450,6 +450,18 @@ const portabilityView=createPortabilityView({
     try{byId("content-export-feedback").textContent=exportContent(items,site)+(warning||siteWarning?" Current browser state may include session-only changes.":"");}
     catch{byId("content-export-feedback").textContent="Content export failed.";}
   },
+  onImportPreview:async(candidate,show)=>{
+    if(!ready||pending||(LOCAL_MODE&&!authenticated))return;
+    if(LOCAL_MODE){
+      await localAction("import-feedback",async()=>{
+        const [projects,settings,media]=await Promise.all([api("/api/admin/projects"),api("/api/settings"),api("/api/admin/media")]);
+        const result=previewContentPackage(candidate,projects,settings,media.map(item=>item.id));
+        show(result);return "Validation preview complete. No changes applied.";
+      });return;
+    }
+    show(previewContentPackage(candidate,items,site));
+    byId("import-feedback").textContent="Validation preview complete. No changes applied.";
+  },
   onLeadExport:async exportLeads=>{
     if(!ready||pending)return;
     if(LOCAL_MODE){

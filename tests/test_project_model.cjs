@@ -127,3 +127,45 @@ test("CSV report quotes multiline text and neutralizes formula prefixes",()=>{
   assert.ok(csv.includes('"\'=1+1"'));
   assert.ok(context.makeEnquiryCsv([]).includes('"createdAtUtc"'));
 });
+
+test("v1 import preview compares IDs, detects changed fields and does not mutate inputs",()=>{
+  const old=context.makeContentPackage([
+    {id:"p1",title:"First",location:"Fictional",description:"Example",status:"published"},
+    {id:"p2",title:"Second",location:"Fictional",description:"Example",status:"draft"}
+  ],{});
+  const next=JSON.parse(JSON.stringify(old));
+  next.projects[0].title="Renamed";
+  next.projects[1]={...next.projects[1],id:"p3",slug:"third",title:"Third"};
+  next.site.brand="New brand";
+  const before=JSON.stringify(old);
+  const candidate=context.validateContentPackage(next);
+  const result=context.previewContentPackage(candidate,old.projects,old.site);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.counts)),{added:1,changed:1,removed:1,unchanged:0});
+  assert.equal(result.changes[0].fields[0],"title");assert.equal(result.siteFields[0],"brand");
+  assert.equal(result.orderChanged,true);assert.equal(JSON.stringify(old),before);
+  assert.equal(context.previewContentPackage(context.validateContentPackage(old),old.projects,old.site).counts.unchanged,2);
+});
+test("v1 validation rejects wrong versions, unknown or missing fields, invalid identities and duplicate slugs",()=>{
+  const source=context.makeContentPackage([{id:"p1",title:"Sample",location:"Fictional",description:"Example",status:"draft"}],{});
+  const make=()=>JSON.parse(JSON.stringify(source));
+  for(const mutate of [
+    x=>x.version=2,x=>x.extra=true,x=>delete x.site.brand,x=>delete x.projects[0].gallery,
+    x=>x.projects[0].id="../p1",x=>x.projects[0].slug="",x=>x.projects.push({...x.projects[0],id:"p2"}),
+    x=>x.projects.push({...x.projects[0],slug:"different"}),x=>x.projects[0].title="\ud800",
+    x=>x.projects[0].landingUrl="javascript:alert(1)",x=>x.requiredMedia=["upload-"+"a".repeat(32)],
+    x=>x.projects=Array.from({length:251},()=>x.projects[0])
+  ]){const x=make();mutate(x);assert.throws(()=>context.validateContentPackage(x));}
+});
+test("uploaded media manifest and availability are explicit",()=>{
+  const source=context.makeContentPackage([{id:"p1",title:"Sample",location:"Fictional",description:"Example",status:"draft"}],{});
+  const raw=JSON.parse(JSON.stringify(source)),key="upload-"+"a".repeat(32);
+  raw.projects[0].coverImage=key;raw.requiredMedia=[key];
+  assert.throws(()=>context.validateContentPackage(raw),/local edition/);
+  context.LOCAL_MODE=true;
+  try{
+    const candidate=context.validateContentPackage(raw);
+    assert.equal(context.previewContentPackage(candidate,source.projects,source.site,[]).missingMedia[0],key);
+    assert.equal(context.previewContentPackage(candidate,source.projects,source.site,[key]).missingMedia.length,0);
+    raw.requiredMedia=[];assert.throws(()=>context.validateContentPackage(raw),/manifest/);
+  }finally{delete context.LOCAL_MODE;}
+});
