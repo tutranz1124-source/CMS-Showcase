@@ -18,7 +18,7 @@ class WebTests(unittest.TestCase):
                     self.assertIn('name="cms-mode" content="local"', r.text)
                     self.assertNotIn('name="cms-mode" content="demo"', r.text)
                 html = client.get("/").text
-                order = ["marketing-model.js", "project-model.js", "site-model.js", "lead-model.js", "api-client.js", "motion-view.js", "business-view.js", "content-preview.js", "media-view.js", "editor-state.js", "app.js"]
+                order = ["marketing-model.js", "project-model.js", "site-model.js", "lead-model.js", "api-client.js", "motion-view.js", "business-view.js", "content-preview.js", "media-view.js", "editor-state.js", "portability-model.js", "portability-view.js", "app.js"]
                 positions = [html.index(f'src="./{name}?') for name in order]
                 self.assertEqual(positions, sorted(positions))
                 for filename in PUBLIC_FILES:

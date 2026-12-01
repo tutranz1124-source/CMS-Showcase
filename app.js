@@ -437,7 +437,30 @@ function renderTracking(){for(const key of Object.keys(tracking))trackingForm.el
 async function saveTracking(next){if(LOCAL_MODE){await localAction("tracking-feedback",async()=>{tracking=normalizeTracking(await api("/api/admin/tracking","PUT",next));renderTracking();return "Configuration saved (preview only).";});return;}try{localStorage.setItem(TRACKING_KEY,JSON.stringify(next));trackingWarning="";}catch{trackingWarning="Browser storage unavailable; changes are session-only.";}tracking=next;renderTracking();byId("tracking-feedback").textContent=trackingWarning||"Configuration saved (preview only).";}
 trackingForm.addEventListener("submit",async event=>{event.preventDefault();try{await saveTracking(normalizeTracking(Object.fromEntries(new FormData(trackingForm))));}catch{byId("tracking-feedback").textContent="Check the identifier formats shown in the fields.";}});
 byId("tracking-reset").addEventListener("click",async()=>{if(confirm("Clear demo tracking identifiers?"))await saveTracking(normalizeTracking({}));});
+const portabilityView=createPortabilityView({
+  byId,
+  onContentExport:async exportContent=>{
+    if(!ready||pending)return;
+    if(LOCAL_MODE){
+      await localAction("content-export-feedback",async()=>{
+        const [projects,settings]=await Promise.all([api("/api/admin/projects"),api("/api/settings")]);
+        return exportContent(projects,settings);
+      });return;
+    }
+    try{byId("content-export-feedback").textContent=exportContent(items,site)+(warning||siteWarning?" Current browser state may include session-only changes.":"");}
+    catch{byId("content-export-feedback").textContent="Content export failed.";}
+  },
+  onLeadExport:async exportLeads=>{
+    if(!ready||pending)return;
+    if(LOCAL_MODE){
+      await localAction("lead-export-feedback",async()=>exportLeads(await api("/api/admin/leads")));return;
+    }
+    try{byId("lead-export-feedback").textContent=exportLeads(leads)+(leadWarning?" Current browser state may include session-only changes.":"");}
+    catch{byId("lead-export-feedback").textContent="Enquiry export failed.";}
+  }
+});
 function clearSession(){
+  portabilityView.clear();
   authenticated=false;csrfToken="";items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
   uploadedMedia=[];renderMediaLibrary();
   byId("hero-preview").querySelector(".uploaded-image")?.remove();

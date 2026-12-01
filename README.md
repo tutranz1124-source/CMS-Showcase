@@ -93,6 +93,10 @@ python -m http.server 8080 --bind 127.0.0.1 --directory offline-demo
 
 Preparation needs internet access to the five existing licensed sources. It creates two bounded WebP sizes per scene and a checksum manifest; the resulting static package needs no photo CDN at runtime. The normal static build now packages the committed, checksum-verified WebP assets automatically. The optional flag supplies a replacement prepared directory for local review. The local FastAPI edition remains unchanged. The separate read-only **Prepare offline photography** workflow produces downloadable packages when the sources are reachable. The initial 10 derivatives were generated and verified (870,296 bytes); review refreshed assets before replacing the committed set.
 
+## Export content and enquiries
+
+Overview offers versioned content JSON (all saved properties, including drafts, and website settings). The package lists required uploaded-media IDs but does not contain image bytes, credentials, tracking settings or enquiries. Use SQLite snapshots for full local recovery. Leads offers UTF-8 CSV with UTC timestamps, historical property titles, campaign labels and fictional notes; formula-like cells are escaped. These are private downloads, not remote uploads. Unsaved editor fields are excluded; static exports reflect the current applied browser state, including session-only changes when storage fails. Local exports read the authenticated API and are not a multi-table transactional snapshot. Import is not implemented yet.
+
 ## Back up the local edition
 
 Stop the local server, activate the existing Python environment, and run from the repository root:

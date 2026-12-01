@@ -1,3 +1,4 @@
+import json
 """End-to-end smoke tests for both editions using isolated temporary storage.
 
 Run after installing backend/requirements-dev.txt and playwright, then
@@ -200,6 +201,14 @@ class BrowserSmoke(unittest.TestCase):
         self.assert_mobile()
         self.page.locator("#overview-tab").click()
         expect(self.page.locator("#overview-stats .business-stat")).to_have_count(4)
+        with self.page.expect_download() as info:
+            self.page.locator("#export-content").click()
+        data = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
+        self.assertEqual(data["version"],1)
+        self.assertEqual(len(data["projects"]),4)
+        self.assertEqual(data["requiredMedia"],[])
+        self.assertNotIn("leads",data)
+        self.assertTrue(any(p["status"]=="draft" for p in data["projects"]))
         expect(self.page.locator("#overview-recent")).to_contain_text("Property information")
         self.page.locator("#campaigns-tab").click()
         expect(self.page.locator("#campaign-rows .campaign-entry")).to_have_count(4)
@@ -214,6 +223,11 @@ class BrowserSmoke(unittest.TestCase):
         expect(self.page.locator("#lead-feedback")).to_contain_text("Sample enquiry saved")
         self.page.locator(".lead-workspace-link").click()
         expect(self.page.locator("#lead-rows .lead-entry")).to_have_count(2)
+        with self.page.expect_download() as info:
+            self.page.locator("#export-leads").click()
+        report = Path(info.value.path()).read_text(encoding="utf-8-sig")
+        self.assertIn("projectTitleAtSubmission",report)
+        self.assertIn("smoke-campaign",report)
         self.page.locator("#campaigns-tab").click()
         expect(self.page.locator('#campaign-rows [data-project-id="p1"]')).to_contain_text("1 tagged enquiries")
         self.assert_mobile()
@@ -332,6 +346,15 @@ class BrowserSmoke(unittest.TestCase):
         expect(page.locator("#lead-admin-feedback")).to_contain_text("Lead updated")
         page.locator("#overview-tab").click()
         expect(page.locator("#overview-recent")).to_contain_text("contacted")
+        with page.expect_download() as info:
+            page.locator("#export-content").click()
+        data = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
+        self.assertEqual(len(data["projects"]),4)
+        self.assertIn(key,data["requiredMedia"])
+        page.locator("#leads-tab").click()
+        with page.expect_download() as info:
+            page.locator("#export-leads").click()
+        self.assertIn("Synthetic note",Path(info.value.path()).read_text(encoding="utf-8-sig"))
         page.locator("#campaigns-tab").click()
         expect(page.locator("#campaign-rows .campaign-entry")).to_have_count(4)
         self.assert_mobile()

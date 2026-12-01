@@ -103,3 +103,27 @@ test("single-pass campaign counts match per-project counting",()=>{
   for(const id of ["p1","p2"]){assert.equal(totals.get(id).total,context.campaignLeadCounts(records,id).total);assert.equal(totals.get(id).new,context.campaignLeadCounts(records,id).new);}
   assert.equal(totals.has(""),false);assert.equal(totals.has("p3"),false);
 });
+
+vm.runInContext(fs.readFileSync(path.join(__dirname,"..","portability-model.js"),"utf8"),context);
+test("content export is versioned, includes drafts, and excludes arbitrary fields and credentials",()=>{
+  const input=[{id:"p1",title:"Sample",location:"Fictional",description:"Example",status:"draft",secret:"not exported",tracking:"not exported"}];
+  const pkg=context.makeContentPackage(input,{brand:"Example",adminToken:"not exported"});
+  assert.equal(pkg.format,"form-field.content");assert.equal(pkg.version,1);
+  assert.equal(pkg.projects[0].status,"draft");assert.equal(pkg.projects[0].slug,"sample");
+  assert.equal(pkg.site.brand,"Example");assert.equal(pkg.requiredMedia.length,0);
+  assert.equal(JSON.stringify(pkg).includes("not exported"),false);
+  assert.throws(()=>context.makeContentPackage([...input,...input],{}));
+});
+test("CSV report quotes multiline text and neutralizes formula prefixes",()=>{
+  assert.equal(context.csvReportCell('a"b\nc'),'"a""b\nc"');
+  for(const value of ["=1+1"," +1","\t@SUM(A1)","\u200b-2","＝1","\rhello"]){
+    assert.equal(context.csvReportCell(value)[1],"'");
+  }
+  const lead={id:"l1",createdAt:0,topic:"Book a viewing",source:"website",status:"new",projectId:"removed",projectTitle:"Old project",note:"=1+1",attribution:{utm_campaign:"demo"}};
+  const csv=context.makeEnquiryCsv([lead]);
+  assert.equal(csv.charCodeAt(0),0xfeff);
+  assert.ok(csv.includes('"1970-01-01T00:00:00.000Z"'));
+  assert.ok(csv.includes('"Old project"'));
+  assert.ok(csv.includes('"\'=1+1"'));
+  assert.ok(context.makeEnquiryCsv([]).includes('"createdAtUtc"'));
+});
