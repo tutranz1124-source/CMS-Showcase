@@ -6,17 +6,18 @@ The two editions deliberately share the frontend and separate persistence. The b
 flowchart TD
     U[Visitor or administrator] --> UI[Shared HTML CSS JavaScript]
     UI --> M{Server-provided mode marker}
-    M -->|Demo| LS[Browser localStorage]
+    M -->|Demo| LS[Browser content store and localStorage]
     M -->|Local| API[FastAPI loopback server]
     API --> AUTH[Admin session or bearer guard]
     API --> PUB[Published content and synthetic intake]
     AUTH --> V[Pydantic validation and reference checks]
     PUB --> V
-    V --> DB[(SQLite schema v5)]
+    V --> DB[(SQLite schema v7)]
     AUTH --> IMG[Pillow bounded image pipeline]
     IMG --> DB
     DB --> SSR[Script-free public detail and campaign pages]
     DB --> BACK[Verified SQLite backup CLI]
+    DB --> REV[Bounded revisions and reviewed recovery]
 ```
 
 The mode marker selects a persistence adapter; it is not an authorization mechanism. The backend enforces its own admin guard. Site composition is fixed-layout with bounded settings, rather than arbitrary executable markup.
@@ -59,6 +60,17 @@ erDiagram
         string note
         string attribution "JSON document"
     }
+    CONTENT_REVISIONS {
+        int id PK
+        int createdAt
+        string kind
+        string resourceId
+        string operation
+        string beforeJson
+        string afterJson
+    }
+    PROJECTS |o..o{ CONTENT_REVISIONS : "historical property identity"
+    CMS_SETTINGS |o..o{ CONTENT_REVISIONS : "historical site identity"
     PROJECTS }o..o{ MEDIA : "cover or gallery references"
     CMS_SETTINGS }o..o{ MEDIA : "hero reference"
     PROJECTS |o..o{ LEADS : "optional historical association"
@@ -81,12 +93,14 @@ This diagram shows logical associations, not database foreign-key constraints. P
 | Transactions and migrations | backend/db.py |
 | Session, CSRF and request bounds | backend/auth.py; backend/security.py |
 | Script-free detail pages | backend/public_pages.py |
-| Backup and static packaging | scripts/backup_db.py; scripts/build_pages.py |
+| Backup and packaging | scripts/backup_db.py; scripts/build_pages.py; scripts/build_release.py |
+| Local startup and operational rehearsal | scripts/launch_local.py; scripts/verify_install.py |
+| Conditional editing and recovery | backend/edit_guard.py; backend/revisions.py; backend/recovery.py |
 | Regression and audit | tests/; .github/workflows/verify.yml |
 
 ## Transaction boundaries
 
-Writes open a SQLite BEGIN IMMEDIATE transaction and commit or roll back atomically. Media assignment and deletion checks use the same write transaction as the modification. Selected public media and project/settings reads use a read snapshot where needed. This protects reference integrity, not stale-write conflicts. There is no optimistic version check.
+Writes open a SQLite BEGIN IMMEDIATE transaction and commit or roll back atomically. Media assignment and deletion checks use the same write transaction as the modification. Selected public media and project/settings reads use a read snapshot where needed. Existing property and site writes also validate resource-specific content tokens inside the transaction. Bulk import and recovery check a reviewed state fingerprint. Content history is recorded in the same transaction as successful content changes.
 
 Uploaded images are bounded, decoded and re-encoded as JPEG, then stored as SQLite BLOBs. Unused and draft-only images require admin access. Published references and the active hero are publicly served by controlled endpoints. The backup CLI uses SQLite's snapshot API, validates records and references, and refuses overwrite.
 
@@ -94,6 +108,6 @@ See [security review](CMS-06E3.md) for operational limits. This is a single-work
 
 Local editing uses resource-specific optimistic concurrency tokens (`backend/edit_guard.py`, `/api/admin/editor-state`). Existing project updates/deletes and site writes check the baseline inside `BEGIN IMMEDIATE`; browser cookie clients require the token, bearer compatibility is preserved. Content imports invalidate tokens for changed records without a schema migration.
 
-Content revision history: `backend/revisions.py` and schema 6 `content_revisions` record before/after snapshots in the same write transaction as content mutations. Authenticated read endpoints paginate summaries and individual snapshots. Retention is 20 per resource / 500 global; no tracking or enquiry snapshots, no image byte duplication.
+Content revision history: `backend/revisions.py` and schema 7 `content_revisions` record before/after snapshots in the same write transaction as content mutations. Authenticated read endpoints paginate summaries and individual snapshots. Retention is 20 per resource / 500 global; no tracking or enquiry snapshots, no image byte duplication.
 
 Revision recovery (`backend/recovery.py`, schema 7) previews one stored before/after snapshot, checks current content, media and slugs, and applies a confirmed restore in one write transaction with a new revision. It does not rewind unrelated resources or delete content.

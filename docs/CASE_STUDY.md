@@ -1,60 +1,58 @@
 # Case study — FORM & FIELD
 
-## Problem and intended users
+## Problem
 
-A small property business needs to maintain listings and campaign content without repeatedly editing code. A site visitor needs to explore the published collection and submit an enquiry; a content operator needs to draft, preview and publish content, manage images and follow up on recorded enquiries.
+A small property business needs to manage listings and marketing content without editing source code for routine changes. An operator should be able to draft, publish, maintain media, link campaigns and review enquiries, while a visitor should see only published content.
 
-FORM & FIELD is an independent fictional portfolio exercise inspired by this workflow, not a commissioned client system. It demonstrates how a narrow CMS can support an end-to-end content and marketing process without a full page builder, CRM or advertising platform.
+FORM & FIELD is an independent fictional portfolio project developed through AI-assisted iterative implementation. It is not a commissioned system and does not claim client adoption, commercial results or production scale.
 
-## Solution
+## Approach
 
-The visitor-facing website combines cinematic architectural imagery, editorial typography and responsive layouts. The CMS exposes five task-oriented views: Overview, Projects, Campaigns, Website settings and Leads. Drafts are excluded from the public collection; optional content sections appear only when populated. The editor allows controlled composition and previews unsaved content without writing it to the public state.
-
-The same UI serves a low-friction public demonstration and a local authenticated FastAPI application. The static edition persists in localStorage; the local edition validates REST payloads and stores data in SQLite. A visitor can test the workflow online without running a server, while an engineering reviewer can inspect and exercise actual persistence, authorization and migrations locally.
-
-## Business workflow
+A narrow, fixed-layout CMS supports the core business lifecycle without a general page builder or CRM.
 
 ```mermaid
 flowchart LR
-  A[Create draft] --> B[Add content and images]
-  B --> C[Preview and save]
-  C --> D[Publish property]
-  D --> E[Link campaign]
-  E --> F[Generate tagged enquiry URL]
-  F --> G[Record synthetic enquiry]
-  G --> H[Update lead status]
-  H --> I[Review derived counts]
+  A[Draft property] --> B[Content and media]
+  B --> C[Preview and publish]
+  C --> D[Link sample campaign]
+  D --> E[Generate tagged enquiry URL]
+  E --> F[Synthetic enquiry]
+  F --> G[Update status and export]
 ```
 
-The CMS records campaign labels and counts matching enquiries. It does not collect impressions, clicks, revenue or real customer details. The local edition serves published property pages and campaign entry points without proxying external destinations.
+The shared responsive interface serves two environments: a browser-only online demo and an authenticated local FastAPI application. The online version reduces the barrier to trying the project; the local version demonstrates actual API boundaries, database persistence and operational recovery.
 
-## Engineering decisions and trade-offs
+## Engineering challenges and decisions
 
-| Decision | Reason and trade-off |
-| --- | --- |
-| Shared vanilla frontend | Small runtime footprint and no build framework; growing UI logic needs disciplined modularization |
-| Browser-local static edition | No paid hosting or backend setup for reviewers; changes are not globally shared |
-| SQLite and one local API worker | Simple operation and atomic writes; intentionally limited concurrency model |
-| BLOB image storage | One database snapshot includes content and media; quota needed to bound growth |
-| Curated image keys and bounded uploads | Avoid arbitrary URL fetching and path-based uploads; less flexibility than a general media platform |
-| Fixed-layout editor | Preserve design quality and validated structure; not a drag-and-drop builder |
-| Session and CSRF checks | Protect local authenticated actions; sessions are process-local and not distributed |
-| Staged validation and backups | Prevent invalid media references and verify restorable snapshots; no automatic or encrypted recovery |
+| Challenge | Implementation | Trade-off |
+| --- | --- | --- |
+| Content consistency | Canonical models, validated draft/publication status and fixed-layout settings | Less flexibility than arbitrary HTML editing |
+| Two persistence modes | Shared frontend, explicit mode marker; combined browser content document and Web Locks versus SQLite transactions | Browser writes need a secure context and cooperating tabs |
+| Concurrent edits | Resource-specific content tokens checked inside SQLite write transactions | Identical-state ABA is not detected; bearer compatibility retained |
+| Media integrity | Bounded image decode/re-encode, validated references, transactional deletion guard, BLOB storage | Local media quota; historical images are not pinned |
+| Content migration | Versioned JSON exports, strict package validation, reviewed atomic replacement and CSV reporting | JSON does not include image bytes; it is not a database backup |
+| Recovery | Before/after revisions, bounded retention and confirmed single-resource restoration | No complete timeline rewind or immutable audit log |
+| Deployment | Local launchers, version constraints, deterministic allowlisted archives and checksums | Python installation and initial package download still required |
 
-## Verification evidence
+The local API uses opaque administrator sessions, same-origin and CSRF checks, bounded request bodies and loopback hosting. No authentication or credentials are shared with the public static demo.
 
-The [December 1, 2026 baseline CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605678270) passed 37 Python integration tests, 10 JavaScript model tests, two browser smoke tests and two targeted Chromium audit scenarios. The audit covers 54 view/viewport combinations across static and local editions. The [baseline Pages deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605674221) also succeeded.
+## Evidence
 
-At revision 7623cbc, the static allowlisted frontend totals 204,843 uncompressed bytes excluding remotely hosted stock photos (79,102 CSS and 68,838 JS bytes). This is a measured repository footprint, not a real-world transfer measurement, Lighthouse score or user-speed improvement.
+The [verified application revision 726eb67](https://github.com/tutranz1124-source/CMS-Showcase/commit/726eb6750f4cd338c1b848cf9985765f0eec9fb7) passed [CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620268796) on December 1, 2026:
 
-Tests cover authentication, CSRF, input validation, publication, migration, media reference integrity, backup and reopen, content previews, attribution and responsive navigation. See [architecture](ARCHITECTURE.md), [release gates](RELEASE.md) and the current Actions run for evidence.
+- 62 Python integration/packaging tests and 16 JavaScript tests.
+- Four Chromium browser smoke tests and two targeted audit scenarios spanning 54 view/viewport combinations.
+- Clean extracted application rehearsals on Windows and Ubuntu, including startup, conditional writes, restart persistence, token invalidation, backup reopen and occupied-port rejection.
+- Deterministic release archive generation, and [successful Pages deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46620267185).
 
-## What the project demonstrates
+The [release evidence](RELEASE.md) links to the downloadable archive, screenshots and audit report. These test counts and outcomes are verification evidence, not customer usage, revenue or measured business impact.
 
-Full-stack integration, translating business workflows into bounded data contracts, CRUD and publication lifecycle, relational persistence, transaction-aware validation, secure local image processing, responsive UI, repeatable automated verification and technical documentation.
+## What to demonstrate in an interview
 
-## Limitations and future scope
+Explain the distinction between public and admin data, why the edit token must be checked inside the write transaction, how a media deletion is prevented while active content references it, and why a portable JSON package differs from a full SQLite backup. Demonstrate one publication workflow and one rejected stale or invalid write. Review the code and run the demo before representing any capability as personal expertise.
 
-No real client adoption or commercial outcome is claimed. The system is not production-ready for public internet hosting, has no multi-user permissions or stale-write conflict resolution, and does not send real advertising events. Manual Windows, cross-browser, stock-photo delivery and visual review remain outstanding. Screenshots from the automated local environment depict bundled illustrations rather than externally loaded photography.
+## Remaining limitations
 
-Feature scope is frozen for portfolio release. Subsequent changes should address demonstrable defects and verification gaps rather than add unrelated features.
+Local-only single-admin architecture, no multi-tenant permissions or public hosting hardening, no real customer intake, no real advertising events, no encrypted backup or automatic database recovery. Chromium checks are targeted automated checks rather than accessibility certification or live performance measurements. Manual Windows wrapper, macOS, Firefox/Safari and real-device inspection remain open.
+
+Feature scope is frozen for the portfolio candidate. Prefer demonstrable fixes and verification over further feature expansion.
