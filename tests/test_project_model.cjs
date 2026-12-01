@@ -49,6 +49,18 @@ test("media selection is bounded and legacy records retain auto artwork",()=>{
   assert.equal(context.normalizeSiteSettings({}).heroImage,"hero");
   assert.throws(()=>context.normalizeSiteSettings({heroImage:"auto"}));
 });
+test("website composition settings default and validate",()=>{
+  const original=context.normalizeSiteSettings({});
+  assert.equal(original.sectionOrder,"collection-first");
+  assert.equal(original.heroPreviews,"show");
+  assert.equal(original.collectionArtwork,"show");
+  const edited=context.normalizeSiteSettings({sectionOrder:"consultation-first",heroPreviews:"hide",collectionArtwork:"hide",consultationTitle:"Visit us"});
+  assert.equal(edited.consultationTitle,"Visit us");
+  assert.equal(edited.sectionOrder,"consultation-first");
+  assert.throws(()=>context.normalizeSiteSettings({sectionOrder:"unknown"}));
+  assert.throws(()=>context.normalizeSiteSettings({heroPreviews:false}));
+  assert.throws(()=>context.normalizeSiteSettings({consultationTitle:" "}));
+});
 test("lead summary and historical title lookup",()=>{
   const counts=context.leadCounts([{status:"new"},{status:"new"},{status:"closed"}]);
   assert.equal(counts.new,2);assert.equal(counts.contacted,0);assert.equal(counts.closed,1);

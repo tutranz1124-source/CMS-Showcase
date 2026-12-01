@@ -32,6 +32,17 @@ class ContentApiTests(unittest.TestCase):
             self.assertEqual(other.get("/api/admin/tracking", headers=self.auth).json()["ga4"], "G-DEMO1234")
         self.assertEqual(len(self.client.get("/api/projects").json()), 2)
 
+    def test_content_composition(self):
+        settings = self.client.get("/api/settings").json()
+        self.assertEqual(settings["sectionOrder"], "collection-first")
+        self.assertEqual(settings["heroPreviews"], "show")
+        settings.update(sectionOrder="consultation-first", heroPreviews="hide", collectionArtwork="hide", consultationTitle="Visit us")
+        self.assertEqual(self.client.put("/api/admin/settings", json=settings, headers=self.auth).status_code, 200)
+        for invalid in [{"sectionOrder": "unknown"}, {"heroPreviews": False}, {"consultationTitle": " "}]:
+            self.assertEqual(self.client.put("/api/admin/settings", json={**settings, **invalid}, headers=self.auth).status_code, 422)
+        with TestClient(create_app(self.path, self.token), base_url="http://localhost") as other:
+            self.assertEqual(other.get("/api/settings").json(), settings)
+
     def test_private_endpoints(self):
         for method, path in [("PUT", "/api/admin/settings"), ("GET", "/api/admin/tracking"), ("PUT", "/api/admin/tracking"), ("GET", "/api/admin/leads"), ("PUT", "/api/admin/leads/missing"), ("DELETE", "/api/admin/leads")]:
             self.assertEqual(self.client.request(method, path, json={}).status_code, 401)

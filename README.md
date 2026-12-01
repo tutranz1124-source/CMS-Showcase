@@ -24,7 +24,7 @@ The static edition is an interactive showcase, not a secure CMS or shared websit
 - Curated media catalog: choose from five image scenes for property covers and the homepage hero; optional cover descriptions; authenticated local uploads of optimized JPEG, PNG and WebP images (stored as JPEG). Static demo remains catalog-only. Both editions persist validated selections.
 
 - Projects: create, edit, delete, draft/publish, stable unique slugs and public listings.
-- Website settings: editable branding, homepage copy, call-to-action and footer.
+- Website settings: editable branding, homepage, collection and consultation copy, hero imagery, section order and optional artwork/thumbnails. Compact unsaved-content preview and property/site edit-loss protection.
 - Campaigns: attach an HTTPS landing URL or a bundled fictional sample. Local /campaigns/{slug} checks project publication before serving a campaign entry point.
 - Consultation leads: predefined topics, optional published project, source and bounded UTM labels, status and internal demo notes. Server-generated IDs/timestamps and historical project snapshots.
 - Marketing: optional SEO title/description, GA4, Google Ads and Meta Pixel identifier configuration. Tracking is preview only; no live tags or conversion events.

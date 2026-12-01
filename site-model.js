@@ -8,6 +8,14 @@ const DEFAULT_SITE=Object.freeze({
   "heroImage": "hero",
   "collectionEyebrow": "The collection",
   "collectionTitle": "Featured properties",
+  "collectionTagline": "Spaces imagined around the way we live.",
+  "collectionDescription": "A collection of imagined places, each with its own character.",
+  "consultationEyebrow": "A conversation / 02",
+  "consultationTitle": "Every space begins with a story.",
+  "consultationDescription": "Explore our fictional collection through a sample consultation.",
+  "sectionOrder": "collection-first",
+  "heroPreviews": "show",
+  "collectionArtwork": "show",
   "footer": "Fictional brand · Independent CMS portfolio project"
 });
 const SITE_LIMITS=Object.freeze({
@@ -18,8 +26,14 @@ const SITE_LIMITS=Object.freeze({
   "heroButton": 40,
   "collectionEyebrow": 80,
   "collectionTitle": 80,
+  "collectionTagline": 120,
+  "collectionDescription": 240,
+  "consultationEyebrow": 80,
+  "consultationTitle": 100,
+  "consultationDescription": 240,
   "footer": 160
 });
+const SITE_OPTIONS=Object.freeze({"sectionOrder":["collection-first","consultation-first"],"heroPreviews":["show","hide"],"collectionArtwork":["show","hide"]});
 function normalizeSiteSettings(input){
   if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("Invalid website settings");
   const result={};
@@ -29,5 +43,10 @@ function normalizeSiteSettings(input){
     result[key]=raw.trim();
   }
   result.heroImage=normalizeMediaKey(input.heroImage,DEFAULT_SITE.heroImage);
+  for(const [key,choices] of Object.entries(SITE_OPTIONS)){
+    const value=Object.hasOwn(input,key)?input[key]:DEFAULT_SITE[key];
+    if(!choices.includes(value))throw new Error("Invalid setting: "+key);
+    result[key]=value;
+  }
   return result;
 }

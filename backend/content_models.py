@@ -20,6 +20,14 @@ class SiteSettings(StrictModel):
     heroImage: MediaKey = "hero"
     collectionEyebrow: str = Field(default="The collection", min_length=1, max_length=80)
     collectionTitle: str = Field(default="Featured properties", min_length=1, max_length=80)
+    collectionTagline: str = Field(default="Spaces imagined around the way we live.", min_length=1, max_length=120)
+    collectionDescription: str = Field(default="A collection of imagined places, each with its own character.", min_length=1, max_length=240)
+    consultationEyebrow: str = Field(default="A conversation / 02", min_length=1, max_length=80)
+    consultationTitle: str = Field(default="Every space begins with a story.", min_length=1, max_length=100)
+    consultationDescription: str = Field(default="Explore our fictional collection through a sample consultation.", min_length=1, max_length=240)
+    sectionOrder: Literal["collection-first", "consultation-first"] = "collection-first"
+    heroPreviews: Literal["show", "hide"] = "show"
+    collectionArtwork: Literal["show", "hide"] = "show"
     footer: str = Field(default="Fictional brand · Independent CMS portfolio project", min_length=1, max_length=160)
 
 
