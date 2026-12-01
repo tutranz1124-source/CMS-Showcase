@@ -90,6 +90,20 @@ class BrowserSmoke(unittest.TestCase):
         self.page.set_viewport_size({"width": 375, "height": 812})
         self.page.wait_for_function("document.documentElement.scrollWidth <= innerWidth")
 
+    def assert_workspace_responsive(self):
+        # Exercise all five views at a narrow phone, tablet and desktop width.
+        page = self.page
+        original = page.viewport_size
+        for width in (320, 768, 1024, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            for name in ("overview", "projects", "campaigns", "settings", "leads"):
+                page.locator("#"+name+"-tab").click()
+                expect(page.locator("#"+name+"-admin")).to_be_visible()
+                expect(page.locator("#"+name+"-tab")).to_have_attribute("aria-current","page")
+                self.assertEqual(page.locator("main:visible").count(),1)
+                page.wait_for_function("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size(original)
+
     def test_static_edition(self):
         # Test the exact allowlisted package at a GitHub project-site subpath.
         webroot = Path(self.temp.name) / "webroot"
@@ -140,6 +154,7 @@ class BrowserSmoke(unittest.TestCase):
         self.assert_mobile()
         self.page.set_viewport_size({"width": 1280, "height": 900})
         self.page.locator('.topbar nav a[href="#projects"]').click()
+        expect(self.page.locator("#projects")).to_be_focused()
         expect(self.page.locator('.topbar nav a[href="#projects"]')).to_have_attribute("aria-current", "page")
         self.page.wait_for_function("Math.abs(document.querySelector('#projects').getBoundingClientRect().top - 24) < 8")
         expect(self.page.locator(".habitat-intro")).to_have_class("collection-header habitat-intro motion-revealed")
@@ -147,7 +162,11 @@ class BrowserSmoke(unittest.TestCase):
         expect(self.page.locator('.topbar nav a[href="#public"]')).to_have_attribute("aria-current", "page")
         self.page.locator('.topbar nav a[href="#projects"]').click()
         self.page.locator("#cards .property-copy a").first.click()
+        expect(self.page.locator("#project-detail")).to_be_focused()
         expect(self.page.locator("#detail-content .detail-description")).to_be_visible()
+        self.page.locator("#skip-content").focus()
+        self.page.keyboard.press("Enter")
+        expect(self.page.locator("#project-detail")).to_be_focused()
         self.assert_mobile()
         self.page.set_viewport_size({"width": 1280, "height": 900})
         self.page.locator('.topbar nav a[href="#public"]').click()
@@ -212,6 +231,13 @@ class BrowserSmoke(unittest.TestCase):
         self.assertTrue(self.page.evaluate("document.querySelector('#consultation').nextElementSibling.id === 'projects'"))
         expect(self.page.locator("#lead-form")).to_be_visible()
         self.assert_mobile()
+        self.page.locator('.topbar nav a[href="#admin"]').click()
+        self.assert_workspace_responsive()
+        self.page.goto(url + "/landing-demo.html")
+        self.page.get_by_role("link", name="Skip to content").focus()
+        self.page.keyboard.press("Enter")
+        expect(self.page.locator("#main-content")).to_be_focused()
+        self.assert_mobile()
         self.assertEqual(self.errors, [])
         for private_path in ["/backend/main.py", "/README.md", "/tests/browser_smoke.py", "/.github/workflows/verify.yml"]:
             self.assertEqual(self.context.request.get(url + private_path).status, 404)
@@ -272,6 +298,9 @@ class BrowserSmoke(unittest.TestCase):
         response = page.goto(url + "/projects/local-smoke-property")
         self.assertEqual(response.status, 200)
         expect(page.get_by_role("heading", name="Local Smoke Property")).to_be_visible()
+        page.get_by_role("link", name="Skip to content").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
         expect(page.locator('.detail-art[aria-label="Sample interior"] img')).to_have_attribute("src", "/api/media/"+key)
         page.wait_for_function("document.querySelector('.detail-art img').naturalWidth > 0")
         expect(page.locator(".detail-highlights")).to_contain_text("Garden setting")
@@ -292,6 +321,7 @@ class BrowserSmoke(unittest.TestCase):
         page.locator("#campaigns-tab").click()
         expect(page.locator("#campaign-rows .campaign-entry")).to_have_count(4)
         self.assert_mobile()
+        self.assert_workspace_responsive()
         page.locator("#logout").click()
         expect(page.locator("#login-panel")).to_be_visible()
         expect(page.locator("#admin-content")).to_be_hidden()

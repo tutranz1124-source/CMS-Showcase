@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: public static demo available; local backend is a portfolio edition.** CMS-06D CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.1 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 

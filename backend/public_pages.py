@@ -37,13 +37,14 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=stability-14">
+<link rel="stylesheet" href="/styles.css?v=accessibility-15">
 </head>
 <body>
+<a class="skip-link button" href="#main-content">Skip to content</a>
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
 <nav aria-label="Navigation"><a href="{home}">Properties</a><a href="{admin}">CMS workspace</a></nav></header>
 <aside class="notice">Local full-stack edition · Fictional properties only.</aside>
-<main class="public-detail"><section class="section"><a class="back-link" href="{home}">← All properties</a>{content}</section></main>
+<main class="public-detail" id="main-content" tabindex="-1"><section class="section"><a class="back-link" href="{home}">← All properties</a>{content}</section></main>
 <footer>{escape(brand)} · Independent fictional CMS portfolio project</footer>
 </body></html>"""
     return HTMLResponse(body, headers={

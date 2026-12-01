@@ -355,8 +355,16 @@ function route(options={}){
       else window.scrollTo({top:0,behavior:"instant"});
     }
   }
-  if(navigated&&admin&&!byId("admin").contains(document.activeElement)){
-    byId("admin").focus({preventScroll:true});
+  // Hash navigation has no native page-load focus reset. Move focus to the
+  // visible destination, without undoing the route's scroll behavior.
+  // Keep sidebar navigation focus when it is still visible.
+  if(navigated){
+    if(admin){
+      if(!byId("admin").contains(document.activeElement)||document.activeElement.closest("[hidden]"))byId("admin").focus({preventScroll:true});
+    }else if(detail)byId("project-detail").focus({preventScroll:true});
+    else if(location.hash==="#projects")byId("projects").focus({preventScroll:true});
+    else if(location.hash.startsWith("#consultation"))byId("consultation").focus({preventScroll:true});
+    else byId("public").focus({preventScroll:true});
   }
   const activeNav=admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":detail||location.hash==="#projects"?"#projects":"#public";
   document.querySelectorAll(".topbar nav a").forEach(a=>{
