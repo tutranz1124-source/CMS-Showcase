@@ -1,0 +1,28 @@
+# Demonstration walkthrough
+
+## Online (no setup)
+
+Open the [website](https://tutranz1124-source.github.io/CMS-Showcase/) and [CMS workspace](https://tutranz1124-source.github.io/CMS-Showcase/#admin). Use a fresh private browser window for an isolated demonstration. All records are fictional and changes stay in that browser.
+
+| Sequence | Action | Expected result |
+| --- | --- | --- |
+| 1. Public website | Browse the hero, properties and consultation section | Published projects only; accessible navigation |
+| 2. Draft | In Projects, create a fictional property, enter title, location and description, choose a cover, keep Draft | Draft is listed in CMS but not public |
+| 3. Publish | Reopen the property, optionally add highlights/gallery and choose Published; save | Property is visible in the public collection |
+| 4. Website composition | Change the hero headline or section order in Settings | Compact preview updates; public copy remains unchanged before saving |
+| 5. Campaign | In the project editor, select the bundled sample landing page and save; then open Campaigns | Published linked property appears in inventory |
+| 6. Attribution | Select the linked property in the builder; use demo / cpc / portfolio-tour for the labels and generate the URL | First-party enquiry link with three UTM parameters |
+| 7. Enquiry | Open the link and submit the sample enquiry | Saved synthetic record retains property and attribution |
+| 8. Follow-up | Open Leads, select Contacted and save | Status changes; Overview and Campaigns reflect saved counts |
+
+Do not enter real names, contact details, credentials or advertising account IDs. Reset controls operate on their named demo data only; closing a private window removes its browser-local state.
+
+## Local technical demonstration
+
+Follow the [README setup](../README.md#full-stack-edition-windows-powershell) using a disposable database. Show admin authentication without recording the secret. Upload a small licensed or self-created image in Settings, assign it to a draft or hero, save and verify that deletion is blocked while in use. Publish a property, open its server-rendered URL, and confirm that the records survive restart. Stop the server and create a backup with the documented CLI; start the app on a copy to rehearse recovery.
+
+## Suggested recording outline (about 2–3 minutes)
+
+0:00–0:25 — Public website and mobile layout. 0:25–1:05 — Draft, media assignment, publishing. 1:05–1:30 — Live content preview. 1:30–2:00 — Tagged campaign and enquiry. 2:00–2:30 — Local architecture, security and CI evidence.
+
+This is a recording script, not an existing video. The CI workflow captures selected desktop/mobile views as a downloadable artifact. Captures use synthetic data and block external photos for reproducibility; they are not screenshots of the live stock-photo experience. For a portfolio video, record the actual live Pages view separately and keep credentials out of frame.

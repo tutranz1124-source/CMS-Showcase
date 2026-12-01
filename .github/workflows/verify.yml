@@ -50,6 +50,14 @@ jobs:
           path: audit-results/browser-audit.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: Upload portfolio screenshots
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-portfolio-screenshots
+          path: audit-results/screenshots/
+          if-no-files-found: error
+          retention-days: 14
 
   publish:
     # Manual release only, on the verified main revision; never deploy a PR.

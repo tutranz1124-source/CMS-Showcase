@@ -1,0 +1,33 @@
+# Portfolio release evidence and gates
+
+Baseline verified on December 1, 2026: commit 7623cbcc257f4c9c57c7b462edc21a54935131d3.
+
+| Gate | Status / evidence |
+| --- | --- |
+| Backend | 37 passed in [baseline CI](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605678270) |
+| JS | 10 passed, same run |
+| Browser smoke | 2 passed, same run |
+| Targeted browser audit | 2 passed, 54 combinations, same run |
+| Resource budgets | 204,843 total / 262,144 limit; CSS 79,102 / 98,304; JS 68,838 / 98,304 bytes |
+| Public Pages | [Baseline deployment succeeded](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605674221) |
+| Current revision | Check current Actions result; no result is claimed in advance |
+| Screenshot artifact | New capture step; current CI must complete |
+| Live visual review and actual stock-photo delivery | Pending |
+| Windows run and restore rehearsal | Pending manual verification; Linux CI backup reopen passed |
+| Firefox / Safari / real device checks | Pending |
+| Full accessibility / performance certification | Not claimed |
+| Recorded video | Not yet created |
+
+The current release is a portfolio candidate, not an internet-facing production release. The existing branch-root Pages deployment is separate from the optional manual allowlisted workflow; source configuration has not been changed. Never add local data, secrets or screenshot artifacts containing private information to a published branch.
+
+## CV-ready wording
+
+**FORM & FIELD — Full-stack CMS Showcase | Independent portfolio project**
+
+- Developed a property content management showcase with shared JavaScript UI, FastAPI REST endpoints and SQLite persistence, supporting draft/publication workflows, configurable website content and reusable image galleries.
+- Implemented bounded image ingestion, transactional media reference protection, local administrator authentication and verified database snapshots.
+- Connected campaign-linked property publishing to synthetic enquiry tracking, and established automated API, model and Chromium regression checks in GitHub Actions.
+
+These bullets describe the implemented project, not paid client delivery, production metrics or unaided authorship. The project was developed through AI-assisted iterative implementation; be prepared to explain and demonstrate the architecture, constraints and tests yourself.
+
+[Live demo](https://tutranz1124-source.github.io/CMS-Showcase/) · [Case study](CASE_STUDY.md) · [Architecture](ARCHITECTURE.md)

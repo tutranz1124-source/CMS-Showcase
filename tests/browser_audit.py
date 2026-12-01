@@ -87,6 +87,19 @@ class BrowserAudit(unittest.TestCase):
             page.wait_for_function("document.querySelectorAll('main:not([hidden])').length === 1")
             result = page.evaluate(PAGE_CHECK)
             REPORT["pages"].append({"edition":mode,"view":name,**result})
+            # Selected real browser captures, never the login form or private records.
+            # Keep a small reproducible set, not 54 full-page images.
+            selected = {
+                "static": {"home", "property", "overview", "projects", "campaigns", "settings"},
+                "local": {"home", "/projects/the-canopy", "overview", "settings"},
+            }
+            if width in (320, 1440) and name in selected.get(mode, set()):
+                filename = name.strip("/").replace("/", "-")
+                folder = OUTPUT.parent / "screenshots"
+                folder.mkdir(parents=True, exist_ok=True)
+                page.evaluate("window.scrollTo(0, 0)")
+                page.screenshot(path=str(folder / f"{mode}-{filename}-{width}.png"),
+                                animations="disabled", full_page=False)
             with self.subTest(edition=mode,view=name,width=width):
                 self.assertEqual(result["mainCount"],1)
                 self.assertEqual(result["headingCount"],1)

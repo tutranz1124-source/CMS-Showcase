@@ -1,37 +1,57 @@
-# CMS Showcase — FORM & FIELD
+# FORM & FIELD — CMS Showcase
 
-A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
+A full-stack real estate content management portfolio project, demonstrating a small business's workflow from property publishing to campaign enquiries.
 
-**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.3 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+[**Open the website**](https://tutranz1124-source.github.io/CMS-Showcase/) · [**Open the CMS**](https://tutranz1124-source.github.io/CMS-Showcase/#admin) · [Case study](docs/CASE_STUDY.md) · [Architecture](docs/ARCHITECTURE.md) · [Demo walkthrough](docs/DEMO_WALKTHROUGH.md)
 
-[Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
+[![CMS verification](https://github.com/tutranz1124-source/CMS-Showcase/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/tutranz1124-source/CMS-Showcase/actions/workflows/verify.yml)
 
-## Two editions, one interface
+**Independent, fictional portfolio demonstration.** No client code, customer records or live advertising integration. The online demo is browser-local; the authenticated full-stack edition runs separately on your machine.
 
-| | Static Web Demo | Local Full-stack Edition |
+## What to try
+
+| Workspace | Demonstrated workflow |
+| --- | --- |
+| Projects | Create a draft, choose imagery, add optional content, publish and inspect the public property page |
+| Website settings | Edit copy, hero image and section composition; preview unsaved changes |
+| Media | Choose curated imagery; in local mode, upload optimized images and protect referenced assets |
+| Campaigns | Associate a landing page with a property and generate a tagged enquiry URL |
+| Leads | Submit a fictional enquiry, retain campaign labels and update its status |
+| Overview | Inspect derived content and enquiry totals and use quick actions |
+
+The [walkthrough](docs/DEMO_WALKTHROUGH.md) demonstrates the complete sequence without real contact data.
+
+## Technical design
+
+**Frontend:** HTML, CSS, vanilla JavaScript. **Backend:** Python, FastAPI, Pydantic, SQLite, Pillow. **Verification:** Python unittest, Node test runner, Playwright Chromium, GitHub Actions.
+
+| | Public static demo | Local full-stack edition |
 | --- | --- | --- |
-| Frontend | HTML, CSS, JavaScript | Same frontend |
-| Data | Browser localStorage | REST API + SQLite |
-| Administration | Open fictional demo | Single-admin session and CSRF |
-| Project URLs | Hash routes | Server-rendered /projects/{slug} |
-| Hosting | GitHub Pages | Loopback-only FastAPI |
-| Data sharing | Same browser only | Local database |
+| Persistence | Browser localStorage | SQLite with transactional writes and schema migrations |
+| Administration | Open fictional workspace | Single-admin opaque session, CSRF and bearer API access |
+| Images | Curated licensed stock with bundled SVG fallback | Bundled illustrations plus validated JPEG uploads |
+| Public detail routes | Hash navigation | Server-rendered /projects/{slug} and /campaigns/{slug} |
+| Deployment | GitHub Pages | One loopback-bound FastAPI worker |
+| Enquiries | Synthetic records in this browser | Synthetic records in local SQLite |
 
-The static edition is an interactive showcase, not a secure CMS or shared website editor. Its changes are visible only in that browser. Never enter real customer information in either edition.
+The online demo does not modify the shared website or other visitors' browsers. The local edition is not an internet-facing production service.
 
-## Implemented workflows
+## Engineering evidence
 
-- Curated media catalog: choose from five image scenes for property covers and the homepage hero; optional cover descriptions; authenticated local uploads of optimized JPEG, PNG and WebP images (stored as JPEG). Static demo remains catalog-only. Both editions persist validated selections.
+Verified baseline: [7623cbc](https://github.com/tutranz1124-source/CMS-Showcase/commit/7623cbcc257f4c9c57c7b462edc21a54935131d3), December 1, 2026.
 
-- Projects: create, edit, delete, draft/publish, stable unique slugs and public listings.
-- Website settings: editable branding, homepage, collection and consultation copy, hero imagery, section order and optional artwork/thumbnails. Compact unsaved-content preview and property/site edit-loss protection.
-- CMS overview: saved content totals, recent synthetic enquiries and quick actions.
-- Campaigns: linked-property inventory, tagged first-party enquiry link generator and recorded enquiry counts. Attach an HTTPS landing URL or a bundled fictional sample. Local /campaigns/{slug} checks project publication before serving a campaign entry point.
-- Consultation leads: predefined topics, optional published project, source and bounded UTM labels, status and internal demo notes. Server-generated IDs/timestamps and historical project snapshots.
-- Marketing: optional SEO title/description, GA4, Google Ads and Meta Pixel identifier configuration. Tracking is preview only; no live tags or conversion events.
-- Local backend: validated REST endpoints, transactional SQLite migrations, authorization, session expiry, CSRF, security response headers and an explicit public-file allowlist.
+| Check | Baseline result |
+| --- | --- |
+| Python integration suite | 37 passed |
+| JavaScript model tests | 10 passed |
+| Browser smoke tests | 2 passed |
+| Chromium targeted audit | 2 scenarios passed, 54 viewport/view combinations |
+| Static assets | 204,843 bytes (200.0 KiB) before compression, excluding remote photos |
+| GitHub Pages | Deployment succeeded |
 
-External landing pages open directly; no domain masking, reverse proxy, provider synchronization or real lead delivery. Static hash routes are not independently indexable SEO pages.
+[Baseline CI evidence](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605678270) · [Baseline deployment](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605674221) · [Current runs and screenshot artifacts](https://github.com/tutranz1124-source/CMS-Showcase/actions/workflows/verify.yml)
+
+These are engineering verification results, not customer outcomes or live performance metrics. See the current workflow for newer revisions. The local screenshots generated by CI use bundled illustrations and synthetic data; they do not verify delivery of the online stock photographs.
 
 ## Run locally
 
@@ -90,20 +110,14 @@ The Chromium audit checks three viewport widths, one visible main and H1, native
 
 ## Deployment
 
-Static demo only. Configure Settings → Pages → Source → GitHub Actions. After reviewing the release gates, manually run **CMS verification** on main with the publish option enabled. The deployment job requires the regression job to succeed and uploads only the allowlisted static artifact. See [release notes](docs/CMS-05F.md). The repository currently also has an active Pages deployment; see the live demo above and Actions for the exact revision.
+The existing public Pages demo uses the configured branch deployment. A separate manual workflow packages only the 12 allowlisted frontend assets after regression checks; its publish job requires configuring Pages Source to GitHub Actions first. This repository configuration was not changed by the portfolio release. The local FastAPI service is not deployed to Pages. Never publish a database, credentials or private media.
 
-## Design decisions and limitations
+## Scope and limitations
 
-Keep the architecture intentionally small: one frontend, one local FastAPI process, SQLite, no ORM, no paid hosting, no live analytics. Browser-only demo data is isolated from the local database. The local edition is a portfolio demonstration, not a hardened public service; no rate limiter, multi-worker session sharing or multi-user permissions. Multi-tab editing remains last-write-wins for content updates; image-reference integrity is enforced transactionally. Ordinary JSON writes are limited to 64 KiB; login and binary image uploads retain their separate limits. All campaign and lead data must remain fictional.
+- No multi-tenant service, real customer intake, live tags, ad conversions, payment processing or external landing-page proxy.
+- Local single-admin, one worker; stale content edits are last-write-wins. No rate limiter or role-based permissions.
+- Backups are plaintext SQLite snapshots, not encrypted or automatically restored.
+- Chromium automated checks are targeted regressions, not full WCAG or Lighthouse certification; Windows and cross-browser manual validation remain outstanding.
+- Online photography is illustrative and licensed; [image credits and license](docs/IMAGE_CREDITS.md). Remote image delivery and real-device visual review remain outstanding.
 
-Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md), [cleanup](docs/CMS-05C.md), [presentation](docs/CMS-05D.md), [verification](docs/CMS-05E.md).
-
-The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. Local full-stack operation uses bundled assets; the static demo also uses licensed remote photography with bundled fallbacks. See [visual refresh](docs/VISUAL_REFRESH.md).
-
-The public static demo now uses [licensed architectural photography](docs/IMAGE_CREDITS.md) with SVG fallbacks and restrained CSS motion. Local full-stack operation remains offline-capable; no third-party image requests from local mode.
-
-The public presentation uses an architecture-editorial composition, with overlapping hero, asymmetric project gallery and contrasting consultation chapter. See [art direction](docs/EDITORIAL_REFRESH.md).
-
-See [image sources](docs/IMAGE_CREDITS.md) and [Atelier component refinement](docs/ATELIER_REFINEMENT.md) for the current art direction.
-
-Property details support optional classifications, extended text, five highlights and three illustrative gallery images. Media references are protected in both draft and published records.
+[Release evidence and gates](docs/RELEASE.md) · [Technical case study](docs/CASE_STUDY.md) · [Original development notes](docs/CMS-05F.md)
