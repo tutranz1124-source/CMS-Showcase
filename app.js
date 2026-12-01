@@ -63,7 +63,7 @@ function render(){
 function openEditor(id){
   editing=id;form.reset();const item=items.find(x=>x.id===id);
   byId("editor-title").textContent=item?"Edit property":"New property";
-  if(item)for(const field of ["title","slug","location","description","status","landingUrl"])form.elements.namedItem(field).value=item[field];
+  if(item)for(const field of ["title","slug","location","description","status","landingUrl","seoTitle","seoDescription"])form.elements.namedItem(field).value=item[field];
   byId("delete").hidden=!item;
   form.elements.namedItem("title").focus();
 }
@@ -75,6 +75,7 @@ form.addEventListener("submit",event=>{
   item.slug=rawSlug||availableSlug(item.title,used);
   if(!validSlug(item.slug)||used.has(item.slug)){byId("feedback").textContent="Use a unique URL slug with lowercase letters, digits and single hyphens.";return;}
   try{item.landingUrl=normalizeLandingUrl(data.get("landingUrl"));}catch{byId("feedback").textContent="Enter a valid HTTPS campaign URL, use the sample, or leave it blank.";return;}
+  try{Object.assign(item,normalizeProjectSeo({seoTitle:data.get("seoTitle"),seoDescription:data.get("seoDescription")}));}catch{byId("feedback").textContent="SEO title or description is too long.";return;}
   let next;
   try{next=normalizeProjects(editing?items.map(x=>x.id===editing?item:x):[...items,item]);}catch{byId("feedback").textContent="Complete all fields within their length limits.";return;}
   const saved=persist(next);openEditor(null);
@@ -104,7 +105,8 @@ function route(){
   const detail=location.hash.startsWith("#project/");
   byId("admin").hidden=!admin;byId("public").hidden=admin||detail;byId("project-detail").hidden=!detail;
   const content=byId("detail-content");content.replaceChildren();
-  if(detail){const item=publishedProject(items,location.hash.slice(9));
+  const project=detail?publishedProject(items,location.hash.slice(9)):null;
+  if(detail){const item=project;
     if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
       const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
@@ -114,8 +116,10 @@ function route(){
       }
     }
     else{content.append(node("h1","Project not available","admin-title"),node("p","This project may be unpublished, removed or available only in another browser."));}
-    document.title=(item?item.title:"Project not available")+" — "+site.brand;
-  }else{document.title=(admin?(settingsView?"Website settings":leadsView?"Consultation leads":"CMS workspace"):site.brand)+" — CMS Showcase";}
+  }
+  const meta=pageMetadata(site,project,admin,detail&&!project);
+  document.title=meta.title;
+  document.querySelector('meta[name="description"]').setAttribute("content",meta.description);
   if(!admin&&!detail&&!location.hash.startsWith("#consultation"))configureEnquiry("#consultation");
   if(location.hash==="#projects")requestAnimationFrame(()=>byId("projects").scrollIntoView());
   else if(location.hash==="#consultation"||location.hash==="#consultation?source=sample-campaign"||location.hash.startsWith("#consultation/")){
@@ -159,6 +163,10 @@ const LEAD_KEY="form-field.cms.leads.v1";
 const leadForm=byId("lead-form");
 let leadWarning="";
 let leadSource="website";
+// Capture only the current document query; never forward attribution to external destinations.
+const query=new URLSearchParams(location.search);
+const attribution=normalizeAttribution(Object.fromEntries(UTM_FIELDS.map(key=>[key,query.get(key)])));
+function attributionText(value){return UTM_FIELDS.filter(key=>value[key]).map(key=>key+"="+value[key]).join(" · ");}
 function loadLeads(){
   try{const raw=localStorage.getItem(LEAD_KEY);return normalizeLeads(raw===null?[]:JSON.parse(raw));}
   catch{leadWarning="Lead storage unavailable or invalid. No records loaded.";return [];}
@@ -187,6 +195,7 @@ function configureEnquiry(hash){
   }
   renderLeadProjects();leadForm.elements.namedItem("projectId").value=projectId;
   byId("lead-source").textContent="Demo source: "+leadSource;
+  byId("lead-attribution").textContent=attributionText(attribution);
   byId("lead-feedback").textContent="";
 }
 function renderLeads(){
@@ -197,6 +206,7 @@ function renderLeads(){
     const current=items.find(p=>p.id===lead.projectId);
     const title=lead.projectTitle?(current?current.title:lead.projectTitle+" (removed project)"):"General enquiry";
     entry.append(node("strong","Sample visitor · "+lead.topic),node("p",title+" · "+lead.source+" · "+new Date(lead.createdAt).toLocaleString(),"muted"));
+    const campaign=attributionText(lead.attribution);if(campaign)entry.append(node("p",campaign,"muted"));
     const editor=node("form");
     const stateLabel=node("label","Status");const state=node("select");
     for(const value of LEAD_STATES)state.add(new Option(value,value));
@@ -219,11 +229,21 @@ leadForm.addEventListener("submit",event=>{
   if(leads.length>=500){byId("lead-feedback").textContent="Demo limit reached. Clear leads in CMS before continuing.";return;}
   const data=new FormData(leadForm);
   try{
-    const lead=makeDemoLead({id:globalThis.crypto?.randomUUID?.()??("l"+Date.now()+"-"+Math.random().toString(36).slice(2)),createdAt:Date.now(),topic:data.get("topic"),source:leadSource,projectId:data.get("projectId")},items);
+    const lead=makeDemoLead({id:globalThis.crypto?.randomUUID?.()??("l"+Date.now()+"-"+Math.random().toString(36).slice(2)),createdAt:Date.now(),topic:data.get("topic"),source:leadSource,projectId:data.get("projectId"),attribution},items);
     const saved=persistLeads([...leads,lead]);
     byId("lead-feedback").textContent=saved?"Sample enquiry saved. View it in CMS Leads.":leadWarning;
   }catch{byId("lead-feedback").textContent="Unable to submit this sample enquiry.";}
 });
 byId("lead-reset").addEventListener("click",()=>{if(confirm("Clear all fictional enquiries? Projects and website settings will not change.")){const saved=persistLeads([]);byId("lead-admin-feedback").textContent=saved?"Demo leads cleared.":leadWarning;}});
+const TRACKING_KEY="form-field.cms.tracking.v1";
+const trackingForm=byId("tracking-editor");
+let trackingWarning="";
+function loadTracking(){try{const raw=localStorage.getItem(TRACKING_KEY);return normalizeTracking(raw===null?{}:JSON.parse(raw));}catch{trackingWarning="Tracking configuration unavailable; showing defaults.";return normalizeTracking({});}}
+let tracking=loadTracking();
+function renderTracking(){for(const key of Object.keys(tracking))trackingForm.elements.namedItem(key).value=tracking[key];byId("tracking-preview").textContent=JSON.stringify({mode:"preview-only",...tracking},null,2);}
+function saveTracking(next){try{localStorage.setItem(TRACKING_KEY,JSON.stringify(next));trackingWarning="";}catch{trackingWarning="Browser storage unavailable; changes are session-only.";}tracking=next;renderTracking();byId("tracking-feedback").textContent=trackingWarning||"Configuration saved (preview only).";}
+trackingForm.addEventListener("submit",event=>{event.preventDefault();try{saveTracking(normalizeTracking(Object.fromEntries(new FormData(trackingForm))));}catch{byId("tracking-feedback").textContent="Check the identifier formats shown in the fields.";}});
+byId("tracking-reset").addEventListener("click",()=>{if(confirm("Clear demo tracking identifiers?"))saveTracking(normalizeTracking({}));});
+renderTracking();byId("tracking-feedback").textContent=trackingWarning;
 window.addEventListener("hashchange",route);
 render();renderSite();fillSiteForm();byId("site-feedback").textContent=siteWarning;configureEnquiry(location.hash);route();

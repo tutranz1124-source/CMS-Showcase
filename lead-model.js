@@ -12,12 +12,12 @@ function normalizeLeads(data){
       typeof item.projectId!=="string"||item.projectId.length>100||typeof item.projectTitle!=="string"||item.projectTitle.length>80||
       Boolean(item.projectId)!==Boolean(item.projectTitle)||typeof item.note!=="string"||item.note.length>300)throw new Error("Invalid lead");
     ids.add(item.id);
-    return {id:item.id,createdAt:item.createdAt,topic:item.topic,source:item.source,status:item.status,projectId:item.projectId,projectTitle:item.projectTitle,note:item.note};
+    return {id:item.id,createdAt:item.createdAt,topic:item.topic,source:item.source,status:item.status,projectId:item.projectId,projectTitle:item.projectTitle,note:item.note,attribution:normalizeAttribution(item.attribution)};
   });
 }
 
-function makeDemoLead({id,createdAt,topic,source,projectId},projects){
+function makeDemoLead({id,createdAt,topic,source,projectId,attribution},projects){
   const project=projectId?projects.find(p=>p.id===projectId&&p.status==="published"):null;
   if(projectId&&!project)throw new Error("Project is unavailable");
-  return normalizeLeads([{id,createdAt,topic,source,status:"new",projectId:project?.id||"",projectTitle:project?.title||"",note:""}])[0];
+  return normalizeLeads([{id,createdAt,topic,source,status:"new",projectId:project?.id||"",projectTitle:project?.title||"",note:"",attribution}])[0];
 }
