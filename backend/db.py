@@ -129,7 +129,28 @@ def initialize(path: Path):
             )""")
             db.execute("PRAGMA user_version = 6")
             version = 6
-        if version != 6:
+        if version == 6:
+            # Expand the operation constraint without changing historical IDs.
+            sequence = db.execute("SELECT seq FROM sqlite_sequence WHERE name='content_revisions'").fetchone()
+            db.execute("""CREATE TABLE content_revisions_v7 (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                createdAt INTEGER NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('project','site')),
+                resourceId TEXT NOT NULL,
+                operation TEXT NOT NULL CHECK(operation IN ('create','update','delete','import','restore')),
+                beforeJson TEXT,
+                afterJson TEXT,
+                CHECK(beforeJson IS NOT NULL OR afterJson IS NOT NULL)
+            )""")
+            db.execute("INSERT INTO content_revisions_v7 SELECT * FROM content_revisions ORDER BY id")
+            db.execute("DROP TABLE content_revisions")
+            db.execute("ALTER TABLE content_revisions_v7 RENAME TO content_revisions")
+            if sequence:
+                db.execute("DELETE FROM sqlite_sequence WHERE name='content_revisions'")
+                db.execute("INSERT INTO sqlite_sequence(name,seq) VALUES ('content_revisions',?)", (sequence[0],))
+            db.execute("PRAGMA user_version = 7")
+            version = 7
+        if version != 7:
             raise RuntimeError("Unsupported database schema version")
         if fresh_database:
             for project_id, content in SEED_CONTENT.items():

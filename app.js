@@ -536,11 +536,54 @@ async function loadRevisions(older=false){
         const detail=byId("revision-detail");detail.replaceChildren();detail.hidden=false;
         detail.append(node("h3",item.label+" — "+item.operation),node("h4","Before"),node("pre",JSON.stringify(revision.before,null,2)),
           node("h4","After"),node("pre",JSON.stringify(revision.after,null,2)));
+        for(const side of ["before","after"]){
+          if(!revision[side])continue;
+          const restore=node("button","Review restore "+side,"secondary");restore.type="button";
+          restore.addEventListener("click",()=>reviewRecovery(item.id,side));detail.append(restore);
+        }
         return "Historical snapshot loaded.";
       }));row.append(button);byId("revision-list").append(row);
     }
     revisionCursor=data.nextBefore;byId("revision-older").hidden=revisionCursor===null;
     return data.items.length?data.items.length+" recent revisions. Load recent changes to return to the first page.":"No recorded changes yet.";
+  });
+}
+async function reviewRecovery(id,side){
+  await localAction("revision-feedback",async()=>{
+    const result=await api("/api/admin/revisions/"+id+"/restore-preview?side="+side);
+    const detail=byId("revision-detail");detail.replaceChildren();detail.hidden=false;
+    detail.append(node("h3","Recovery preview"),node("p",result.recreate?"Recreate the property with its original ID at the end of the list.":"Replace this resource with the selected snapshot."),
+      node("p","Changed fields: "+(result.changedFields.join(", ")||"None")),
+      node("h4","Current saved content"),node("pre",JSON.stringify(result.current,null,2)),
+      node("h4","Proposed restored content"),node("pre",JSON.stringify(result.target,null,2)));
+    if(result.kind==="project")detail.append(node("p","Resulting publication status: "+result.target.status));
+    if(result.missingMedia.length)detail.append(node("p","Blocked: missing images "+result.missingMedia.join(", ")));
+    if(result.slugConflict)detail.append(node("p","Blocked: another property uses this slug."));
+    if(result.unchanged)detail.append(node("p","Already matches current content."));
+    if(!result.missingMedia.length&&!result.slugConflict&&!result.unchanged){
+      const button=node("button","Restore reviewed snapshot","secondary");button.type="button";button.id="restore-revision";
+      button.addEventListener("click",async()=>{
+        if(editorDirty(form)||editorDirty(siteForm)){byId("revision-feedback").textContent="Save or discard unsaved editor changes first.";return;}
+        if(!confirm("Restore the reviewed historical content? Publication status may change. The current state will be recorded in history."))return;
+        button.remove();
+        await localAction("revision-feedback",async()=>{
+          await api("/api/admin/revisions/"+id+"/restore","PUT",{side,review:result.review,confirmation:"restore-snapshot"});
+          clearRevisionView();
+          try{
+            const snapshot=await api("/api/admin/editor-state");
+            items=normalizeProjects(snapshot.projects);site=normalizeSiteSettings(snapshot.site);
+            projectTokens=new Map(Object.entries(snapshot.projectTokens));siteToken=snapshot.siteToken;
+            render();renderSite();openEditor(null,false);fillSiteForm();await refreshMedia();route();
+            return "Historical content restored. Load recent changes to review the new revision.";
+          }catch(error){
+            if(error.status===401)clearSession();
+            requireReload("Content restored. Reload to refresh the workspace.");
+            return "Content restored. Reload required.";
+          }
+        });
+      });detail.append(button);
+    }
+    return "Recovery preview loaded. Nothing saved.";
   });
 }
 byId("revision-load").addEventListener("click",()=>loadRevisions());

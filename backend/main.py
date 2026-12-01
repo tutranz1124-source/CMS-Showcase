@@ -13,6 +13,7 @@ from .content_routes import content_router, read_settings
 from .content_models import SiteSettings
 from .edit_guard import edit_token, require_current
 from .revisions import record_revision, revision_router
+from .recovery import recovery_router
 from .portability import portability_router
 from .db import FIELDS, available_slug, connection, initialize, project_record, project_values
 from .models import Project, ProjectInput
@@ -135,5 +136,6 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
     app.include_router(content_router(path, admin))
     app.include_router(portability_router(path, admin))
     app.include_router(revision_router(path, admin))
+    app.include_router(recovery_router(path, admin))
     app.include_router(web_router(path))
     return app

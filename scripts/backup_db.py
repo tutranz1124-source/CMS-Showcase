@@ -13,7 +13,7 @@ from backend.media import is_upload
 
 from backend.revisions import REVISION_LIMIT, RESOURCE_LIMIT, validate_revision
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 def verify_snapshot(db):

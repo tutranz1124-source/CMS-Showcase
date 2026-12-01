@@ -49,7 +49,7 @@ def validate_revision(row):
     kind, resource_id = revision["kind"], revision["resourceId"]
     if kind not in ("project", "site") or not resource_id or (kind == "site" and resource_id != "site"):
         raise ValueError("Invalid historical resource")
-    if revision["operation"] not in ("create", "update", "delete", "import"):
+    if revision["operation"] not in ("create", "update", "delete", "import", "restore"):
         raise ValueError("Invalid historical operation")
     before, after = revision["before"], revision["after"]
     if before == after or (kind == "site" and (before is None or after is None)):
@@ -60,6 +60,8 @@ def validate_revision(row):
         raise ValueError("Invalid historical deletion")
     if revision["operation"] == "update" and (before is None or after is None):
         raise ValueError("Invalid historical update")
+    if revision["operation"] == "restore" and after is None:
+        raise ValueError("Invalid historical restoration")
     model = Project if kind == "project" else SiteSettings
     for value in (before, after):
         if value is None:
