@@ -81,6 +81,18 @@ Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2
 
 SQLite data is stored in backend/data/cms.sqlite3 by default; CMS_DB_PATH can override it. Initial fictional records are seeded once. A restart preserves the database but invalidates process-local sessions. Use one loopback-bound worker. Do not expose the server to the internet. No default password, no cloud service.
 
+### Optional offline photography build
+
+With the existing Python environment and Pillow installed:
+
+```sh
+python scripts/prepare_photos.py prepared-photos
+python scripts/build_pages.py offline-demo --photos prepared-photos
+python -m http.server 8080 --bind 127.0.0.1 --directory offline-demo
+```
+
+Preparation needs internet access to the five existing licensed sources. It creates two bounded WebP sizes per scene and a checksum manifest; the resulting static package needs no photo CDN at runtime. The normal build, current Pages deployment and local FastAPI edition are unchanged. The separate read-only **Prepare offline photography** workflow produces downloadable packages when the sources are reachable. Actual image acquisition and visual inspection must succeed before promoting these assets to the live site.
+
 ## Back up the local edition
 
 Stop the local server, activate the existing Python environment, and run from the repository root:
