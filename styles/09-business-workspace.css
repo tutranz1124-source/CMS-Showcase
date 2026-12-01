@@ -1,0 +1,21 @@
+/* CMS-06D: derived workspace overview and campaign operations. */
+.overview-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.7rem;margin:1rem 0}
+.business-stat{text-decoration:none;min-width:0;display:block}
+#admin a.business-stat:hover{border-color:#8a9a75;background:#f0f2e8}
+.business-stat .muted{display:block;line-height:1.4}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;margin-top:1rem}
+.workspace-shortcuts{display:grid;gap:.6rem}
+.workspace-shortcuts>*{text-align:center}
+.overview-recent-entry{display:grid;gap:.2rem;padding:.75rem 0;border-bottom:1px solid #e1ddd2;overflow-wrap:anywhere}
+.overview-recent-entry:last-child{border-bottom:0}
+.campaign-entry{padding:1rem 0;border-top:1px solid #e1ddd2}
+.campaign-title{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.campaign-title h3{font-size:1rem;margin:0;overflow-wrap:anywhere}
+.campaign-destination{overflow-wrap:anywhere}
+.campaign-entry p{margin:.45rem 0}
+.campaign-entry .actions{margin-top:.8rem}
+.campaign-builder{margin-top:1rem}
+.campaign-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+#campaign-result{padding:1rem;margin-top:1rem;background:#f1f2e9;border-radius:12px}
+@media(max-width:760px){.overview-grid,.campaign-labels{grid-template-columns:minmax(0,1fr)}.campaign-labels{gap:0}}
+

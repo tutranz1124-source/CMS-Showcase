@@ -120,6 +120,10 @@ Python integration tests and browser tests use disposable storage. The static br
 
 The Chromium audit checks three viewport widths, one visible main and H1, native control labels, action names, duplicate IDs, image alt attributes, horizontal overflow, and external requests. It records local resource sizes and descriptive timing metrics in `audit-results/browser-audit.json`; GitHub Actions uploads the report. Package budgets are 256 KiB for the frontend shell, 96 KiB CSS, 96 KiB JavaScript and 1,500 KiB for self-hosted photography. This is not a Lighthouse score or full accessibility compliance audit. External requests are blocked during tests, and no timing threshold is asserted.
 
+## Frontend stylesheet maintenance
+
+Edit the ordered files under [styles/](styles/README.md), then run `python scripts/build_styles.py` and commit the regenerated `styles.css`. CI and static packaging reject a stale bundle. Both editions still load one stylesheet; no CSS runtime loader or build dependency was introduced.
+
 ## Deployment
 
 The existing public Pages demo uses the configured branch deployment. A separate manual workflow packages only allowlisted frontend assets and 10 verified WebP files after regression checks; its publish job requires configuring Pages Source to GitHub Actions first. This repository configuration was not changed by the portfolio release. The local FastAPI service is not deployed to Pages. Never publish a database, credentials or private media.

@@ -31,6 +31,7 @@ jobs:
       - name: Syntax checks
         run: |
           python -m compileall -q backend tests scripts
+          python scripts/build_styles.py --check
           for file in *.js tests/*.cjs; do node --check "$file"; done
       - name: Backend integration tests
         run: python -m unittest discover -s tests -v

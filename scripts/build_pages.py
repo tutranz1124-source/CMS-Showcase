@@ -5,6 +5,11 @@ import argparse
 import hashlib
 import json
 
+if __package__:
+    from .build_styles import check as check_styles
+else:
+    from build_styles import check as check_styles
+
 ROOT = Path(__file__).resolve().parents[1]
 PHOTO_SOURCES = {
     "hero": "https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260",
@@ -69,7 +74,7 @@ def offline_photo_css(photo_directory: Path, css: str):
 
 
 def build(destination: Path, photo_directory: Path | None = None):
-    prepared = offline_photo_css(photo_directory or ROOT / "photos", (ROOT / "styles.css").read_text(encoding="utf-8"))
+    prepared = offline_photo_css(photo_directory or ROOT / "photos", check_styles().decode("utf-8"))
     # Require a fresh destination, so stale/private files cannot leak into the artifact.
     destination.mkdir(parents=True, exist_ok=False)
     for name in ASSETS:

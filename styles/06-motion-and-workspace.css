@@ -1,0 +1,172 @@
+/* Motion V7 — coherent easing, restrained travel, no scroll-loop or animation library. */
+:root{
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-interaction:cubic-bezier(.25,.8,.25,1);
+  --motion-fast:220ms;
+  --motion-medium:340ms;
+}
+#public #projects,#public #consultation{scroll-margin-top:1.5rem}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ff-soft-in{
+    from{opacity:.35;translate:0 12px}
+    to{opacity:1;translate:0 0}
+  }
+  @keyframes ff-cover-settle{
+    from{opacity:.82;scale:1.025}
+    to{opacity:1;scale:1}
+  }
+  @keyframes ff-image-reveal{
+    from{opacity:.6;translate:0 10px}
+    to{opacity:1;translate:0 0}
+  }
+  /* Keep the photo readable even while the headline and actions enter. */
+  #public .cinematic-hero .editorial-figure .hero-image{
+    animation:ff-cover-settle 1200ms var(--motion-ease) both;
+  }
+  #public .cinematic-hero .hero-copy>*{
+    animation:ff-soft-in 760ms var(--motion-ease) backwards;
+  }
+  #public .cinematic-hero .hero-copy h1{animation-delay:90ms}
+  #public .cinematic-hero .hero-copy>p:not(.eyebrow){animation-delay:180ms}
+  #public .cinematic-hero .hero-actions{animation-delay:250ms}
+  #public .hero-bottom{animation:ff-soft-in 700ms var(--motion-ease) 320ms backwards}
+  /* Elements are visible by default; the observer adds an entrance once.
+     Animate children rather than the entire gallery card or form wrapper. */
+  #public .habitat-intro.motion-revealed .habitat-copy,
+  #public .consultation-layout.motion-revealed .consultation-intro{
+    animation:ff-soft-in 700ms var(--motion-ease) backwards;
+  }
+  #public .habitat-intro.motion-revealed .habitat-image,
+  #public #cards .property.motion-revealed .property-art{
+    animation:ff-image-reveal 800ms var(--motion-ease) backwards;
+  }
+  #public #cards .property.motion-revealed .property-copy{
+    animation:ff-soft-in 680ms var(--motion-ease) 85ms backwards;
+  }
+  #public #cards .property:nth-of-type(even).motion-revealed .property-art{animation-delay:70ms}
+  #public #cards .property:nth-of-type(even).motion-revealed .property-copy{animation-delay:150ms}
+  #public .consultation-layout.motion-revealed .consultation-panel{
+    animation:ff-soft-in 650ms var(--motion-ease) 100ms backwards;
+  }
+  /* Keyboard or pointer interaction wins immediately over decorative motion. */
+  #public .motion-revealed:focus-within .property-copy,
+  #public .motion-revealed:focus-within .consultation-panel,
+  #public .cinematic-hero .hero-actions:focus-within{
+    animation:none;
+  }
+  #public .cinematic-hero .hero-actions .button,
+  #public .editorial-collection .property-copy .button,
+  #hero-projects .hero-project,
+  #public .hero-scroll span:last-child{
+    transition:transform var(--motion-fast) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-interaction),
+      color var(--motion-fast) var(--motion-interaction),
+      border-color var(--motion-fast) var(--motion-interaction);
+  }
+  #public .editorial-collection .property:has(.property-copy){
+    transition:transform var(--motion-medium) var(--motion-ease);
+  }
+  #public .editorial-collection .property-art{transition:filter var(--motion-medium) var(--motion-interaction)}
+  #public .property-copy .button:after{transition:transform var(--motion-medium) var(--motion-ease)}
+  #public .cinematic-hero #hero-button:after{display:inline-block;transition:transform var(--motion-medium) var(--motion-ease)}
+  #admin button,#admin .button,#admin .admin-nav a{
+    transition:background-color var(--motion-fast) var(--motion-interaction),color var(--motion-fast) var(--motion-interaction),border-color var(--motion-fast) var(--motion-interaction);
+  }
+  #admin input,#admin textarea,#admin select{
+    transition:border-color var(--motion-fast) var(--motion-interaction),background-color var(--motion-fast) var(--motion-interaction);
+  }
+  @media(hover:hover) and (pointer:fine){
+    #public .cinematic-hero #hero-button:hover:after{transform:translateX(4px)}
+    #public .editorial-collection .property:has(.property-copy):hover{transform:translateY(-3px)}
+    #public .editorial-collection .property:has(.property-copy):hover .property-art{filter:brightness(1.035) saturate(1.025)}
+  }
+  #public .cinematic-hero .hero-actions .button:active,
+  #hero-projects .hero-project:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+  #public .motion-revealed *,#public .cinematic-hero .hero-bottom{animation:none!important;transition:none!important;translate:none!important;scale:none!important}
+}
+
+
+/* UX V8 — stable interactive targets, coherent surfaces and compact content tools. */
+:root{--ui-muted:#62685b}
+.topbar nav a{min-height:44px;display:inline-flex;align-items:center}
+.topbar nav a:not(.workspace-link)[aria-current=page]:after{bottom:.35rem}
+#public .cinematic-hero .hero-copy>p:not(.eyebrow){text-wrap:pretty}
+#public .hero-bottom{min-width:0}
+#public .habitat-copy .image-disclosure{max-width:46ch}
+#public .editorial-collection .property-copy .button{min-height:44px}
+#public .editorial-contact .consultation-panel label{font-size:.88rem;font-weight:600}
+#public .editorial-contact .consultation-panel .lead-workspace-link{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;text-decoration:none;border-bottom:1px solid #c5c5b0}
+#public .editorial-contact .consultation-panel .feedback{margin-bottom:.35rem}
+#project-detail .back-link,.public-detail .back-link{min-height:44px;display:inline-flex;align-items:center}
+#detail-content>.button,.public-detail .actions>.button{max-width:100%;white-space:normal}
+#admin .admin-title{margin-bottom:.2rem}
+#admin .admin-main{min-width:0}
+#admin #admin-description{color:var(--ui-muted);max-width:75ch;margin-top:.3rem}
+#admin .project-tools{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:.65rem;margin:.6rem 0}
+#admin .project-tools label{margin:0;font-size:.77rem}
+#admin .project-tools input,#admin .project-tools select{font-size:.82rem;min-width:0}
+#admin .result-count{font-size:.75rem;margin:.35rem 0 .65rem;color:var(--ui-muted)}
+#admin .record{position:relative;padding:.85rem .45rem;border-radius:9px;gap:.65rem}
+#admin .record-selected{background:#e9ede1;box-shadow:inset 3px 0 #71845a}
+#admin .record-selected .secondary{background:#45553b;color:#fff;border-color:#45553b}
+#admin .record-info{min-width:0}
+#admin .record-info .muted{overflow-wrap:anywhere}
+#admin .record .secondary{min-height:44px}
+#admin .editor-hint{margin:-.45rem 0 1rem;font-size:.79rem}
+#admin .editor-actions{border-top:1px solid #e4e1d5;padding-top:1rem;gap:.5rem}
+#admin .editor-actions .danger{margin-left:auto}
+#admin .landing-fields{background:#f5f4eb}
+#admin .landing-fields summary{min-height:44px;padding:.45rem 0}
+#admin .maintenance{border:1px solid #e0ddd1;border-radius:12px;background:#f8f6ee;padding:.85rem 1rem}
+#admin .maintenance summary{cursor:pointer;min-height:44px;display:list-item;padding:.55rem 0;font-weight:600;color:var(--ui-muted)}
+#admin .maintenance[open] p{margin:.5rem 0 .75rem}
+#admin .site-settings{max-width:none}
+#admin #site-editor fieldset{padding:1rem 1.2rem}
+#admin #site-editor fieldset label{margin:.55rem 0}
+#admin #tracking-preview{background:#f1f2e9;border:1px solid #e1e3d7;border-radius:10px;padding:1rem}
+#admin .lead-entry form{grid-template-columns:minmax(110px,1fr) minmax(0,2fr) auto}
+#admin .lead-entry{background:#fffdf8}
+#admin .lead-entry form button{min-width:72px}
+#admin .lead-entry textarea{min-height:64px}
+#admin .lead-summary .muted{color:var(--ui-muted)}
+#admin input:focus,#admin textarea:focus,#admin select:focus{background:#fff;box-shadow:0 0 0 3px #80906c22}
+#admin .empty-state{border-radius:12px}
+#admin .panel-head button{flex-shrink:0}
+#admin .record-selected:hover{background:#e9ede1}
+#admin .admin-nav a{justify-content:flex-start}
+.campaign-page .hero-copy>a:not(.button){display:inline-flex;min-height:44px;align-items:center;margin-left:.6rem;text-underline-offset:.25em}
+/* Never move a clickable target's ancestor during entrance or hover.
+   The photo and noninteractive headings carry the cinematic motion instead. */
+@media(prefers-reduced-motion:no-preference){
+  #public .cinematic-hero .hero-actions,#public .hero-bottom,
+  #public #cards .property.motion-revealed .property-copy,
+  #public .consultation-layout.motion-revealed .consultation-panel{animation:none}
+  #public #cards .property.motion-revealed .property-copy h3,
+  #public .consultation-layout.motion-revealed .consultation-panel h2{animation:ff-soft-in 600ms var(--motion-ease) backwards}
+  #public .editorial-collection .property:has(.property-copy):hover{transform:none}
+  #public .cinematic-hero .hero-actions .button:hover{transform:none}
+  #hero-projects .hero-project:hover{transform:none}
+  #public .cinematic-hero .hero-actions .button:active,#hero-projects .hero-project:active{transform:none}
+}
+@media(min-width:1160px){
+  #admin #site-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1rem;align-items:start}
+  #admin #site-editor>.actions{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .topbar{gap:.45rem}
+  .topbar nav{gap:.3rem .85rem}
+  .topbar nav .workspace-link{padding:.55rem .85rem}
+  #admin .lead-entry form{grid-template-columns:minmax(0,1fr)}
+  #admin .lead-entry form button{justify-self:start}
+  #admin .editor-actions .danger{margin-left:0}
+  #admin .project-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:380px){
+  #admin .project-tools{grid-template-columns:minmax(0,1fr)}
+  #admin .record{flex-direction:row;flex-wrap:wrap}
+  #admin .record-info{flex:1 1 55%;width:auto}
+  #admin .record .secondary{margin-left:auto}
+}
+

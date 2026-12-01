@@ -1,0 +1,40 @@
+/* Stabilization: unavailable media is explicit, and repeated links stay usable. */
+#admin select[aria-invalid="true"]{border-color:#9b4033;box-shadow:0 0 0 2px #9b403319}
+#admin button:disabled{cursor:not-allowed;opacity:.65;filter:none}
+#admin .media-selection-warning{font-size:.78rem;color:#8a382c}
+#admin .admin-nav a:focus-visible,#admin .sidebar-return:focus-visible{outline-color:#f1dfac}
+#admin .business-stat:focus-visible{outline-offset:2px}
+
+/* CMS-06E.2: focusable destinations and narrow workspace layouts. */
+#admin .admin-nav a,#admin .sidebar-return{min-height:44px;display:flex;align-items:center}
+.footer-nav a{display:inline-flex;align-items:center;min-height:44px}
+#public .hero-scroll{min-height:44px}
+#admin .workspace>*,#admin .overview-grid>*,#admin .campaign-labels>*,#admin .editor-panel{min-width:0}
+#admin .panel-head h2{min-width:0;overflow-wrap:anywhere}
+#admin .record-heading{flex-wrap:wrap}
+#admin .campaign-entry .actions>*{max-width:100%;white-space:normal}
+#admin .admin-nav a:focus-visible{outline-offset:-3px}
+@media(max-width:480px){
+  #admin .stats,#admin .lead-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #admin .stats>.stat:last-child:nth-child(odd),#admin .lead-summary>.lead-stat:last-child:nth-child(odd){grid-column:1/-1}
+  #admin .admin-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #admin .admin-nav a{white-space:normal;overflow-wrap:anywhere}
+  #admin .panel{padding:1rem}
+  #admin .gallery-editor{grid-template-columns:minmax(0,1fr)}
+  #public .cinematic-hero .hero-copy h1{overflow-wrap:anywhere}
+  #public .hero-bottom,#public .hero-collection,#public .consultation-panel{min-width:0}
+  #hero-projects .hero-project{min-height:44px}
+}
+
+/* Optional demo guide: no modal, automatic writes or extra route. */
+#admin .demo-guide-link{font-size:.8rem;color:#f3efdf;padding:.55rem .5rem;min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
+#admin .demo-guide{margin-top:1rem}
+#admin .demo-guide summary{font-size:.94rem;font-weight:650;cursor:pointer;min-height:44px;padding:.65rem 0}
+.demo-guide-steps{padding-inline-start:1.4rem;margin:.7rem 0 0}
+.demo-guide-steps li{padding:.5rem 0 .75rem;overflow-wrap:anywhere}
+.demo-guide-steps a{font-weight:600;color:#46553b;text-underline-offset:3px}
+.demo-guide-steps p{font-size:.85rem;color:#62685b;margin:.25rem 0}
+#admin .demo-guide-link:focus-visible{outline-color:#f1dfac}
+
+/* Static photography: use the smaller derivative on narrow viewports. Local mode keeps bundled SVGs. */
+@media(max-width:680px){html:has(meta[name="cms-mode"][content="demo"]){--stock-hero:url("./photos/hero-640.webp");--stock-canopy:url("./photos/canopy-640.webp");--stock-meridian:url("./photos/meridian-640.webp");--stock-studio:url("./photos/studio-640.webp");--stock-interior:url("./photos/interior-640.webp");}}

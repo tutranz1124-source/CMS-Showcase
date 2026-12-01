@@ -75,6 +75,7 @@ This diagram shows logical associations, not database foreign-key constraints. P
 | Presentation modules | motion-view.js (scroll/reveal), business-view.js (overview/campaigns), content-preview.js (unsaved preview), media-view.js (media selections and rendering), editor-state.js (dirty-state tracking) |
 | Project CRUD, publication | backend/main.py; backend/models.py |
 | Settings, tracking and leads | backend/content_routes.py; backend/content_models.py |
+| CSS source and generated bundle | styles/ ordered source sections; scripts/build_styles.py; root styles.css |
 | Media validation and serving | backend/media.py |
 | Transactions and migrations | backend/db.py |
 | Session, CSRF and request bounds | backend/auth.py; backend/security.py |
