@@ -85,23 +85,58 @@ byId("delete").addEventListener("click",()=>{
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
 byId("reset").addEventListener("click",()=>{
-  if(!confirm("Replace this browser's demo data with fictional defaults?"))return;
+  if(!confirm("Replace this browser\'s project demo data with fictional defaults?"))return;
   const saved=persist(fresh());openEditor(null);byId("feedback").textContent=saved?"Demo reset.":warning;
 });
 function route(){
-  const admin=location.hash==="#admin";
+  const settingsView=location.hash==="#admin/settings";
+  const admin=location.hash==="#admin"||settingsView;
+  byId("projects-admin").hidden=settingsView;
+  byId("settings-admin").hidden=!settingsView;
+  for(const [id,active] of [["projects-tab",!settingsView],["settings-tab",settingsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
   const detail=location.hash.startsWith("#project/");
   byId("admin").hidden=!admin;byId("public").hidden=admin||detail;byId("project-detail").hidden=!detail;
   const content=byId("detail-content");content.replaceChildren();
   if(detail){const item=publishedProject(items,location.hash.slice(9));
     if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));}
     else{content.append(node("h1","Project not available","admin-title"),node("p","This project may be unpublished, removed or available only in another browser."));}
-    document.title=(item?item.title:"Project not available")+" — FORM & FIELD";
-  }else{document.title=(admin?"CMS workspace":"FORM & FIELD")+" — CMS Showcase";}
+    document.title=(item?item.title:"Project not available")+" — "+site.brand;
+  }else{document.title=(admin?(settingsView?"Website settings":"CMS workspace"):site.brand)+" — CMS Showcase";}
   if(location.hash==="#projects")requestAnimationFrame(()=>byId("projects").scrollIntoView());
   else window.scrollTo(0,0);
   document.querySelectorAll(".topbar nav a").forEach(a=>{
     if(a.getAttribute("href")===(admin?"#admin":"#public"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
   });
 }
-window.addEventListener("hashchange",route);render();route();
+// Independent keys keep website settings and project reset operations isolated.
+const SITE_KEY="form-field.cms.site.v1";
+const siteForm=byId("site-editor");
+let siteWarning="";
+function loadSite(){
+  try{const raw=localStorage.getItem(SITE_KEY);return normalizeSiteSettings(raw===null?{}:JSON.parse(raw));}
+  catch{siteWarning="Website settings could not be loaded. Defaults are displayed.";return normalizeSiteSettings({});}
+}
+let site=loadSite();
+const siteElements={brand:"site-brand",heroEyebrow:"hero-eyebrow",heroTitle:"hero-title",heroDescription:"hero-description",heroButton:"hero-button",collectionEyebrow:"collection-eyebrow",collectionTitle:"collection-title",footer:"footer-text"};
+function renderSite(){
+  for(const [key,id] of Object.entries(siteElements))byId(id).textContent=site[key];
+  byId("footer-brand").textContent=site.brand;
+}
+function fillSiteForm(){for(const key of Object.keys(SITE_LIMITS))siteForm.elements.namedItem(key).value=site[key];}
+function saveSite(next,message){
+  try{localStorage.setItem(SITE_KEY,JSON.stringify(next));siteWarning="";}
+  catch{siteWarning="Browser storage unavailable. Website changes are session-only.";}
+  site=next;renderSite();fillSiteForm();route();
+  byId("site-feedback").textContent=siteWarning||message;
+}
+siteForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  let next;
+  try{next=normalizeSiteSettings(Object.fromEntries(new FormData(siteForm)));}
+  catch{byId("site-feedback").textContent="Complete all website fields within their length limits.";return;}
+  saveSite(next,"Website settings saved.");
+});
+byId("site-discard").addEventListener("click",()=>{fillSiteForm();byId("site-feedback").textContent=siteWarning||"Unsaved changes discarded.";});
+byId("site-reset").addEventListener("click",()=>{if(confirm("Restore default website text? Projects will not change."))saveSite(normalizeSiteSettings({}),"Website defaults restored.");});
+window.addEventListener("hashchange",route);
+render();renderSite();fillSiteForm();byId("site-feedback").textContent=siteWarning;route();
