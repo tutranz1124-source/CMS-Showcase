@@ -1,0 +1,136 @@
+"""End-to-end smoke tests for both editions using isolated temporary storage.
+
+Run after installing backend/requirements-dev.txt and playwright, then
+python -m playwright install chromium
+python tests/browser_smoke.py
+"""
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def start_server(test, module, args, env=None):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    command = [sys.executable, "-m", module, *[str(a).replace("{port}", str(port)) for a in args]]
+    proc = subprocess.Popen(command, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+
+    def stop():
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+    test.addCleanup(stop)
+    url = f"http://127.0.0.1:{port}"
+    for _ in range(100):
+        if proc.poll() is not None:
+            raise RuntimeError(f"{module} exited with {proc.returncode}")
+        try:
+            with urlopen(url, timeout=1):
+                return url
+        except OSError:
+            time.sleep(0.1)
+    raise RuntimeError(f"{module} did not start")
+
+
+class BrowserSmoke(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.pw = sync_playwright().start()
+        self.addCleanup(self.pw.stop)
+        self.browser = self.pw.chromium.launch()
+        self.addCleanup(self.browser.close)
+        self.context = self.browser.new_context(viewport={"width": 1280, "height": 900})
+        self.addCleanup(self.context.close)
+        self.page = self.context.new_page()
+        self.errors = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+
+    def admin(self, url):
+        self.page.goto(url + "/#admin")
+        expect(self.page.locator("#rows")).to_be_visible()
+
+    def create_property(self, title):
+        page = self.page
+        page.locator("#add").click()
+        page.locator('#editor [name="title"]').fill(title)
+        page.locator('#editor [name="location"]').fill("Fictional district")
+        page.locator('#editor [name="description"]').fill("Sample property for regression tests.")
+        page.locator('#editor [name="status"]').select_option("published")
+        page.locator('#editor button[type="submit"]').click()
+        expect(page.locator("#rows").get_by_text(title, exact=True)).to_be_visible()
+
+    def assert_mobile(self):
+        self.page.set_viewport_size({"width": 375, "height": 812})
+        self.page.wait_for_function("document.documentElement.scrollWidth <= innerWidth")
+
+    def test_static_edition(self):
+        url = start_server(self, "http.server", ["{port}", "--bind", "127.0.0.1"])
+        self.admin(url)
+        self.create_property("Browser Smoke Property")
+        self.page.reload()
+        expect(self.page.locator("#rows").get_by_text("Browser Smoke Property", exact=True)).to_be_visible()
+        self.page.locator('.topbar a[href="#public"]').click()
+        expect(self.page.locator("#cards").get_by_role("heading", name="Browser Smoke Property")).to_be_visible()
+        self.page.locator('.topbar a[href="#consultation"]').click()
+        self.page.locator('#lead-form button[type="submit"]').click()
+        expect(self.page.locator("#lead-feedback")).to_contain_text("Sample enquiry saved")
+        self.page.locator('a[href="#admin/leads"]').first.click()
+        expect(self.page.locator("#lead-rows .lead-entry")).to_have_count(1)
+        self.assert_mobile()
+        self.assertEqual(self.errors, [])
+
+    def test_full_stack_edition(self):
+        token = secrets.token_urlsafe(32)
+        env = {**os.environ, "CMS_ADMIN_TOKEN": token, "CMS_DB_PATH": str(Path(self.temp.name) / "cms.sqlite3")}
+        url = start_server(self, "uvicorn", ["backend.main:create_app", "--factory", "--host", "127.0.0.1", "--port", "{port}"], env)
+        page = self.page
+        page.goto(url + "/#admin")
+        expect(page.locator("#login-panel")).to_be_visible()
+        expect(page.locator("#admin-content")).to_be_hidden()
+        page.locator('#login-form [name="token"]').fill(token)
+        page.locator('#login-form button[type="submit"]').click()
+        expect(page.locator("#rows")).to_be_visible()
+        self.create_property("Local Smoke Property")
+        page.reload()
+        expect(page.locator("#rows").get_by_text("Local Smoke Property", exact=True)).to_be_visible()
+        response = page.goto(url + "/projects/local-smoke-property")
+        self.assertEqual(response.status, 200)
+        expect(page.get_by_role("heading", name="Local Smoke Property")).to_be_visible()
+        page.get_by_role("link", name="Request sample consultation").click()
+        expect(page.locator('#lead-form [name="projectId"]')).not_to_have_value("")
+        page.locator('#lead-form button[type="submit"]').click()
+        expect(page.locator("#lead-feedback")).to_contain_text("Sample enquiry saved")
+        page.locator('a[href="#admin/leads"]').first.click()
+        expect(page.locator("#lead-rows .lead-entry")).to_have_count(1)
+        page.locator("#lead-rows select").select_option("contacted")
+        page.locator("#lead-rows textarea").fill("Synthetic note")
+        page.locator("#lead-rows button").click()
+        expect(page.locator("#lead-admin-feedback")).to_contain_text("Lead updated")
+        self.assert_mobile()
+        page.locator("#logout").click()
+        expect(page.locator("#login-panel")).to_be_visible()
+        expect(page.locator("#admin-content")).to_be_hidden()
+        self.assertEqual(page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('form-field.cms.'))"), [])
+        self.assertEqual(self.errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

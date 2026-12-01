@@ -104,3 +104,5 @@ CMS-05B hardens local browser responses, blocks explicit cross-origin writes and
 CMS-05C performs targeted cleanup of Unicode model lengths, lead rendering and route refresh behavior; see [cleanup review](docs/CMS-05C.md). No feature expansion or architectural rewrite.
 
 CMS-05D refines the shared website and admin UI without changing the API or data schema. See [presentation review](docs/CMS-05D.md). Visual and runtime verification remain pending.
+
+CMS-05E adds a [verification workflow](.github/workflows/verify.yml) and [test scope](docs/CMS-05E.md). CI and browser results must be checked before release; adding tests is not evidence that they pass.
