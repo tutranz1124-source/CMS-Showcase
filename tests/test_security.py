@@ -78,7 +78,7 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(self.client.put("/api/admin/settings",json={"brand":"Valid"},headers=self.auth).status_code,200)
 
     def test_malformed_login_is_not_echoed(self):
-        for value in ["\\ud800", "x"*513]:
+        for value in [chr(0xD800), "x"*513]:
             # ASCII JSON escapes exercise a lone surrogate without encoding it in the client.
             import json
             response = self.client.post("/api/auth/login",content=json.dumps({"token":value}),
