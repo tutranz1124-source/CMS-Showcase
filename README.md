@@ -36,3 +36,21 @@ CMS-03A adds an optional landing-page URL to each existing project, keeping one 
 CMS-03B adds a synthetic consultation workflow: public website, project details and the bundled campaign can create browser-local leads. The form uses a fixed fictional visitor identity, predefined enquiry topics, optional published-project selection and controlled source labels (not real marketing analytics). No personal contact fields, network requests or email delivery. Leads retain a stable project ID and original title; removed projects remain identifiable. The CMS can edit status (new/contacted/closed) and demo notes, or clear all demo leads independently. Limit: 500 leads. Model checks executed in the code-generation environment; browser runtime and deployment remain unverified. External campaigns do not send lead data back automatically.
 
 CMS-03C adds optional project SEO title/description (runtime document metadata with fallback), a separate browser-local tracking configuration editor for GA4, Google Ads and Meta Pixel identifiers, and bounded campaign attribution on synthetic leads. Tracking is configuration preview only: no tags, conversion events, cookies for tracking, external requests or account verification. Identifier checks validate a conservative syntax, not provider account validity. The demo accepts three short URL query labels (utm_source, utm_medium, utm_campaign), ignores other fields, and snapshots them on enquiry creation. Use fictional campaign labels only; do not put personal data in URLs. The bundled campaign uses a fixed synthetic attribution example, not a real ad click. Hash routes and runtime meta tags are not independently indexable SEO pages. Browser runtime and deployment remain unverified.
+
+
+## CMS-04A — local project API
+
+This independent backend is not yet connected to the browser demo. It serves project CRUD, draft/public visibility, server-generated unique slugs, SQLite persistence, and authenticated admin endpoints. It does not serve static files, execute tracking, fetch landing pages, or store leads/settings yet.
+
+Python 3.11+; from the repository root on Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+$env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))")
+.\.venv\Scripts\python.exe -m uvicorn backend.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/docs for the interactive API. Authorize with the token held in the shell environment; do not commit or expose it. Use a new random token for local development. No default credential, no CORS, no public deployment. Optional CMS_DB_PATH changes the SQLite location. The database is seeded once and is excluded from version control.
+
+Run the prepared integration tests with `python -m pip install -r backend/requirements-dev.txt` and `python -m unittest discover -s tests -v` in the environment. Tests use temporary databases. Tests have been authored but not executed against the committed backend yet. Next: settings/leads storage and server-side session authentication, then frontend integration. No claim of production readiness.

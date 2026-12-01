@@ -1,0 +1,58 @@
+"""Small SQLite repository with atomic writes and schema initialization."""
+from contextlib import contextmanager
+from pathlib import Path
+import sqlite3
+
+from .models import slugify
+
+FIELDS = ("title", "location", "description", "status", "slug", "landingUrl", "seoTitle", "seoDescription")
+SEED = (
+    ("p1", "The Canopy", "Garden District · Fictional", "A quiet residential collection built around open green spaces.", "published", "the-canopy", "./landing-demo.html", "", ""),
+    ("p2", "Meridian House", "Riverside · Fictional", "Contemporary homes with a connection to the waterfront.", "published", "meridian-house", "", "", ""),
+    ("p3", "Studio Quarter", "Arts District · Fictional", "A mixed-use concept for creative urban living.", "draft", "studio-quarter", "", "", ""),
+)
+
+
+@contextmanager
+def connection(path: Path, write: bool = False):
+    db = sqlite3.connect(path, timeout=5)
+    db.row_factory = sqlite3.Row
+    try:
+        if write:
+            db.execute("BEGIN IMMEDIATE")
+        yield db
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def initialize(path: Path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with connection(path, write=True) as db:
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0:
+            db.execute("""CREATE TABLE projects (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL, location TEXT NOT NULL, description TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('draft','published')),
+                slug TEXT NOT NULL UNIQUE, landingUrl TEXT NOT NULL,
+                seoTitle TEXT NOT NULL, seoDescription TEXT NOT NULL
+            )""")
+            db.executemany("INSERT INTO projects VALUES (?,?,?,?,?,?,?,?,?)", SEED)
+            db.execute("PRAGMA user_version = 1")
+        elif version != 1:
+            raise RuntimeError("Unsupported database schema version")
+
+
+def available_slug(db, title: str) -> str:
+    base = slugify(title)
+    candidate = base
+    index = 2
+    while db.execute("SELECT 1 FROM projects WHERE slug = ?", (candidate,)).fetchone():
+        suffix = f"-{index}"
+        candidate = base[:80-len(suffix)].rstrip("-") + suffix
+        index += 1
+    return candidate
