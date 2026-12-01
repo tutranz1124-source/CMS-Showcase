@@ -91,3 +91,5 @@ The public static demo now uses [licensed architectural photography](docs/IMAGE_
 The public presentation uses an architecture-editorial composition, with overlapping hero, asymmetric project gallery and contrasting consultation chapter. See [art direction](docs/EDITORIAL_REFRESH.md).
 
 See [image sources](docs/IMAGE_CREDITS.md) and [Atelier component refinement](docs/ATELIER_REFINEMENT.md) for the current art direction.
+
+Property details support optional classifications, extended text, five highlights and three illustrative gallery images. Media references are protected in both draft and published records.

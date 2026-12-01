@@ -10,7 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .auth import build_auth
 from .content_routes import content_router
-from .db import FIELDS, available_slug, connection, initialize
+from .db import FIELDS, available_slug, connection, initialize, project_record, project_values
 from .models import Project, ProjectInput
 from .media import ensure_media_exists, media_router
 from .web import web_router
@@ -52,7 +52,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
     @app.get("/api/projects", response_model=list[Project])
     def public_projects():
         with connection(path) as db:
-            return [dict(row) for row in db.execute("SELECT * FROM projects WHERE status = 'published' ORDER BY rowid")]
+            return [project_record(row) for row in db.execute("SELECT * FROM projects WHERE status = 'published' ORDER BY rowid")]
 
     @app.get("/api/projects/{slug}", response_model=Project)
     def public_project(slug: str):
@@ -60,22 +60,24 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
             row = db.execute("SELECT * FROM projects WHERE slug = ? AND status = 'published'", (slug,)).fetchone()
             if row is None:
                 raise HTTPException(404, "Project not found")
-            return dict(row)
+            return project_record(row)
 
     @app.get("/api/admin/projects", response_model=list[Project], dependencies=admin)
     def admin_projects():
         with connection(path) as db:
-            return [dict(row) for row in db.execute("SELECT * FROM projects ORDER BY rowid")]
+            return [project_record(row) for row in db.execute("SELECT * FROM projects ORDER BY rowid")]
 
     @app.post("/api/admin/projects", response_model=Project, status_code=201, dependencies=admin)
     def create_project(project: ProjectInput):
         try:
             with connection(path, write=True) as db:
                 ensure_media_exists(db, project.coverImage)
+                for key in project.gallery:
+                    ensure_media_exists(db, key)
                 record = project.model_dump()
                 record["slug"] = record["slug"] or available_slug(db, project.title)
                 record["id"] = str(uuid4())
-                db.execute("INSERT INTO projects (id, " + ", ".join(FIELDS) + ") VALUES (" + ",".join("?" for _ in range(len(FIELDS)+1)) + ")", (record["id"], *(record[k] for k in FIELDS)))
+                db.execute("INSERT INTO projects (id, " + ", ".join(FIELDS) + ") VALUES (" + ",".join("?" for _ in range(len(FIELDS)+1)) + ")", (record["id"], *project_values(record)))
                 return record
         except sqlite3.IntegrityError:
             raise HTTPException(409, "Project slug already exists") from None
@@ -88,10 +90,12 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 if previous is None:
                     raise HTTPException(404, "Project not found")
                 ensure_media_exists(db, project.coverImage)
+                for key in project.gallery:
+                    ensure_media_exists(db, key)
                 record = project.model_dump()
                 record["slug"] = record["slug"] or previous["slug"]
                 record["id"] = project_id
-                db.execute("UPDATE projects SET " + ", ".join(k + " = ?" for k in FIELDS) + " WHERE id = ?", (*(record[k] for k in FIELDS), project_id))
+                db.execute("UPDATE projects SET " + ", ".join(k + " = ?" for k in FIELDS) + " WHERE id = ?", (*project_values(record), project_id))
                 return record
         except sqlite3.IntegrityError:
             raise HTTPException(409, "Project slug already exists") from None

@@ -73,3 +73,26 @@ class MediaTests(unittest.TestCase):
         from unittest.mock import patch
         with patch("backend.media.MAX_COUNT",1):
             self.assertEqual(self.client.post("/api/admin/media",content=self.image,headers=self.headers).status_code,409)
+
+    def test_gallery_reference_lifecycle(self):
+        key=self.upload()
+        project=self.client.get("/api/projects/the-canopy").json()
+        project.pop("id")
+        project.update(gallery=[key,"interior"],status="draft",propertyType="Residential",developmentStage="Concept",extendedDescription="A fictional design.",highlights=["Garden setting"])
+        self.assertEqual(self.client.put("/api/admin/projects/p1",json=project,headers=self.auth).status_code,200)
+        self.assertEqual(self.client.get("/api/media/"+key).status_code,404)
+        self.assertEqual(self.client.delete("/api/admin/media/"+key,headers=self.auth).status_code,409)
+        project["status"]="published"
+        self.assertEqual(self.client.put("/api/admin/projects/p1",json=project,headers=self.auth).status_code,200)
+        self.assertEqual(self.client.get("/api/media/"+key).status_code,200)
+        page=self.client.get("/projects/the-canopy").text
+        self.assertIn("Garden setting",page)
+        self.assertIn("Residential",page)
+        self.assertIn('src="/api/media/'+key+'"',page)
+        with TestClient(create_app(self.path,self.token),base_url="http://localhost") as other:
+            self.assertEqual(other.get("/api/projects/the-canopy").json()["gallery"],[key,"interior"])
+        for invalid in [{"gallery":[key,key]},{"gallery":["upload-"+"0"*32]},{"highlights":["x"*101]},{"propertyType":"Unknown"}]:
+            self.assertEqual(self.client.put("/api/admin/projects/p1",json={**project,**invalid},headers=self.auth).status_code,422)
+        project["gallery"]=[]
+        self.assertEqual(self.client.put("/api/admin/projects/p1",json=project,headers=self.auth).status_code,200)
+        self.assertEqual(self.client.delete("/api/admin/media/"+key,headers=self.auth).status_code,204)

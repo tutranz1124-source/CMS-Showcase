@@ -34,7 +34,10 @@ def hero_key(db):
 
 
 def usage(db, key):
-    count = db.execute("SELECT COUNT(*) FROM projects WHERE coverImage=?", (key,)).fetchone()[0]
+    count = db.execute(
+        "SELECT COUNT(*) FROM projects WHERE coverImage=? OR EXISTS "
+        "(SELECT 1 FROM json_each(projects.gallery) WHERE value=?)", (key, key)
+    ).fetchone()[0]
     return count + int(hero_key(db) == key)
 
 
@@ -109,7 +112,8 @@ def media_router(path, admin):
             # One read snapshot for visibility and bytes.
             db.execute("BEGIN")
             if hero_key(db) != key and not db.execute(
-                "SELECT 1 FROM projects WHERE coverImage=? AND status='published'", (key,)
+                "SELECT 1 FROM projects WHERE status='published' AND (coverImage=? OR EXISTS "
+                "(SELECT 1 FROM json_each(projects.gallery) WHERE value=?))", (key, key)
             ).fetchone():
                 raise HTTPException(404, "Image not found")
             return image_response(db, key)

@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 
 from .content_models import SiteSettings
 from .content_routes import read_settings
-from .db import connection
+from .db import connection, project_record
 from .models import Project
 from .media import is_upload
 
@@ -37,7 +37,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=uploads-10">
+<link rel="stylesheet" href="/styles.css?v=property-12">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
@@ -59,7 +59,7 @@ def load_published(path, slug):
         row = db.execute("SELECT * FROM projects WHERE slug = ? AND status = 'published'", (slug,)).fetchone()
         if row is None:
             raise HTTPException(404, "Project not found")
-        return Project.model_validate(dict(row)), read_settings(db, "site", SiteSettings)
+        return Project.model_validate(project_record(row)), read_settings(db, "site", SiteSettings)
 
 
 def art_class(project):
@@ -81,6 +81,25 @@ def art_markup(project):
     return f'<div class="property-art detail-art {art_class(project)}" {art_accessibility(project)}>{image}</div>'
 
 
+def property_content(project):
+    facts = "".join(f'<span>{escape(value)}</span>' for value in
+                    (project.propertyType, project.developmentStage) if value)
+    result = f'<div class="detail-facts">{facts}</div>' if facts else ""
+    if project.extendedDescription:
+        result += f'<section class="detail-section"><h2>About the property</h2><p class="detail-long-copy">{escape(project.extendedDescription)}</p></section>'
+    if project.highlights:
+        points = "".join(f"<li>{escape(value)}</li>" for value in project.highlights)
+        result += f'<section class="detail-section"><h2>Highlights</h2><ul class="detail-highlights">{points}</ul></section>'
+    if project.gallery:
+        images = []
+        for index, key in enumerate(project.gallery, 1):
+            art = "art-canopy" if is_upload(key) else "art-" + key
+            image = f'<img class="uploaded-image" loading="lazy" src="/api/media/{escape(key, quote=True)}" alt="">' if is_upload(key) else ""
+            images.append(f'<figure><div class="property-art {art}" aria-hidden="true">{image}</div><figcaption>Illustrative view {index}</figcaption></figure>')
+        result += '<section class="detail-section"><h2>Gallery</h2><div class="detail-gallery">' + "".join(images) + "</div></section>"
+    return result
+
+
 def project_page(path, slug, request):
     project, site = load_published(path, slug)
     query = campaign_query(request)
@@ -94,6 +113,7 @@ def project_page(path, slug, request):
 <p class="detail-location">{escape(project.location)}</p>
 {art_markup(project)}
 <p class="detail-description">{escape(project.description)}</p>
+{property_content(project)}
 <div class="actions"><a class="button" href="{consult}">Request sample consultation</a>{campaign}</div>
 </article>"""
     return page_response(site.brand, project.seoTitle or project.title + " — " + site.brand,

@@ -2,10 +2,25 @@
 from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
+import json
 
 from .models import slugify
 
-FIELDS = ("title", "location", "description", "status", "slug", "landingUrl", "seoTitle", "seoDescription", "coverImage", "coverAlt")
+V4_FIELDS = ("title", "location", "description", "status", "slug", "landingUrl", "seoTitle", "seoDescription", "coverImage", "coverAlt")
+FIELDS = V4_FIELDS + ("propertyType", "developmentStage", "extendedDescription", "highlights", "gallery")
+JSON_FIELDS = frozenset({"highlights", "gallery"})
+
+
+def project_record(row):
+    result = dict(row)
+    for key in JSON_FIELDS:
+        result[key] = json.loads(result[key])
+    return result
+
+
+def project_values(record):
+    return tuple(json.dumps(record[key], ensure_ascii=False) if key in JSON_FIELDS else record[key] for key in FIELDS)
+
 SEED = (
     ("p1", "The Canopy", "Garden District · Fictional", "A quiet residential collection built around open green spaces.", "published", "the-canopy", "./landing-demo.html", "", ""),
     ("p2", "Meridian House", "Riverside · Fictional", "Contemporary homes with a connection to the waterfront.", "published", "meridian-house", "", "", ""),
@@ -74,7 +89,7 @@ def initialize(path: Path):
                 seoDescription TEXT NOT NULL, coverImage TEXT NOT NULL DEFAULT 'auto',
                 coverAlt TEXT NOT NULL DEFAULT ''
             )""")
-            columns = "id, " + ", ".join(FIELDS)
+            columns = "id, " + ", ".join(V4_FIELDS)
             db.execute(f"INSERT INTO projects_v4 ({columns}) SELECT {columns} FROM projects ORDER BY rowid")
             db.execute("DROP TABLE projects")
             db.execute("ALTER TABLE projects_v4 RENAME TO projects")
@@ -84,7 +99,14 @@ def initialize(path: Path):
             )""")
             db.execute("PRAGMA user_version = 4")
             version = 4
-        if version != 4:
+        if version == 4:
+            for field in ("propertyType", "developmentStage", "extendedDescription"):
+                db.execute(f"ALTER TABLE projects ADD COLUMN {field} TEXT NOT NULL DEFAULT ''")
+            for field in ("highlights", "gallery"):
+                db.execute(f"ALTER TABLE projects ADD COLUMN {field} TEXT NOT NULL DEFAULT '[]'")
+            db.execute("PRAGMA user_version = 5")
+            version = 5
+        if version != 5:
             raise RuntimeError("Unsupported database schema version")
 
 

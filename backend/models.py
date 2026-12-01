@@ -30,6 +30,18 @@ class ProjectInput(BaseModel):
     seoDescription: str = Field(default="", max_length=160)
     coverImage: CoverKey = "auto"
     coverAlt: str = Field(default="", max_length=160)
+    propertyType: Literal["", "Residential", "Mixed-use", "Commercial", "Other"] = ""
+    developmentStage: Literal["", "Concept", "Planned", "Under construction", "Completed"] = ""
+    extendedDescription: str = Field(default="", max_length=2000)
+    highlights: list[Annotated[str, StringConstraints(min_length=1, max_length=100)]] = Field(default_factory=list, max_length=5)
+    gallery: list[MediaKey] = Field(default_factory=list, max_length=3)
+
+    @field_validator("gallery")
+    @classmethod
+    def unique_gallery(cls, value):
+        if len(value) != len(set(value)):
+            raise ValueError("Choose distinct gallery images")
+        return value
 
     @field_validator("slug")
     @classmethod

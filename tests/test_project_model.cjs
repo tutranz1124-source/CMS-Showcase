@@ -69,3 +69,13 @@ test("lead summary and historical title lookup",()=>{
   assert.equal(context.leadProjectTitle(lead,new Map()),"Original (removed project)");
   assert.equal(context.leadProjectTitle({projectTitle:""},new Map()),"General enquiry");
 });
+
+test("optional property details preserve old records and validate bounded lists",()=>{
+  const result=context.normalizePropertyContent({});
+  assert.equal(result.propertyType,"");
+  assert.equal(result.gallery.length,0);
+  const next=context.normalizePropertyContent({propertyType:"Residential",highlights:[" Garden "],gallery:["hero","interior"]});
+  assert.equal(next.highlights[0],"Garden");
+  assert.equal(next.gallery.length,2);
+  for(const value of [{gallery:["hero","hero"]},{gallery:["auto"]},{propertyType:"Unknown"},{highlights:["x".repeat(101)]}])assert.throws(()=>context.normalizePropertyContent(value));
+});
