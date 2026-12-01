@@ -1,10 +1,10 @@
 """Server-side project contract; matches the existing demo's field names."""
 import re
 import unicodedata
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 def slugify(value: str) -> str:
@@ -13,8 +13,8 @@ def slugify(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:80].rstrip("-") or "project"
 
 
-MediaKey = Literal["hero", "canopy", "meridian", "studio", "interior"]
-CoverKey = Literal["auto", "hero", "canopy", "meridian", "studio", "interior"]
+MediaKey = Annotated[str, StringConstraints(pattern=r"^(hero|canopy|meridian|studio|interior|upload-[0-9a-f]{32})$")]
+CoverKey = Annotated[str, StringConstraints(pattern=r"^(auto|hero|canopy|meridian|studio|interior|upload-[0-9a-f]{32})$")]
 
 
 class ProjectInput(BaseModel):

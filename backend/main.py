@@ -12,6 +12,7 @@ from .auth import build_auth
 from .content_routes import content_router
 from .db import FIELDS, available_slug, connection, initialize
 from .models import Project, ProjectInput
+from .media import ensure_media_exists, media_router
 from .web import web_router
 from .security import reject_browser_write, harden_response
 
@@ -70,6 +71,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
     def create_project(project: ProjectInput):
         try:
             with connection(path, write=True) as db:
+                ensure_media_exists(db, project.coverImage)
                 record = project.model_dump()
                 record["slug"] = record["slug"] or available_slug(db, project.title)
                 record["id"] = str(uuid4())
@@ -85,6 +87,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 previous = db.execute("SELECT slug FROM projects WHERE id = ?", (project_id,)).fetchone()
                 if previous is None:
                     raise HTTPException(404, "Project not found")
+                ensure_media_exists(db, project.coverImage)
                 record = project.model_dump()
                 record["slug"] = record["slug"] or previous["slug"]
                 record["id"] = project_id
@@ -101,6 +104,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
                 raise HTTPException(404, "Project not found")
         return Response(status_code=204)
 
+    app.include_router(media_router(path, admin))
     app.include_router(content_router(path, admin))
     app.include_router(web_router(path))
     return app

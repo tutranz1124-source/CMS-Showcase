@@ -21,7 +21,7 @@ The static edition is an interactive showcase, not a secure CMS or shared websit
 
 ## Implemented workflows
 
-- Curated media catalog: choose from five image scenes for property covers and the homepage hero; optional cover descriptions; no file upload yet. Both editions persist validated selections.
+- Curated media catalog: choose from five image scenes for property covers and the homepage hero; optional cover descriptions; authenticated local uploads of optimized JPEG, PNG and WebP images (stored as JPEG). Static demo remains catalog-only. Both editions persist validated selections.
 
 - Projects: create, edit, delete, draft/publish, stable unique slugs and public listings.
 - Website settings: editable branding, homepage copy, call-to-action and footer.
@@ -55,6 +55,8 @@ $env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(sec
 ```
 
 Open http://127.0.0.1:8000/ and select CMS workspace. Enter the generated secret in the login form (view it privately in your shell with `$env:CMS_ADMIN_TOKEN`). Never commit the secret or put it in URLs. /docs links to the local OpenAPI JSON reference without external scripts.
+
+Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2 MiB output, 40 images and 40 MiB total. Only published project covers and the current hero are publicly served; deletion of referenced images is blocked. Keep a copy of your local SQLite database with the server stopped.
 
 SQLite data is stored in backend/data/cms.sqlite3 by default; CMS_DB_PATH can override it. Initial fictional records are seeded once. A restart preserves the database but invalidates process-local sessions. Use one loopback-bound worker. Do not expose the server to the internet. No default password, no cloud service.
 

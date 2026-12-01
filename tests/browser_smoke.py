@@ -175,6 +175,17 @@ class BrowserSmoke(unittest.TestCase):
         page.locator('#login-form button[type="submit"]').click()
         expect(page.locator("#rows")).to_be_visible()
         self.create_property("Local Smoke Property")
+        page.locator("#settings-tab").click()
+        expect(page.locator("#media-file")).to_be_visible()
+        from io import BytesIO
+        from PIL import Image
+        buffer = BytesIO()
+        Image.new("RGB", (64, 64), "olive").save(buffer, format="PNG")
+        page.locator("#media-file").set_input_files({"name":"smoke.png","mimeType":"image/png","buffer":buffer.getvalue()})
+        page.locator("#media-upload button").click()
+        expect(page.locator("#media-feedback")).to_contain_text("Image uploaded")
+        expect(page.locator("#uploaded-media .media-tile")).to_have_count(1)
+        page.locator("#projects-tab").click()
         page.reload()
         expect(page.locator("#rows").get_by_text("Local Smoke Property", exact=True)).to_be_visible()
         response = page.goto(url + "/projects/local-smoke-property")

@@ -101,10 +101,56 @@ function updateEditorSelection(){
 }
 byId("project-search").addEventListener("input",filterProjectRows);
 byId("project-filter").addEventListener("change",filterProjectRows);
-function artClass(item){return item.coverImage&&item.coverImage!=="auto"?"art-"+item.coverImage:item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
+let uploadedMedia=[];
+function artClass(item){return MEDIA_KEYS.includes(item.coverImage)?"art-"+item.coverImage:item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
+function attachUpload(element,key,privateView=false){
+  element.querySelector(".uploaded-image")?.remove();
+  if(!LOCAL_MODE||!isUploadedMedia(key)||(privateView&&!authenticated))return;
+  const img=node("img",undefined,"uploaded-image");img.alt="";
+  img.src=(privateView?"/api/admin/media/":"/api/media/")+key;
+  if(!element.classList.contains("hero-image"))img.loading="lazy";
+  element.append(img);
+}
+function renderMediaLibrary(){
+  byId("local-media").hidden=!LOCAL_MODE||!authenticated;
+  for(const select of [form.elements.namedItem("coverImage"),siteForm.elements.namedItem("heroImage")]){
+    const selected=select.value;
+    for(const option of [...select.options])if(isUploadedMedia(option.value))option.remove();
+    for(const item of uploadedMedia)select.add(new Option(item.name,item.id));
+    if([...select.options].some(option=>option.value===selected))select.value=selected;
+    else if(isUploadedMedia(selected)){
+      const missing=new Option("Image unavailable — choose another",selected);missing.disabled=true;select.add(missing);select.value=selected;
+    }
+  }
+  const grid=byId("uploaded-media");grid.replaceChildren();
+  byId("media-usage").textContent=uploadedMedia.length+" / 40 uploads · "+(uploadedMedia.reduce((sum,item)=>sum+item.bytes,0)/1048576).toFixed(1)+" / 40 MiB";
+  for(const item of uploadedMedia){
+    const tile=node("div",undefined,"media-tile");
+    const preview=node("div",undefined,"media-preview");preview.setAttribute("aria-hidden","true");attachUpload(preview,item.id,true);
+    const remove=node("button",item.usage?"In use":"Delete image","secondary");remove.type="button";remove.disabled=item.usage>0;
+    remove.addEventListener("click",async()=>{
+      if([form.elements.namedItem("coverImage").value,siteForm.elements.namedItem("heroImage").value].includes(item.id)){
+        byId("media-feedback").textContent="Choose another image in the open editor before deleting.";return;
+      }
+      if(!confirm("Delete this unused uploaded image?"))return;
+      await localAction("media-feedback",async()=>{await api("/api/admin/media/"+item.id,"DELETE");await refreshMedia();return "Image deleted.";});
+    });
+    tile.append(preview,node("strong",item.name),node("small",item.width+" × "+item.height+" · "+item.usage+" saved reference(s)"),remove);grid.append(tile);
+  }
+}
+async function refreshMedia(){uploadedMedia=await api("/api/admin/media");renderMediaLibrary();}
+byId("media-upload").addEventListener("submit",async event=>{
+  event.preventDefault();if(!LOCAL_MODE||!authenticated||pending)return;
+  const file=byId("media-file").files[0];
+  if(!file||file.size>5*1024*1024){byId("media-feedback").textContent="Choose an image up to 5 MiB.";return;}
+  await localAction("media-feedback",async()=>{
+    await api("/api/admin/media?name="+encodeURIComponent(Array.from(file.name).slice(0,80).join("")),"POST",file);
+    event.target.reset();await refreshMedia();return "Image uploaded. Select it in a content editor.";
+  });
+});
 function setImageClass(element,cls){for(const key of MEDIA_KEYS)element.classList.remove("art-"+key);element.classList.add(cls);}
 function describeArt(element,item){if(item.coverAlt){element.setAttribute("role","img");element.setAttribute("aria-label",item.coverAlt);}else element.setAttribute("aria-hidden","true");}
-function updateCoverPreview(){setImageClass(byId("cover-preview"),artClass({id:editing,coverImage:form.elements.namedItem("coverImage").value}));}
+function updateCoverPreview(){const key=form.elements.namedItem("coverImage").value;const preview=byId("cover-preview");setImageClass(preview,artClass({id:editing,coverImage:key}));attachUpload(preview,key,true);}
 form.elements.namedItem("coverImage").addEventListener("change",updateCoverPreview);
 function render(){
   const published=items.filter(x=>x.status==="published");
@@ -112,13 +158,13 @@ function render(){
   const heroProjects=byId("hero-projects");heroProjects.replaceChildren();
   for(const item of published.slice(0,3)){
     const link=node("a",undefined,"hero-project");link.href=projectHref(item);
-    const thumb=node("span",undefined,"record-thumb "+artClass(item));thumb.setAttribute("aria-hidden","true");
+    const thumb=node("span",undefined,"record-thumb "+artClass(item));thumb.setAttribute("aria-hidden","true");attachUpload(thumb,item.coverImage);
     link.append(thumb,node("span",item.title,"hero-project-title"));heroProjects.append(link);
   }
   heroProjects.parentElement.hidden=published.length===0;
   for(const [index,item] of published.entries()){
     const card=node("article",undefined,"property");
-    const art=node("div",undefined,"property-art "+artClass(item));describeArt(art,item);
+    const art=node("div",undefined,"property-art "+artClass(item));describeArt(art,item);attachUpload(art,item.coverImage);
     const link=node("a","View project","button");link.href=projectHref(item);
     const copy=node("div",undefined,"property-copy");
     const label=node("div",undefined,"project-index");label.append(node("span",String(index+1).padStart(2,"0")+" /"),node("span",item.location));
@@ -136,7 +182,7 @@ function render(){
     details.append(heading,node("div",(LOCAL_MODE?"/projects/":"#project/")+item.slug,"muted"));
     if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
     if(item.status==="published"){const link=node("a",LOCAL_MODE?"View published page":"View live demo page","muted");link.href=projectHref(item);details.append(link);}
-    const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));const thumbnail=node("div",undefined,"record-thumb "+artClass(item));thumbnail.setAttribute("aria-hidden","true");row.append(thumbnail,details,edit);rows.append(row);
+    const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));const thumbnail=node("div",undefined,"record-thumb "+artClass(item));thumbnail.setAttribute("aria-hidden","true");attachUpload(thumbnail,item.coverImage,true);row.append(thumbnail,details,edit);rows.append(row);
   }
   if(!items.length)rows.append(node("p","No properties yet. Select New property to get started.","empty-state"));
   filterProjectRows();updateEditorSelection();
@@ -215,7 +261,7 @@ function route(options={}){
   const content=byId("detail-content");content.replaceChildren();
   const project=detail?publishedProject(items,location.hash.slice(9)):null;
   if(detail){const item=project;
-    if(item){const art=node("div",undefined,"property-art detail-art "+artClass(item));describeArt(art,item);content.append(node("p","The collection","eyebrow"),node("h1",item.title,"admin-title"),node("p",item.location,"detail-location"),art,node("p",item.description,"detail-description"));
+    if(item){const art=node("div",undefined,"property-art detail-art "+artClass(item));describeArt(art,item);attachUpload(art,item.coverImage);content.append(node("p","The collection","eyebrow"),node("h1",item.title,"admin-title"),node("p",item.location,"detail-location"),art,node("p",item.description,"detail-description"));
       const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
       if(landing){const campaign=node("a","Explore campaign","button secondary");campaign.href=LOCAL_MODE?publicPath("campaigns",item.slug):landing;
@@ -261,13 +307,13 @@ function renderSite(){
   for(const [key,id] of Object.entries(siteElements))byId(id).textContent=site[key];
   byId("footer-brand").textContent=site.brand;
   byId("admin-brand").textContent=site.brand;
-  setImageClass(document.querySelector("#public .hero-image"),"art-"+site.heroImage);
+  const hero=document.querySelector("#public .hero-image");setImageClass(hero,MEDIA_KEYS.includes(site.heroImage)?"art-"+site.heroImage:"art-hero");attachUpload(hero,site.heroImage);
 }
-function updateHeroPreview(){setImageClass(byId("hero-preview"),"art-"+siteForm.elements.namedItem("heroImage").value);}
+function updateHeroPreview(){const key=siteForm.elements.namedItem("heroImage").value;const preview=byId("hero-preview");setImageClass(preview,MEDIA_KEYS.includes(key)?"art-"+key:"art-hero");attachUpload(preview,key,true);}
 siteForm.elements.namedItem("heroImage").addEventListener("change",updateHeroPreview);
 function fillSiteForm(){for(const key of [...Object.keys(SITE_LIMITS),"heroImage"])siteForm.elements.namedItem(key).value=site[key];updateHeroPreview();}
 async function saveSite(next,message){
-  if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();return message;});return;}
+  if(LOCAL_MODE){await localAction("site-feedback",async()=>{site=normalizeSiteSettings(await api("/api/admin/settings","PUT",next));renderSite();fillSiteForm();route();await refreshMedia();return message;});return;}
   try{localStorage.setItem(SITE_KEY,JSON.stringify(next));siteWarning="";}
   catch{siteWarning="Browser storage unavailable. Website changes are session-only.";}
   site=next;renderSite();fillSiteForm();route();
@@ -392,6 +438,7 @@ trackingForm.addEventListener("submit",async event=>{event.preventDefault();try{
 byId("tracking-reset").addEventListener("click",async()=>{if(confirm("Clear demo tracking identifiers?"))await saveTracking(normalizeTracking({}));});
 function clearSession(){
   authenticated=false;csrfToken="";items=items.filter(p=>p.status==="published");leads=[];tracking=normalizeTracking({});
+  uploadedMedia=[];renderMediaLibrary();
   editing=null;form.reset();updateCoverPreview();byId("editor-title").textContent="New property";byId("delete").hidden=true;
   render();renderTracking();route();
 }
@@ -405,7 +452,7 @@ function requireReload(message){
 }
 async function refreshAfterProjectWrite(message){
   try{
-    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null,false);route();return message;
+    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null,false);route();await refreshMedia();return message;
   }catch(error){
     if(error.status===401)clearSession();
     requireReload(message+" Reload to refresh server data before making further changes.");
@@ -426,9 +473,9 @@ async function localAction(feedback,action,adminRequired=true){
 }
 async function loadPrivate(session){
   // Stage data before revealing the workspace.
-  const [projects,records,config]=await Promise.all([api("/api/admin/projects"),api("/api/admin/leads"),api("/api/admin/tracking")]);
+  const [projects,records,config,media]=await Promise.all([api("/api/admin/projects"),api("/api/admin/leads"),api("/api/admin/tracking"),api("/api/admin/media")]);
   const nextItems=normalizeProjects(projects),nextLeads=normalizeLeads(records),nextTracking=normalizeTracking(config);
-  csrfToken=session.csrfToken;items=nextItems;leads=nextLeads;tracking=nextTracking;authenticated=true;
+  csrfToken=session.csrfToken;items=nextItems;leads=nextLeads;tracking=nextTracking;uploadedMedia=media;authenticated=true;renderMediaLibrary();fillSiteForm();
 }
 byId("login-form").addEventListener("submit",async event=>{
   event.preventDefault();if(!LOCAL_MODE||!ready||pending||authenticated)return;

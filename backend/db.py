@@ -65,7 +65,26 @@ def initialize(path: Path):
             db.execute("ALTER TABLE projects ADD COLUMN coverAlt TEXT NOT NULL DEFAULT ''")
             db.execute("PRAGMA user_version = 3")
             version = 3
-        if version != 3:
+        if version == 3:
+            # Replace the v3 fixed-catalog constraint without changing records or order.
+            db.execute("""CREATE TABLE projects_v4 (
+                id TEXT PRIMARY KEY, title TEXT NOT NULL, location TEXT NOT NULL,
+                description TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('draft','published')),
+                slug TEXT NOT NULL UNIQUE, landingUrl TEXT NOT NULL, seoTitle TEXT NOT NULL,
+                seoDescription TEXT NOT NULL, coverImage TEXT NOT NULL DEFAULT 'auto',
+                coverAlt TEXT NOT NULL DEFAULT ''
+            )""")
+            columns = "id, " + ", ".join(FIELDS)
+            db.execute(f"INSERT INTO projects_v4 ({columns}) SELECT {columns} FROM projects ORDER BY rowid")
+            db.execute("DROP TABLE projects")
+            db.execute("ALTER TABLE projects_v4 RENAME TO projects")
+            db.execute("""CREATE TABLE media (
+                id TEXT PRIMARY KEY, name TEXT NOT NULL, width INTEGER NOT NULL,
+                height INTEGER NOT NULL, data BLOB NOT NULL
+            )""")
+            db.execute("PRAGMA user_version = 4")
+            version = 4
+        if version != 4:
             raise RuntimeError("Unsupported database schema version")
 
 

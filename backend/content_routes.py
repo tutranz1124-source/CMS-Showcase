@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException, Response
 
 from .content_models import Lead, LeadInput, LeadUpdate, SiteSettings, TrackingSettings
 from .db import connection
+from .media import ensure_media_exists
 
 LEAD_LIMIT = 500
 
@@ -41,6 +42,7 @@ def content_router(path, admin):
     @router.put("/api/admin/settings", response_model=SiteSettings, dependencies=admin)
     def update_settings(settings: SiteSettings):
         with connection(path, write=True) as db:
+            ensure_media_exists(db, settings.heroImage)
             write_settings(db, "site", settings)
         return settings
 

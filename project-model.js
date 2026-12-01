@@ -8,9 +8,10 @@ function availableSlug(title,used){const base=slugify(title)||"project";let cand
 function requiredProjectText(value,max){return typeof value==="string"&&value.trim().length>0&&textLength(value)<=max;}
 
 const MEDIA_KEYS=Object.freeze(["hero","canopy","meridian","studio","interior"]);
+function isUploadedMedia(value){return typeof value==="string"&&/^upload-[0-9a-f]{32}$/.test(value);}
 function normalizeMediaKey(value,fallback,allowAuto=false){
   if(value===undefined)return fallback;
-  if(!MEDIA_KEYS.includes(value)&&!(allowAuto&&value==="auto"))throw new Error("Invalid image selection");
+  if(!MEDIA_KEYS.includes(value)&&!(allowAuto&&value==="auto")&&!(typeof LOCAL_MODE!=="undefined"&&LOCAL_MODE&&isUploadedMedia(value)))throw new Error("Invalid image selection");
   return value;
 }
 function normalizeCover(item){
