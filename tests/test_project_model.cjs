@@ -96,3 +96,10 @@ test("tagged enquiry URLs and recorded counts use exact project and campaign lab
   assert.equal(context.campaignLeadCounts(records,"p1",labels).total,1);
   assert.equal(context.campaignLeadCounts(records,"p1",labels).new,1);
 });
+
+test("single-pass campaign counts match per-project counting",()=>{
+  const records=[{projectId:"p1",status:"new",attribution:{utm_campaign:"one"}},{projectId:"p1",status:"closed",attribution:{utm_campaign:"two"}},{projectId:"p2",status:"new",attribution:{}},{projectId:"p2",status:"new",attribution:{utm_campaign:"one"}},{projectId:"",status:"new",attribution:{utm_campaign:"one"}}];
+  const totals=context.campaignCountsByProject(records);
+  for(const id of ["p1","p2"]){assert.equal(totals.get(id).total,context.campaignLeadCounts(records,id).total);assert.equal(totals.get(id).new,context.campaignLeadCounts(records,id).new);}
+  assert.equal(totals.has(""),false);assert.equal(totals.has("p3"),false);
+});

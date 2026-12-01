@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: public static demo available; local backend is a portfolio edition.** CMS-06C CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+**Status: public static demo available; local backend is a portfolio edition.** CMS-06D CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 
@@ -85,7 +85,7 @@ Keep the architecture intentionally small: one frontend, one local FastAPI proce
 
 Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md), [cleanup](docs/CMS-05C.md), [presentation](docs/CMS-05D.md), [verification](docs/CMS-05E.md).
 
-The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. No external image dependency. See [visual refresh](docs/VISUAL_REFRESH.md).
+The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. Local full-stack operation uses bundled assets; the static demo also uses licensed remote photography with bundled fallbacks. See [visual refresh](docs/VISUAL_REFRESH.md).
 
 The public static demo now uses [licensed architectural photography](docs/IMAGE_CREDITS.md) with SVG fallbacks and restrained CSS motion. Local full-stack operation remains offline-capable; no third-party image requests from local mode.
 

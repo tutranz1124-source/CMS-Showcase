@@ -173,12 +173,19 @@ button,.button{border-radius:4px}
 @media(max-width:850px){#admin-content{grid-template-columns:minmax(0,1fr);gap:1rem}.admin-toolbar{position:static;min-height:0;gap:.5rem;padding:.8rem}.sidebar-brand{padding:0 .3rem .6rem}.sidebar-label{display:none}.admin-toolbar .admin-nav{flex-direction:row;flex-wrap:wrap}.sidebar-return{padding:.3rem}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero-copy{padding:3rem 5%}.hero-image{min-height:340px}}
 @media(max-width:480px){.hero-copy{padding:2.5rem 5%}.hero h1{font-size:clamp(2.7rem,11vw,4rem)}.hero-image{min-height:240px}.hero-actions .button{font-size:.83rem}.record{flex-wrap:wrap;align-items:flex-start}.record-info{flex:1 1 50%;min-width:0}.record-thumb{flex-basis:46px;width:46px;height:42px}.record .secondary{margin-left:0}.admin-nav a{font-size:.8rem;padding:.65rem .45rem}.property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:220px}.public-detail .detail-art,#project-detail .detail-art{height:240px}}
 
-/* Licensed photography, static edition only; local fallback remains offline. */
-html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:url("https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg");background-position:center,center;background-size:cover;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:url("https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-meridian,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-meridian{background-image:url("https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000"),url("./architecture-meridian.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-studio,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-studio{background-image:url("https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000"),url("./architecture-studio.svg")}
-html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{background-image:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+/* Licensed photography: one source per scene. Variables are defined only in demo mode; retain the existing selector order and SVG fallback layers. */
+html:has(meta[name="cms-mode"][content="demo"]){
+  --stock-hero:url("https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260");
+  --stock-canopy:url("https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260");
+  --stock-meridian:url("https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000");
+  --stock-studio:url("https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000");
+  --stock-interior:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260");
+}
+html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:var(--stock-hero),url("./architecture-canopy.svg");background-position:center,center;background-size:cover;background-repeat:no-repeat}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:var(--stock-canopy),url("./architecture-canopy.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-meridian,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-meridian{background-image:var(--stock-meridian),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-studio,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-studio{background-image:var(--stock-studio),url("./architecture-studio.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{background-image:var(--stock-interior),url("./architecture-meridian.svg")}
 .image-disclosure{color:#66695a;font-size:.76rem;margin:-.7rem 0 1.25rem;max-width:76ch}
 .image-credit{display:block;margin-top:.65rem;color:#66695a}
 .image-credit a{text-underline-offset:3px}
@@ -627,7 +634,7 @@ input,textarea,select{border-radius:var(--radius-control)}
   position:relative;min-height:clamp(300px,32vw,470px);min-width:0;
   background:#d7cbbb url("./architecture-meridian.svg") center/cover no-repeat;
 }
-html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{background-image:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{background-image:var(--stock-interior),url("./architecture-meridian.svg")}
 #public .habitat-image:before{
   content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,#efe9de 0%,#efe9deb3 10%,#efe9de26 30%,transparent 58%);
@@ -885,19 +892,19 @@ html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{backgroun
 
 /* CMS-06A: curated media selection (no arbitrary URLs or uploads). */
 .media-preview.art-hero,.property-art.art-hero,.record-thumb.art-hero,#public .hero-image.art-hero{background-image:url("./architecture-canopy.svg");background-size:cover;background-position:center;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-hero,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-hero{background-image:url("https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-hero,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-hero{background-image:var(--stock-hero),url("./architecture-canopy.svg")}
 .property-art.art-hero:before,.property-art.art-hero:after{display:none}
 .media-preview.art-canopy,.property-art.art-canopy,.record-thumb.art-canopy,#public .hero-image.art-canopy{background-image:url("./architecture-canopy.svg");background-size:cover;background-position:center;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-canopy,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-canopy{background-image:url("https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-canopy.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-canopy,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-canopy{background-image:var(--stock-canopy),url("./architecture-canopy.svg")}
 .property-art.art-canopy:before,.property-art.art-canopy:after{display:none}
 .media-preview.art-meridian,.property-art.art-meridian,.record-thumb.art-meridian,#public .hero-image.art-meridian{background-image:url("./architecture-meridian.svg");background-size:cover;background-position:center;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-meridian,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-meridian{background-image:url("https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000"),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-meridian,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-meridian{background-image:var(--stock-meridian),url("./architecture-meridian.svg")}
 .property-art.art-meridian:before,.property-art.art-meridian:after{display:none}
 .media-preview.art-studio,.property-art.art-studio,.record-thumb.art-studio,#public .hero-image.art-studio{background-image:url("./architecture-studio.svg");background-size:cover;background-position:center;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-studio,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-studio{background-image:url("https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000"),url("./architecture-studio.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-studio,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-studio{background-image:var(--stock-studio),url("./architecture-studio.svg")}
 .property-art.art-studio:before,.property-art.art-studio:after{display:none}
 .media-preview.art-interior,.property-art.art-interior,.record-thumb.art-interior,#public .hero-image.art-interior{background-image:url("./architecture-meridian.svg");background-size:cover;background-position:center;background-repeat:no-repeat}
-html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-interior,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-interior{background-image:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260"),url("./architecture-meridian.svg")}
+html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art,.record-thumb).art-interior,html:has(meta[name="cms-mode"][content="demo"]) #public .hero-image.art-interior{background-image:var(--stock-interior),url("./architecture-meridian.svg")}
 .property-art.art-interior:before,.property-art.art-interior:after{display:none}
 #admin .media-field{min-width:0;border:1px solid #dddcd0;border-radius:12px;padding:1rem;margin:1rem 0}
 #admin .media-field legend{font-size:.82rem;font-weight:600;padding:0 .4rem}
@@ -968,3 +975,10 @@ html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art
 .campaign-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
 #campaign-result{padding:1rem;margin-top:1rem;background:#f1f2e9;border-radius:12px}
 @media(max-width:760px){.overview-grid,.campaign-labels{grid-template-columns:minmax(0,1fr)}.campaign-labels{gap:0}}
+
+/* Stabilization: unavailable media is explicit, and repeated links stay usable. */
+#admin select[aria-invalid="true"]{border-color:#9b4033;box-shadow:0 0 0 2px #9b403319}
+#admin button:disabled{cursor:not-allowed;opacity:.65;filter:none}
+#admin .media-selection-warning{font-size:.78rem;color:#8a382c}
+#admin .admin-nav a:focus-visible,#admin .sidebar-return:focus-visible{outline-color:#f1dfac}
+#admin .business-stat:focus-visible{outline-offset:2px}

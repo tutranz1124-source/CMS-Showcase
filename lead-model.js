@@ -31,3 +31,15 @@ function campaignLeadCounts(records,projectId,labels=null){
     (!labels||UTM_FIELDS.every(key=>record.attribution[key]===labels[key])));
   return {total:matching.length,new:matching.filter(record=>record.status==="new").length};
 }
+
+// Aggregate once per workspace render instead of scanning all leads per property.
+function campaignCountsByProject(records){
+  const result=new Map();
+  for(const record of records){
+    if(!record.projectId||!record.attribution?.utm_campaign)continue;
+    const counts=result.get(record.projectId)||{total:0,new:0};
+    counts.total++;if(record.status==="new")counts.new++;
+    result.set(record.projectId,counts);
+  }
+  return result;
+}
