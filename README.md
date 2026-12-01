@@ -25,4 +25,6 @@ No Vercel, paid cloud service, client credentials or live client integrations. K
 
 ## Status
 
-Project initialized; implementation and deployment not yet verified.
+CMS-01 foundation and CMS-02A project publishing implemented: create/edit/delete, unique project slugs, draft/published status, project detail pages, browser-local persistence and reset. Legacy demo records without slugs are normalized in memory and persisted on the next edit. Public links use hash routing for static hosting; locally edited projects are visible only in the same browser. No actual external landing-page proxy, shared backend, or Pages deployment is verified.
+
+The core product is a compact business website CMS inspired by real estate publishing workflows: project management, website settings, external landing-page registration, and basic marketing/lead operations. Avoid generic enterprise CMS features without a clear demonstration need.
