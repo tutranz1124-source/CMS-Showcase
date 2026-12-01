@@ -709,3 +709,93 @@ html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{backgroun
   #public .editorial-collection .property-copy{padding:.35rem .2rem .5rem}
   #public .editorial-contact{width:92%;padding:1.4rem}
 }
+
+
+/* Motion V7 — coherent easing, restrained travel, no scroll-loop or animation library. */
+:root{
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-interaction:cubic-bezier(.25,.8,.25,1);
+  --motion-fast:220ms;
+  --motion-medium:340ms;
+}
+#public #projects,#public #consultation{scroll-margin-top:1.5rem}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ff-soft-in{
+    from{opacity:.35;translate:0 12px}
+    to{opacity:1;translate:0 0}
+  }
+  @keyframes ff-cover-settle{
+    from{opacity:.82;scale:1.025}
+    to{opacity:1;scale:1}
+  }
+  @keyframes ff-image-reveal{
+    from{opacity:.6;translate:0 10px}
+    to{opacity:1;translate:0 0}
+  }
+  /* Keep the photo readable even while the headline and actions enter. */
+  #public .cinematic-hero .editorial-figure .hero-image{
+    animation:ff-cover-settle 1200ms var(--motion-ease) both;
+  }
+  #public .cinematic-hero .hero-copy>*{
+    animation:ff-soft-in 760ms var(--motion-ease) backwards;
+  }
+  #public .cinematic-hero .hero-copy h1{animation-delay:90ms}
+  #public .cinematic-hero .hero-copy>p:not(.eyebrow){animation-delay:180ms}
+  #public .cinematic-hero .hero-actions{animation-delay:250ms}
+  #public .hero-bottom{animation:ff-soft-in 700ms var(--motion-ease) 320ms backwards}
+  /* Elements are visible by default; the observer adds an entrance once.
+     Animate children rather than the entire gallery card or form wrapper. */
+  #public .habitat-intro.motion-revealed .habitat-copy,
+  #public .consultation-layout.motion-revealed .consultation-intro{
+    animation:ff-soft-in 700ms var(--motion-ease) backwards;
+  }
+  #public .habitat-intro.motion-revealed .habitat-image,
+  #public #cards .property.motion-revealed .property-art{
+    animation:ff-image-reveal 800ms var(--motion-ease) backwards;
+  }
+  #public #cards .property.motion-revealed .property-copy{
+    animation:ff-soft-in 680ms var(--motion-ease) 85ms backwards;
+  }
+  #public #cards .property:nth-of-type(even).motion-revealed .property-art{animation-delay:70ms}
+  #public #cards .property:nth-of-type(even).motion-revealed .property-copy{animation-delay:150ms}
+  #public .consultation-layout.motion-revealed .consultation-panel{
+    animation:ff-soft-in 650ms var(--motion-ease) 100ms backwards;
+  }
+  /* Keyboard or pointer interaction wins immediately over decorative motion. */
+  #public .motion-revealed:focus-within .property-copy,
+  #public .motion-revealed:focus-within .consultation-panel,
+  #public .cinematic-hero .hero-actions:focus-within{
+    animation:none;
+  }
+  #public .cinematic-hero .hero-actions .button,
+  #public .editorial-collection .property-copy .button,
+  #hero-projects .hero-project,
+  #public .hero-scroll span:last-child{
+    transition:transform var(--motion-fast) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-interaction),
+      color var(--motion-fast) var(--motion-interaction),
+      border-color var(--motion-fast) var(--motion-interaction);
+  }
+  #public .editorial-collection .property:has(.property-copy){
+    transition:transform var(--motion-medium) var(--motion-ease);
+  }
+  #public .editorial-collection .property-art{transition:filter var(--motion-medium) var(--motion-interaction)}
+  #public .property-copy .button:after{transition:transform var(--motion-medium) var(--motion-ease)}
+  #public .cinematic-hero #hero-button:after{display:inline-block;transition:transform var(--motion-medium) var(--motion-ease)}
+  #admin button,#admin .button,#admin .admin-nav a{
+    transition:background-color var(--motion-fast) var(--motion-interaction),color var(--motion-fast) var(--motion-interaction),border-color var(--motion-fast) var(--motion-interaction);
+  }
+  #admin input,#admin textarea,#admin select{
+    transition:border-color var(--motion-fast) var(--motion-interaction),background-color var(--motion-fast) var(--motion-interaction);
+  }
+  @media(hover:hover) and (pointer:fine){
+    #public .cinematic-hero #hero-button:hover:after{transform:translateX(4px)}
+    #public .editorial-collection .property:has(.property-copy):hover{transform:translateY(-3px)}
+    #public .editorial-collection .property:has(.property-copy):hover .property-art{filter:brightness(1.035) saturate(1.025)}
+  }
+  #public .cinematic-hero .hero-actions .button:active,
+  #hero-projects .hero-project:active{transform:scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+  #public .motion-revealed *,#public .cinematic-hero .hero-bottom{animation:none!important;transition:none!important;translate:none!important;scale:none!important}
+}

@@ -1,0 +1,5 @@
+# Motion refinement — V7
+
+Baseline 2dd7cab (CI and Pages passed). Adds a coordinated motion layer without a dependency or layout redesign. Hero photo settles over 1.2s; text and actions enter with an eased stagger. A single IntersectionObserver triggers short, one-time section and property reveals. Elements remain visible without JavaScript or IntersectionObserver; no pending invisibility, repeating timers, parallax or scroll-event animation loops. Same-page public anchor clicks use smooth scrolling, retain history, and respect reduced motion. Cross-view navigation remains immediate. CMS updates are not animated.
+
+The reveal observer disconnects before refreshing its targets after a render and unobserves each revealed element; a live reduced-motion change removes decorative classes. Existing form and API behavior is unchanged. New smoke checks cover scroll position, history, reveal and reduced motion. This is a source-level implementation; subjective smoothness, device frame rate and the new deployment are not yet verified.

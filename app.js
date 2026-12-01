@@ -43,6 +43,41 @@ function publicPath(prefix,slug){
   return "/"+prefix+"/"+encodeURIComponent(slug)+(query?"?"+query:"");
 }
 function projectHref(item){return LOCAL_MODE?publicPath("projects",item.slug):"#project/"+item.slug;}
+// Progressive enhancement: content is never hidden while waiting for an observer.
+const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+const revealedSections=new WeakSet();
+let revealObserver=null;
+function refreshMotion(){
+  if(revealObserver)revealObserver.disconnect();
+  if(motionPreference.matches||!("IntersectionObserver" in window))return;
+  if(!revealObserver)revealObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      const target=entry.target;
+      revealObserver.unobserve(target);
+      if(!target.isConnected||revealedSections.has(target))continue;
+      revealedSections.add(target);
+      // Do not animate content when the visitor already focused a control inside it.
+      if(!motionPreference.matches&&!target.contains(document.activeElement))target.classList.add("motion-revealed");
+    }
+  },{threshold:0.12});
+  document.querySelectorAll("#public .habitat-intro, #cards > .property, #public .consultation-layout").forEach(target=>{
+    if(!revealedSections.has(target))revealObserver.observe(target);
+  });
+}
+motionPreference.addEventListener?.("change",()=>{
+  document.querySelectorAll(".motion-revealed").forEach(el=>el.classList.remove("motion-revealed"));
+  refreshMotion();
+});
+function scrollPublicAnchor(hash,smooth){
+  const target=hash==="#projects"?byId("projects"):hash.startsWith("#consultation")?byId("consultation"):null;
+  const behavior=smooth&&!motionPreference.matches?"smooth":"instant";
+  requestAnimationFrame(()=>{
+    if(location.hash!==hash||byId("public").hidden)return;
+    if(target)target.scrollIntoView({behavior,block:"start"});
+    else window.scrollTo({top:0,behavior});
+  });
+}
 function artClass(item){return item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
 function render(){
   const published=items.filter(x=>x.status==="published");
@@ -80,6 +115,7 @@ function render(){
   byId("feedback").textContent=warning;
   renderLeadProjects(published);
   renderLeads();
+  refreshMotion();
 }
 function openEditor(id){
   editing=id;form.reset();const item=items.find(x=>x.id===id);
@@ -129,7 +165,8 @@ byId("skip-content").addEventListener("click",()=>{
   const active=document.querySelector("main:not([hidden])");
   if(active)active.focus();
 });
-function route(){
+function route(options={}){
+  const smoothPublic=options.smoothPublic===true&&!byId("public").hidden;
   const navigated=ready&&lastRenderedHash!==location.hash;
   if(ready)lastRenderedHash=location.hash;
   const settingsView=location.hash==="#admin/settings";
@@ -165,11 +202,11 @@ function route(){
   // Re-rendering after a save must not reset an enquiry or move the viewport.
   if(navigated){
     if(location.hash==="#consultation"||location.hash==="#consultation?source=sample-campaign"||location.hash.startsWith("#consultation/")){
-      configureEnquiry(location.hash);requestAnimationFrame(()=>byId("consultation").scrollIntoView());
+      configureEnquiry(location.hash);scrollPublicAnchor(location.hash,smoothPublic);
     }else{
       if(!admin&&!detail)configureEnquiry("#consultation");
-      if(location.hash==="#projects")requestAnimationFrame(()=>byId("projects").scrollIntoView());
-      else window.scrollTo(0,0);
+      if(location.hash==="#projects"||(!admin&&!detail&&smoothPublic))scrollPublicAnchor(location.hash,smoothPublic);
+      else window.scrollTo({top:0,behavior:"instant"});
     }
   }
   const activeNav=admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":detail||location.hash==="#projects"?"#projects":"#public";
@@ -390,5 +427,18 @@ async function bootstrap(){
   byId("site-feedback").textContent=siteWarning;byId("tracking-feedback").textContent=trackingWarning;
   route();
 }
+// Smooth only deliberate, same-page public navigation. Preserve native links,
+ // modifier-clicks, cross-view navigation and back/forward hash routing.
+document.addEventListener("click",event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!ready||byId("public").hidden)return;
+  const link=event.target.closest?.("a[href]");
+  if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+  const hash=link.getAttribute("href");
+  if(!["#public","#projects","#consultation"].includes(hash))return;
+  event.preventDefault();
+  if(location.hash===hash){scrollPublicAnchor(hash,true);return;}
+  history.pushState(null,"",hash);
+  route({smoothPublic:true});
+});
 window.addEventListener("hashchange",route);
 bootstrap();
