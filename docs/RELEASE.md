@@ -13,7 +13,7 @@ Baseline verified on December 1, 2026: commit 7623cbcc257f4c9c57c7b462edc21a5493
 | Current revision | Check current Actions result; no result is claimed in advance |
 | Screenshot artifact | Portfolio baseline cf39b7a CI succeeded and generated artifacts |
 | Live visual review and actual stock-photo delivery | Ten verified self-hosted derivatives promoted; latest deployment/browser verification pending |
-| Windows run and restore rehearsal | Pending manual verification; Linux CI backup reopen passed |
+| Windows run and restore rehearsal | Launcher implementation added; Windows runner verification and manual double-click/restore rehearsal pending |
 | Firefox / Safari / real device checks | Pending |
 | Full accessibility / performance certification | Not claimed |
 | Recorded video | Not yet created |

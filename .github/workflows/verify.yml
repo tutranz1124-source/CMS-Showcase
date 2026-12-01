@@ -60,10 +60,28 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  launcher:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare local environment
+        run: python scripts/launch_local.py --install-only
+      - name: Verify repeat preparation
+        run: python scripts/launch_local.py --install-only
+      - name: Launcher unit tests
+        run: python -m unittest discover -s tests -p test_launcher.py -v
+
   publish:
     # Manual release only, on the verified main revision; never deploy a PR.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.deploy_pages == true
-    needs: regression
+    needs: [regression, launcher]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

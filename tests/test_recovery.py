@@ -45,8 +45,10 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(self.preview(rev)["recreate"])
         self.assertEqual(self.client.get(f"/api/admin/revisions/{rev}/restore-preview",params={"side":"after"},headers=self.auth).status_code,422)
         self.assertEqual(self.restore(rev,self.preview(rev)).status_code,200)
-        self.assertEqual(self.client.get("/api/admin/projects/the-canopy").json(),original)
-        self.assertEqual(self.client.get("/api/admin/projects",headers=self.auth).json()[-1]["id"],"p1")
+        self.assertEqual(self.client.get("/api/projects/the-canopy").json(),original)
+        records=self.client.get("/api/admin/projects",headers=self.auth)
+        self.assertEqual(records.status_code,200,records.text)
+        self.assertEqual(records.json()[-1],original)
         self.assertEqual(backup(self.path,self.path.with_name("backup.sqlite3"))["content_revisions"],4)
 
     def test_site_stale_and_rollback(self):

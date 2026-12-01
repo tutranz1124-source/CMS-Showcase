@@ -66,7 +66,15 @@ python -m http.server 8080 --bind 127.0.0.1 --directory _site
 
 Open http://127.0.0.1:8080/ and select CMS workspace. The build destination must not already exist; use a fresh directory for another build. This packages only the static frontend, not the backend or repository files.
 
-### Full-stack edition (Windows PowerShell)
+### Full-stack edition — quick start
+
+Install Python 3.11+ first. On Windows, double-click **Start CMS.cmd**. On macOS/Linux, run `sh start-cms.sh`. The first run creates the repository's virtual environment and installs dependencies (internet access required). Later runs reuse the environment unless requirements change. Open the loopback URL printed in the console and enter the generated per-run admin token. Keep the console private and stop the server with Ctrl+C.
+
+New launcher databases are stored outside the repository: `%LOCALAPPDATA%\FormFieldCMS\cms.sqlite3` on Windows, `~/Library/Application Support/FormFieldCMS/cms.sqlite3` on macOS, or the XDG user-data directory on Linux. An existing legacy database under `backend/data/` is reused, not moved; if both locations contain a database the launcher asks you to select one with `--db` or `CMS_DB_PATH`. The manual startup below still uses its original default. The launcher generates a new token every run unless you supply `CMS_ADMIN_TOKEN` yourself; it never writes a secret file.
+
+Options: `python scripts/launch_local.py --install-only`, `--repair`, `--db PATH`, or `--port 8001`. For backups use the database path printed by the launcher. See [local installation guide](docs/INSTALL.md).
+
+### Full-stack edition (manual Windows PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -135,7 +143,7 @@ The existing public Pages demo uses the configured branch deployment. A separate
 ## Scope and limitations
 
 - No multi-tenant service, real customer intake, live tags, ad conversions, payment processing or external landing-page proxy.
-- Local single-admin, one worker; stale content edits are last-write-wins. No rate limiter or role-based permissions.
+- Local single-admin, one worker; browser property and site writes use conditional tokens; tracking and enquiry edits remain last-write-wins. No rate limiter or role-based permissions.
 - Backups are plaintext SQLite snapshots, not encrypted or automatically restored.
 - Chromium automated checks are targeted regressions, not full WCAG or Lighthouse certification; Windows and cross-browser manual validation remain outstanding.
 - Online photography is illustrative and licensed; [image credits and license](docs/IMAGE_CREDITS.md). Live image delivery and real-device visual review remain outstanding.
