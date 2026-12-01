@@ -1,5 +1,6 @@
 """Browser security boundary for the loopback CMS, not an internet-facing WAF."""
 from fastapi import Request
+from starlette.datastructures import Headers
 from fastapi.responses import JSONResponse
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
@@ -40,3 +41,71 @@ def harden_response(request: Request, response):
             response.headers["Content-Security-Policy"] = UI_CSP
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+MAX_JSON_BODY = 64 * 1024
+
+
+class BoundedJsonWrites:
+    """Bound JSON bodies before framework parsing; streaming upload/login stay separate."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "")
+        method = scope.get("method", "")
+        bounded = (
+            scope["type"] == "http"
+            and method in {"POST", "PUT"}
+            and (path == "/api/leads" or path.startswith("/api/admin/"))
+            and path != "/api/admin/media"
+        )
+        if not bounded:
+            await self.app(scope, receive, send)
+            return
+
+        headers = Headers(scope=scope)
+        content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            await JSONResponse({"detail": "JSON required"}, status_code=415)(scope, receive, send)
+            return
+        # Content-Length is only an early rejection; actual bytes are counted too.
+        declared = headers.get("content-length")
+        if declared is not None:
+            try:
+                size = int(declared)
+                if size < 0:
+                    raise ValueError
+            except ValueError:
+                await JSONResponse({"detail": "Invalid content length"}, status_code=400)(scope, receive, send)
+                return
+            if size > MAX_JSON_BODY:
+                await JSONResponse({"detail": "JSON request too large"}, status_code=413)(scope, receive, send)
+                return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_JSON_BODY:
+                await JSONResponse({"detail": "JSON request too large"}, status_code=413)(scope, receive, send)
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
+
+        sent = False
+
+        async def replay():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay, send)

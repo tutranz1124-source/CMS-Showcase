@@ -57,3 +57,31 @@ class SecurityTests(unittest.TestCase):
             self.assertEqual(r.headers["cache-control"], "no-store")
             self.assertEqual(r.headers["x-content-type-options"], "nosniff")
             self.assertEqual(r.headers["cross-origin-resource-policy"], "same-origin")
+
+
+    def test_json_write_body_limits_and_streaming(self):
+        from backend.security import MAX_JSON_BODY
+        for path, method in [("/api/leads","POST"),("/api/admin/projects","POST"),
+                             ("/api/admin/settings","PUT"),("/api/admin/tracking","PUT")]:
+            headers = {**self.auth,"Content-Type":"application/json"}
+            response = self.client.request(method,path,content=b"x"*(MAX_JSON_BODY+1),headers=headers)
+            self.assertEqual(response.status_code,413)
+            self.assertEqual(response.headers["cache-control"],"no-store")
+            self.assertEqual(response.headers["x-content-type-options"],"nosniff")
+            def chunks():
+                yield b"x" * MAX_JSON_BODY
+                yield b"x"
+            self.assertEqual(self.client.request(method,path,content=chunks(),headers=headers).status_code,413)
+            self.assertEqual(self.client.request(method,path,content=b"{}",headers={**self.auth,"Content-Type":"text/plain"}).status_code,415)
+        self.assertEqual(self.client.get("/api/settings").json()["brand"],"FORM & FIELD")
+        self.assertEqual(self.client.get("/api/admin/leads",headers=self.auth).json(),[])
+        self.assertEqual(self.client.put("/api/admin/settings",json={"brand":"Valid"},headers=self.auth).status_code,200)
+
+    def test_malformed_login_is_not_echoed(self):
+        for value in ["\\ud800", "x"*513]:
+            # ASCII JSON escapes exercise a lone surrogate without encoding it in the client.
+            import json
+            response = self.client.post("/api/auth/login",content=json.dumps({"token":value}),
+                headers={"Origin":"http://localhost","Content-Type":"application/json"})
+            self.assertEqual(response.status_code,401)
+            self.assertEqual(response.json()["detail"],"Admin authentication required")

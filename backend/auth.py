@@ -46,7 +46,7 @@ class SessionStore:
         session = Session(secrets.token_urlsafe(32), monotonic() + SESSION_TTL)
         with self._lock:
             self._prune(monotonic())
-            if previous:
+            if previous and len(previous) <= 128:
                 self._sessions.pop(digest(previous), None)
             if len(self._sessions) >= MAX_SESSIONS:
                 raise HTTPException(429, "Too many active sessions")
@@ -73,7 +73,9 @@ def build_auth(admin_token: str):
     secret = admin_token.encode("ascii")
 
     def valid_token(value: str):
-        return hmac.compare_digest(value.encode("utf-8"), secret)
+        # The configured secret is printable ASCII. Reject malformed or oversized
+        # candidates before encoding; never echo their contents.
+        return 32 <= len(value) <= 512 and value.isascii() and hmac.compare_digest(value.encode("ascii"), secret)
 
     def unauthorized():
         return HTTPException(401, "Admin authentication required", headers={"WWW-Authenticate": "Bearer"})

@@ -14,7 +14,7 @@ from .db import FIELDS, available_slug, connection, initialize, project_record, 
 from .models import Project, ProjectInput
 from .media import ensure_media_exists, media_router
 from .web import web_router
-from .security import reject_browser_write, harden_response
+from .security import BoundedJsonWrites, reject_browser_write, harden_response
 
 DEFAULT_DB = Path(__file__).resolve().parent / "data" / "cms.sqlite3"
 
@@ -31,6 +31,7 @@ def create_app(db_path: Path | None = None, admin_token: str | None = None) -> F
         yield
 
     app = FastAPI(title="CMS Showcase API", version="0.5.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app.add_middleware(BoundedJsonWrites)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"])
     auth_router, require_admin = build_auth(token)
     app.include_router(auth_router)

@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.1 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+**Status: public static demo available; local backend is a portfolio edition.** CMS-06E.2 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 
@@ -57,9 +57,19 @@ $env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(sec
 
 Open http://127.0.0.1:8000/ and select CMS workspace. Enter the generated secret in the login form (view it privately in your shell with `$env:CMS_ADMIN_TOKEN`). Never commit the secret or put it in URLs. /docs links to the local OpenAPI JSON reference without external scripts.
 
-Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2 MiB output, 40 images and 40 MiB total. Only published project covers, galleries and the current hero are publicly served; deletion of referenced images is blocked. Keep a copy of your local SQLite database with the server stopped.
+Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2 MiB output, 40 images and 40 MiB total. Only published project covers, galleries and the current hero are publicly served; deletion of referenced images is blocked. Use the verified backup command below with the server stopped.
 
 SQLite data is stored in backend/data/cms.sqlite3 by default; CMS_DB_PATH can override it. Initial fictional records are seeded once. A restart preserves the database but invalidates process-local sessions. Use one loopback-bound worker. Do not expose the server to the internet. No default password, no cloud service.
+
+## Back up the local edition
+
+Stop the local server, activate the existing Python environment, and run from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.backup_db backend/data/cms.sqlite3 cms-backup.sqlite3
+```
+
+Use a new destination filename in an existing private directory outside the repository when possible. The command uses SQLite's backup API, verifies database integrity, validates stored content and checks image references. It refuses to overwrite any file and removes a failed snapshot. For a restore rehearsal, point `CMS_DB_PATH` at a separate copy of the verified snapshot before starting the server. To restore the live database, stop the server and preserve the current database separately before replacing it; never restore over a running database. Sessions and admin secrets are not included in snapshots. No automatic restore or encrypted backup is provided.
 
 ## Verify
 
@@ -81,7 +91,7 @@ Static demo only. Configure Settings → Pages → Source → GitHub Actions. Af
 
 ## Design decisions and limitations
 
-Keep the architecture intentionally small: one frontend, one local FastAPI process, SQLite, no ORM, no paid hosting, no live analytics. Browser-only demo data is isolated from the local database. The local edition is a portfolio demonstration, not a hardened public service; no rate limiter, multi-worker session sharing or multi-user permissions. Multi-tab editing is last-write-wins. All campaign and lead data must remain fictional.
+Keep the architecture intentionally small: one frontend, one local FastAPI process, SQLite, no ORM, no paid hosting, no live analytics. Browser-only demo data is isolated from the local database. The local edition is a portfolio demonstration, not a hardened public service; no rate limiter, multi-worker session sharing or multi-user permissions. Multi-tab editing remains last-write-wins for content updates; image-reference integrity is enforced transactionally. Ordinary JSON writes are limited to 64 KiB; login and binary image uploads retain their separate limits. All campaign and lead data must remain fictional.
 
 Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md), [cleanup](docs/CMS-05C.md), [presentation](docs/CMS-05D.md), [verification](docs/CMS-05E.md).
 

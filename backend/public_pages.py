@@ -57,6 +57,7 @@ def page_response(brand, title, description, content, query=""):
 
 def load_published(path, slug):
     with connection(path) as db:
+        db.execute("BEGIN")
         row = db.execute("SELECT * FROM projects WHERE slug = ? AND status = 'published'", (slug,)).fetchone()
         if row is None:
             raise HTTPException(404, "Project not found")

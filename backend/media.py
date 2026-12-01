@@ -71,6 +71,8 @@ def media_router(path, admin):
     @router.get("/api/admin/media", dependencies=admin)
     def list_media():
         with connection(path) as db:
+            # The inventory and reference counts must describe one read snapshot.
+            db.execute("BEGIN")
             return [{**dict(row), "usage": usage(db, row["id"])} for row in
                     db.execute("SELECT id,name,width,height,length(data) AS bytes FROM media ORDER BY rowid")]
 
