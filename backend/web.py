@@ -1,7 +1,9 @@
 """Serve only the shared UI's explicitly allowed files."""
 from pathlib import Path
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
+
+from .public_pages import project_page, campaign_page
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_FILES = frozenset({
@@ -10,7 +12,7 @@ PUBLIC_FILES = frozenset({
 })
 
 
-def web_router():
+def web_router(path):
     router = APIRouter(include_in_schema=False)
 
     @router.get("/")
@@ -21,6 +23,14 @@ def web_router():
         if html.count(marker) != 1:
             raise RuntimeError("Missing frontend mode marker")
         return HTMLResponse(html.replace(marker, '<meta name="cms-mode" content="local">'), headers={"Cache-Control":"no-store"})
+
+    @router.get("/projects/{slug}")
+    def project(slug: str, request: Request):
+        return project_page(path, slug, request)
+
+    @router.get("/campaigns/{slug}")
+    def campaign(slug: str, request: Request):
+        return campaign_page(path, slug, request)
 
     @router.get("/{filename}")
     def asset(filename: str):

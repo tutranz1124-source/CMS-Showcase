@@ -36,13 +36,18 @@ function node(tag,text,className){
   if(className)el.className=className;
   return el;
 }
+function publicPath(prefix,slug){
+  const query=new URLSearchParams(attribution).toString();
+  return "/"+prefix+"/"+encodeURIComponent(slug)+(query?"?"+query:"");
+}
+function projectHref(item){return LOCAL_MODE?publicPath("projects",item.slug):"#project/"+item.slug;}
 function render(){
   const published=items.filter(x=>x.status==="published");
   const cards=byId("cards");cards.replaceChildren();
   for(const item of published){
     const card=node("article",undefined,"property");
     const art=node("div",undefined,"property-art");art.setAttribute("aria-hidden","true");
-    const link=node("a","View project","button");link.href="#project/"+item.slug;
+    const link=node("a","View project","button");link.href=projectHref(item);
     card.append(art,node("h3",item.title),node("p",item.location,"muted"),node("p",item.description),link);cards.append(card);
   }
   if(!published.length)cards.append(node("p","No published properties."));
@@ -53,9 +58,9 @@ function render(){
   const rows=byId("rows");rows.replaceChildren();
   for(const item of items){
     const row=node("div",undefined,"record");const details=node("div");
-    details.append(node("strong",item.title),node("div",item.status+" · /"+item.slug,"muted"));
+    details.append(node("strong",item.title),node("div",item.status+" · "+(LOCAL_MODE?"/projects/":"/")+item.slug,"muted"));
     if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
-    if(item.status==="published"){const link=node("a","View live demo page","muted");link.href="#project/"+item.slug;details.append(link);}
+    if(item.status==="published"){const link=node("a",LOCAL_MODE?"View published page":"View live demo page","muted");link.href=projectHref(item);details.append(link);}
     const edit=node("button","Edit","secondary");edit.type="button";edit.addEventListener("click",()=>openEditor(item.id));row.append(details,edit);rows.append(row);
   }
   if(!items.length)rows.append(node("p","No properties. Create one to begin."));
@@ -125,8 +130,9 @@ function route(){
     if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
       const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
-      if(landing){const campaign=node("a","Explore campaign","button");campaign.href=landing;
-        if(landing.startsWith("https://")){campaign.target="_blank";campaign.rel="noopener noreferrer";content.append(campaign,node("p","Opens the external campaign website in a new tab.","muted"));}
+      if(landing){const campaign=node("a","Explore campaign","button");campaign.href=LOCAL_MODE?publicPath("campaigns",item.slug):landing;
+        if(LOCAL_MODE){content.append(campaign,node("p","Campaign page hosted by the local CMS.","muted"));}
+        else if(landing.startsWith("https://")){campaign.target="_blank";campaign.rel="noopener noreferrer";content.append(campaign,node("p","Opens the external campaign website in a new tab.","muted"));}
         else{content.append(campaign,node("p","Bundled fictional campaign page.","muted"));}
       }
     }
@@ -206,8 +212,9 @@ function configureEnquiry(hash){
   let projectId="";
   if(hash==="#consultation?source=sample-campaign")leadSource="sample-campaign";
   else if(hash.startsWith("#consultation/")){
-    const project=publishedProject(items,hash.slice("#consultation/".length));
-    if(project){projectId=project.id;leadSource="project";}
+    const [slug,source]=hash.slice("#consultation/".length).split("?",2);
+    const project=publishedProject(items,slug);
+    if(project){projectId=project.id;leadSource=source==="source=sample-campaign"&&project.landingUrl==="./landing-demo.html"?"sample-campaign":"project";}
   }
   renderLeadProjects();leadForm.elements.namedItem("projectId").value=projectId;
   byId("lead-source").textContent="Demo source: "+leadSource;
