@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_FILES = frozenset({
     "styles.css", "marketing-model.js", "project-model.js", "site-model.js",
     "lead-model.js", "api-client.js", "app.js", "landing-demo.html",
+    "architecture-canopy.svg", "architecture-meridian.svg", "architecture-studio.svg",
 })
 
 

@@ -43,12 +43,13 @@ function publicPath(prefix,slug){
   return "/"+prefix+"/"+encodeURIComponent(slug)+(query?"?"+query:"");
 }
 function projectHref(item){return LOCAL_MODE?publicPath("projects",item.slug):"#project/"+item.slug;}
+function artClass(item){return item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
 function render(){
   const published=items.filter(x=>x.status==="published");
   const cards=byId("cards");cards.replaceChildren();
   for(const item of published){
     const card=node("article",undefined,"property");
-    const art=node("div",undefined,"property-art");art.setAttribute("aria-hidden","true");
+    const art=node("div",undefined,"property-art "+artClass(item));art.setAttribute("aria-hidden","true");
     const link=node("a","View project","button");link.href=projectHref(item);
     const copy=node("div",undefined,"property-copy");
     copy.append(node("p",item.location,"eyebrow"),node("h3",item.title),node("p",item.description),link);card.append(art,copy);cards.append(card);
@@ -65,7 +66,7 @@ function render(){
     details.append(heading,node("div",(LOCAL_MODE?"/projects/":"#project/")+item.slug,"muted"));
     if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
     if(item.status==="published"){const link=node("a",LOCAL_MODE?"View published page":"View live demo page","muted");link.href=projectHref(item);details.append(link);}
-    const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));row.append(details,edit);rows.append(row);
+    const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));const thumbnail=node("div",undefined,"record-thumb "+artClass(item));thumbnail.setAttribute("aria-hidden","true");row.append(thumbnail,details,edit);rows.append(row);
   }
   if(!items.length)rows.append(node("p","No properties yet. Select New property to get started.","empty-state"));
   byId("feedback").textContent=warning;
@@ -123,6 +124,7 @@ function route(){
   const leadsView=location.hash==="#admin/leads";
   const admin=location.hash==="#admin"||settingsView||leadsView;
   byId("projects-admin").hidden=settingsView||leadsView;
+  byId("admin").querySelector("h1").textContent=settingsView?"Website settings":leadsView?"Consultation leads":"Projects";
   byId("settings-admin").hidden=!settingsView;
   byId("leads-admin").hidden=!leadsView;
   for(const [id,active] of [["projects-tab",!settingsView&&!leadsView],["settings-tab",settingsView],["leads-tab",leadsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
@@ -134,7 +136,7 @@ function route(){
   const content=byId("detail-content");content.replaceChildren();
   const project=detail?publishedProject(items,location.hash.slice(9)):null;
   if(detail){const item=project;
-    if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
+    if(item){const art=node("div",undefined,"property-art detail-art "+artClass(item));art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
       const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
       if(landing){const campaign=node("a","Explore campaign","button");campaign.href=LOCAL_MODE?publicPath("campaigns",item.slug):landing;
@@ -175,6 +177,7 @@ const siteElements={brand:"site-brand",heroEyebrow:"hero-eyebrow",heroTitle:"her
 function renderSite(){
   for(const [key,id] of Object.entries(siteElements))byId(id).textContent=site[key];
   byId("footer-brand").textContent=site.brand;
+  byId("admin-brand").textContent=site.brand;
 }
 function fillSiteForm(){for(const key of Object.keys(SITE_LIMITS))siteForm.elements.namedItem(key).value=site[key];}
 async function saveSite(next,message){

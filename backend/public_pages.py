@@ -49,7 +49,7 @@ def page_response(brand, title, description, content, query=""):
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
-        "Content-Security-Policy": "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     })
 
 
@@ -59,6 +59,10 @@ def load_published(path, slug):
         if row is None:
             raise HTTPException(404, "Project not found")
         return Project.model_validate(dict(row)), read_settings(db, "site", SiteSettings)
+
+
+def art_class(project):
+    return {"p2": "art-meridian", "p3": "art-studio"}.get(project.id, "art-canopy")
 
 
 def project_page(path, slug, request):
@@ -72,7 +76,7 @@ def project_page(path, slug, request):
     content = f"""<article><p class="eyebrow">The collection</p>
 <h1 class="admin-title">{escape(project.title)}</h1>
 <p class="muted">{escape(project.location)}</p>
-<div class="property-art detail-art" aria-hidden="true"></div>
+<div class="property-art detail-art {art_class(project)}" aria-hidden="true"></div>
 <p>{escape(project.description)}</p>
 <div class="actions"><a class="button" href="{consult}">Request sample consultation</a>{campaign}</div>
 </article>"""
@@ -90,7 +94,7 @@ def campaign_page(path, slug, request):
     source = "?source=sample-campaign" if sample else ""
     consult = escape("/" + query + "#consultation/" + project.slug + source, quote=True)
     if sample:
-        campaign = """<div class="property-art detail-art" aria-hidden="true"></div>
+        campaign = f"""<div class="property-art detail-art {art_class(project)}" aria-hidden="true"></div>
 <p>Imagine contemporary homes arranged around landscaped gardens and shared spaces.</p>
 <p class="muted">Fictional campaign hosted on this CMS. No external provider is contacted.</p>"""
     else:

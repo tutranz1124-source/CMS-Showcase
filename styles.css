@@ -96,3 +96,79 @@ footer{background:var(--surface)}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-top:0}.hero-copy{padding:2.4rem 0 1rem}.art{min-height:260px}.topbar{gap:.6rem}.topbar nav{width:100%;gap:.4rem .9rem}.section{padding-block:2.2rem}.cards{grid-template-columns:1fr}.property-art{height:190px}.public-detail .detail-art,#project-detail .detail-art{height:220px}.stat{padding:.7rem}.stat strong{font-size:1.4rem}.lead-entry form{grid-template-columns:minmax(0,1fr)}.admin-toolbar{gap:.5rem}.admin-nav a{padding:.6rem .75rem}.record-info{flex-basis:65%}}
 @media(max-width:380px){.stat,.lead-stat{padding:.5rem}.stat .muted,.lead-stat .muted{font-size:.72rem}.record{flex-direction:column}.record-info{width:100%}.actions button,.actions .button{max-width:100%;white-space:normal}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Approved FORM & FIELD editorial direction — bundled fictional architecture. */
+:root{--paper:#f4f0e8;--surface:#fffdf8;--ink:#292b24;--green:#515e38;--line:#ded9cd;--soft:#e8eadf;--accent:#b9a079}
+body{font-size:15px;color:var(--ink);background:var(--paper)}
+.topbar{padding:1.05rem max(4%,calc((100% - 1320px)/2));background:#faf7f0}
+.topbar .brand{font-family:Georgia,serif;font-size:1.38rem;letter-spacing:.045em;font-weight:500}
+.topbar .brand small{font-family:system-ui,sans-serif;font-size:.6rem;letter-spacing:.14em;margin-top:.2rem}
+.topbar nav a[href="#admin"]{background:var(--green);color:#fff;border-color:var(--green);border-radius:4px}
+.notice{background:#e8e7dd;color:#4b5041;font-size:.74rem}
+.hero{max-width:none;min-height:550px;padding:0;gap:0;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);background:linear-gradient(110deg,#f5f0e7,#e8e3d7);overflow:hidden}
+.hero-copy{padding:clamp(2rem,6vw,7rem) clamp(1.5rem,5.5vw,6rem)}
+.hero h1{font-size:clamp(3rem,5.6vw,5.8rem);font-weight:400;line-height:1.02;letter-spacing:-.05em;color:#2b2a23;margin:1.1rem 0}
+.hero-copy>p:not(.eyebrow){font-size:1.02rem;color:#55584b}
+.eyebrow{color:#727655;letter-spacing:.16em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.5rem}
+.hero-actions .button{margin:0;display:inline-flex;align-items:center}
+.hero-image{background:#d8d6c2 url("./architecture-canopy.svg") center center/cover no-repeat;border-radius:0;min-height:380px}
+.hero-image:before,.hero-image .tower{display:none}
+.hero-image span{background:#343b2fba;padding:.35rem .6rem;font-size:.64rem;letter-spacing:.13em;bottom:1.3rem;right:1.3rem}
+.section{max-width:1380px;padding:clamp(2.5rem,4.5vw,4.5rem) 4%}
+#projects .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.5rem}
+#projects h2{font-size:clamp(2rem,3.5vw,3.5rem);letter-spacing:-.04em;margin:.6rem 0 1.65rem}
+.property:has(.property-copy){border-radius:6px;border-color:#ded9cc;background:var(--surface);box-shadow:0 3px 14px #2b2a2310}
+.property-art,.record-thumb{background-color:#d1ceba;background-position:center;background-size:cover;background-repeat:no-repeat}
+.property-art.art-canopy,.record-thumb.art-canopy{background-image:url("./architecture-canopy.svg")}
+.property-art.art-meridian,.record-thumb.art-meridian{background-image:url("./architecture-meridian.svg")}
+.property-art.art-studio,.record-thumb.art-studio{background-image:url("./architecture-studio.svg")}
+.property-art.art-canopy:before,.property-art.art-canopy:after,.property-art.art-meridian:before,.property-art.art-meridian:after,.property-art.art-studio:before,.property-art.art-studio:after{display:none}
+.property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:clamp(200px,25vw,310px)}
+.property-copy{padding:1.4rem}
+.property-copy h3{font-size:clamp(1.5rem,2.3vw,2.1rem);font-weight:400}
+.property-copy .eyebrow{color:#73765e}
+.property-copy>p:not(.eyebrow){color:#55584b}
+.property-copy .button{background:transparent;color:var(--green);border-color:#b3b6a2}
+.property-copy .button:hover{background:var(--soft)}
+.consultation-layout{background:#e9e4d7;gap:clamp(1.5rem,4vw,4rem);border:1px solid #e0dace}
+.consultation-intro{position:relative}
+.consultation-intro:before{content:"";display:block;height:8rem;max-width:28rem;margin-bottom:1.5rem;background:url("./architecture-meridian.svg") center 55%/cover;border-radius:4px}
+.consultation-intro h2{letter-spacing:-.035em}
+button,.button{border-radius:4px}
+.secondary{border-color:#b8b8a8;background:#faf8f1}
+#admin{background:#f3f1eb}
+#admin>.section{max-width:1580px;padding:2rem 3% 3rem}
+#admin .admin-title{font-size:clamp(2rem,3vw,2.7rem);font-weight:650}
+#admin-content{display:grid;grid-template-columns:218px minmax(0,1fr);gap:1.35rem;margin-top:1.4rem;align-items:start}
+.admin-toolbar{margin:0;padding:1.15rem;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#424a30;color:#f8f5e8;border-radius:6px;border:0;gap:.85rem;min-height:330px;position:sticky;top:1rem}
+.sidebar-brand{border-bottom:1px solid #697056;padding:0 .35rem 1rem;overflow-wrap:anywhere}
+.sidebar-brand strong{font:400 1.15rem Georgia,serif;letter-spacing:.035em}
+.sidebar-brand small{display:block;color:#d0d0bd;font-size:.73rem;margin-top:.3rem}
+.sidebar-label{color:#ccceba;font-size:.66rem;letter-spacing:.15em;margin:.25rem .5rem 0}
+.admin-toolbar .admin-nav{flex-direction:column;gap:.3rem}
+.admin-nav a{padding:.65rem .75rem;border:0;border-radius:4px;color:#f4f2e8;min-height:44px}
+.admin-nav a[aria-current=page]{background:#667047;color:#fff;font-weight:600}
+.admin-nav a:hover{background:#596344}
+.sidebar-return{font-size:.82rem;color:#e0e2d3;padding:.6rem .5rem;margin-top:auto;text-decoration:none}
+#session-actions{justify-content:flex-start}
+#session-actions .secondary{color:#fff;background:transparent;border-color:#9a9e84;width:100%}
+.admin-main{min-width:0}
+.admin-main>div>.muted:first-child{margin-top:0}
+.admin-main .workspace{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1rem}
+#admin .panel,#admin .stat{border-radius:6px;border-color:#dfdcd2;box-shadow:0 2px 8px #312e2510}
+#admin .stats{margin-top:.7rem}
+.stat{background:var(--surface)}
+.record{align-items:center;flex-wrap:nowrap;gap:.65rem}
+.record-thumb{flex:0 0 56px;width:56px;height:48px;border-radius:4px}
+.record-heading{gap:.4rem}
+.record-info .muted{font-size:.76rem}
+.publication{border-radius:12px;padding:.18rem .55rem;background:#f1e8d3;color:#775e32;white-space:nowrap}
+.publication.published{background:#e2e8d8;color:#425b33}
+.record .secondary{padding:.45rem .7rem;min-height:40px}
+#admin .landing-fields{background:#f4f2e9}
+.lead-stat{background:#f0f1e8}
+.public-detail .detail-art,#project-detail .detail-art{height:clamp(240px,42vw,500px)}
+@media(max-width:1180px){.admin-main .workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){#admin-content{grid-template-columns:minmax(0,1fr);gap:1rem}.admin-toolbar{position:static;min-height:0;gap:.5rem;padding:.8rem}.sidebar-brand{padding:0 .3rem .6rem}.sidebar-label{display:none}.admin-toolbar .admin-nav{flex-direction:row;flex-wrap:wrap}.sidebar-return{padding:.3rem}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero-copy{padding:3rem 5%}.hero-image{min-height:340px}}
+@media(max-width:480px){.hero-copy{padding:2.5rem 5%}.hero h1{font-size:clamp(2.7rem,11vw,4rem)}.hero-image{min-height:240px}.hero-actions .button{font-size:.83rem}.record{flex-wrap:wrap;align-items:flex-start}.record-info{flex:1 1 50%;min-width:0}.record-thumb{flex-basis:46px;width:46px;height:42px}.record .secondary{margin-left:0}.admin-nav a{font-size:.8rem;padding:.65rem .45rem}.property-art.art-canopy,.property-art.art-meridian,.property-art.art-studio{height:220px}.public-detail .detail-art,#project-detail .detail-art{height:240px}}

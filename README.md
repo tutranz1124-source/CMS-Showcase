@@ -79,3 +79,5 @@ Static demo only. Configure Settings → Pages → Source → GitHub Actions. Af
 Keep the architecture intentionally small: one frontend, one local FastAPI process, SQLite, no ORM, no paid hosting, no live analytics. Browser-only demo data is isolated from the local database. The local edition is a portfolio demonstration, not a hardened public service; no rate limiter, multi-worker session sharing or multi-user permissions. Multi-tab editing is last-write-wins. All campaign and lead data must remain fictional.
 
 Development reviews: [correctness](docs/CMS-05A.md), [security](docs/CMS-05B.md), [cleanup](docs/CMS-05C.md), [presentation](docs/CMS-05D.md), [verification](docs/CMS-05E.md).
+
+The approved visual refresh uses locally bundled fictional architectural SVG illustrations and an olive admin sidebar. No external image dependency. See [visual refresh](docs/VISUAL_REFRESH.md).

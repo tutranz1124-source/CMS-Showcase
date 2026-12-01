@@ -14,6 +14,9 @@ ASSETS = (
     "lead-model.js",
     "api-client.js",
     "app.js",
+    "architecture-canopy.svg",
+    "architecture-meridian.svg",
+    "architecture-studio.svg",
 )
 
 
