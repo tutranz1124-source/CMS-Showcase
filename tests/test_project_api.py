@@ -52,6 +52,20 @@ class ProjectApiTests(unittest.TestCase):
                 r = self.client.post("/api/admin/projects", json={**self.payload, **invalid}, headers=self.auth)
                 self.assertEqual(r.status_code, 422, r.text)
 
+    def test_enriched_seed_only_on_new_database(self):
+        first = self.client.get("/api/projects/the-canopy").json()
+        self.assertEqual(first["propertyType"], "Residential")
+        self.assertEqual(first["gallery"], ["hero", "interior"])
+        self.assertTrue(first["highlights"])
+        first.pop("id")
+        first.update(extendedDescription="Saved user content", gallery=[], highlights=[])
+        self.assertEqual(self.client.put("/api/admin/projects/p1", json=first, headers=self.auth).status_code, 200)
+        with TestClient(create_app(self.path, self.token), base_url="http://localhost") as other:
+            saved = other.get("/api/projects/the-canopy").json()
+            self.assertEqual(saved["extendedDescription"], "Saved user content")
+            self.assertEqual(saved["gallery"], [])
+            self.assertEqual(saved["highlights"], [])
+
     def test_seed_and_restart(self):
         self.assertEqual(len(self.client.get("/api/projects").json()), 2)
         self.assertEqual(len(self.client.get("/api/admin/projects", headers=self.auth).json()), 3)

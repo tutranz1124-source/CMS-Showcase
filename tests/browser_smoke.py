@@ -112,7 +112,16 @@ class BrowserSmoke(unittest.TestCase):
         url = start_server(self, "http.server", ["{port}", "--bind", "127.0.0.1", "--directory", str(webroot)]) + "/CMS-Showcase"
         # The functional suite must not depend on the stock-photo CDN.
         self.context.route("https://images.pexels.com/**", lambda route: route.abort())
+        self.page.goto(url + "/#project/the-canopy")
+        expect(self.page.locator(".detail-highlights")).to_contain_text("Landscape-led residential concept")
+        expect(self.page.locator(".detail-gallery figure")).to_have_count(2)
         self.admin(url)
+        self.page.locator(".demo-guide-link").click()
+        self.page.locator("#demo-guide summary").click()
+        expect(self.page.locator(".demo-guide-steps li")).to_have_count(5)
+        expect(self.page.locator(".demo-guide-steps")).to_be_visible()
+        self.page.locator(".demo-guide-steps a").first.click()
+        expect(self.page.locator("#projects-admin")).to_be_visible()
         self.create_property("Browser Smoke Property")
         self.page.reload()
         expect(self.page.locator("#rows").get_by_text("Browser Smoke Property", exact=True)).to_be_visible()

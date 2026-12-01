@@ -1003,3 +1003,13 @@ html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art
   #public .hero-bottom,#public .hero-collection,#public .consultation-panel{min-width:0}
   #hero-projects .hero-project{min-height:44px}
 }
+
+/* Optional demo guide: no modal, automatic writes or extra route. */
+#admin .demo-guide-link{font-size:.8rem;color:#f3efdf;padding:.55rem .5rem;min-height:44px;display:flex;align-items:center;text-underline-offset:3px}
+#admin .demo-guide{margin-top:1rem}
+#admin .demo-guide summary{font-size:.94rem;font-weight:650;cursor:pointer;min-height:44px;padding:.65rem 0}
+.demo-guide-steps{padding-inline-start:1.4rem;margin:.7rem 0 0}
+.demo-guide-steps li{padding:.5rem 0 .75rem;overflow-wrap:anywhere}
+.demo-guide-steps a{font-weight:600;color:#46553b;text-underline-offset:3px}
+.demo-guide-steps p{font-size:.85rem;color:#62685b;margin:.25rem 0}
+#admin .demo-guide-link:focus-visible{outline-color:#f1dfac}

@@ -2,7 +2,7 @@
 
 ## Online (no setup)
 
-Open the [website](https://tutranz1124-source.github.io/CMS-Showcase/) and [CMS workspace](https://tutranz1124-source.github.io/CMS-Showcase/#admin). Use a fresh private browser window for an isolated demonstration. All records are fictional and changes stay in that browser.
+Open the [website](https://tutranz1124-source.github.io/CMS-Showcase/) and [CMS workspace](https://tutranz1124-source.github.io/CMS-Showcase/#admin). Use a fresh private browser window for an isolated demonstration. Open Overview → Explore the CMS in five steps for an optional in-app guide. Fresh records include populated sample detail sections; older saved records are unchanged. All records are fictional and changes stay in that browser.
 
 | Sequence | Action | Expected result |
 | --- | --- | --- |

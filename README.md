@@ -19,7 +19,7 @@ A full-stack real estate content management portfolio project, demonstrating a s
 | Leads | Submit a fictional enquiry, retain campaign labels and update its status |
 | Overview | Inspect derived content and enquiry totals and use quick actions |
 
-The [walkthrough](docs/DEMO_WALKTHROUGH.md) demonstrates the complete sequence without real contact data.
+The [walkthrough](docs/DEMO_WALKTHROUGH.md) demonstrates the complete sequence without real contact data. The Overview includes an optional five-step guide. Fresh demo records include fictional extended descriptions, classifications, highlights and galleries; existing saved records are not enriched or overwritten.
 
 ## Technical design
 

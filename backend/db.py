@@ -28,6 +28,15 @@ SEED = (
 )
 
 
+# Only fresh databases receive the enriched fictional seed. Existing rows and
+# older migration fixtures are never rewritten.
+SEED_CONTENT = {
+    "p1": {"propertyType":"Residential","developmentStage":"Concept","extendedDescription":"The Canopy is a fictional design study exploring a quieter relationship between home and landscape. Shared garden spaces and sheltered thresholds connect the imagined residences to the outdoors.\n\nThe collection studies how natural textures, generous daylight and simple circulation can support everyday routines. Images illustrate the design direction rather than a real development.","highlights":["Landscape-led residential concept","Sheltered outdoor gathering spaces","Natural textures and generous daylight"],"gallery":["hero","interior"]},
+    "p2": {"propertyType":"Residential","developmentStage":"Concept","extendedDescription":"Meridian House imagines an urban waterfront address shaped by light, views and the rhythm of the surrounding landscape. The concept pairs a contemporary building silhouette with welcoming shared spaces.\n\nInterior studies emphasize flexible rooms, warm finishes and a gradual transition between private living and communal areas. This is an illustrative portfolio concept.","highlights":["Waterfront-inspired architectural concept","Flexible living arrangements","Warm, understated interior palette"],"gallery":["interior","studio"]},
+    "p3": {"propertyType":"Mixed-use","developmentStage":"Concept","extendedDescription":"Studio Quarter is an unpublished fictional study of spaces for creative work and everyday living. Its concept explores adaptable rooms, textured facades and shared spaces for informal collaboration.","highlights":["Adaptable mixed-use concept","Creative workspace study","Textured architectural materials"],"gallery":["studio","interior"]},
+}
+
+
 @contextmanager
 def connection(path: Path, write: bool = False):
     db = sqlite3.connect(path, timeout=5)
@@ -48,7 +57,8 @@ def initialize(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     with connection(path, write=True) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version == 0:
+        fresh_database = version == 0
+        if fresh_database:
             db.execute("""CREATE TABLE projects (
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL, location TEXT NOT NULL, description TEXT NOT NULL,
@@ -108,6 +118,11 @@ def initialize(path: Path):
             version = 5
         if version != 5:
             raise RuntimeError("Unsupported database schema version")
+        if fresh_database:
+            for project_id, content in SEED_CONTENT.items():
+                columns = tuple(content)
+                values = [json.dumps(content[key], ensure_ascii=False) if key in JSON_FIELDS else content[key] for key in columns]
+                db.execute("UPDATE projects SET " + ", ".join(key + " = ?" for key in columns) + " WHERE id = ?", (*values, project_id))
 
 
 def available_slug(db, title: str) -> str:
