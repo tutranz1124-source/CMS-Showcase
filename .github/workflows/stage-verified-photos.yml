@@ -1,0 +1,44 @@
+name: Stage verified website photography
+on:
+  push:
+    branches: [staging/07a2-photo-assets]
+    paths:
+      - .github/workflows/stage-verified-photos.yml
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'tutranz1124-source/CMS-Showcase' && github.ref == 'refs/heads/staging/07a2-photo-assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging/07a2-photo-assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cms-prepared-photo-assets
+          run-id: 46608075745
+          github-token: ${{ github.token }}
+          path: prepared-photos
+      - name: Verify reviewed manifest and package
+        run: |
+          echo '72481e3cd8ede60622657e0fcb53e85405c457ed9c85d6c02c0ac1320f0e565b  prepared-photos/manifest.json' | sha256sum -c -
+          python scripts/build_pages.py offline-demo --photos prepared-photos
+          test ! -e photos
+          cp -r offline-demo/photos photos
+          cp prepared-photos/manifest.json photos/manifest.json
+      - name: Stage assets only on isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- photos
+          git diff --cached --stat
+          git commit -m 'Stage 10 verified WebP website derivatives'
+          git push origin HEAD:refs/heads/staging/07a2-photo-assets
