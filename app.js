@@ -206,7 +206,7 @@ function render(){
   refreshMotion();
 }
 function openEditor(id,focus=true){
-  if(focus&&editorDirty(form)&&!confirm("Discard unsaved property changes?"))return;
+  if(focus&&editorDirty(form)&&!confirm("Discard unsaved property changes?"))return false;
   editing=id;form.reset();const item=items.find(x=>x.id===id);
   byId("editor-title").textContent=item?"Edit property":"New property";
   if(item)for(const field of ["title","slug","location","description","status","landingUrl","seoTitle","seoDescription","coverImage","coverAlt"])form.elements.namedItem(field).value=item[field];
@@ -217,6 +217,7 @@ function openEditor(id,focus=true){
   for(const group of form.querySelectorAll("details"))group.open=Boolean(item&&(group.classList.contains("property-content-fields")?item.propertyType||item.developmentStage||item.extendedDescription||item.highlights.length||item.gallery.length:group.querySelector("[name=landingUrl]")?item.landingUrl:item.seoTitle||item.seoDescription));
   updateCoverPreview();updateGalleryPreview();updateEditorSelection();markClean(form);
   if(focus)form.elements.namedItem("title").focus();
+  return true;
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();if(LOCAL_MODE&&(!ready||!authenticated||pending))return;const data=new FormData(form);
@@ -279,14 +280,15 @@ function route(options={}){
   const smoothPublic=options.smoothPublic===true&&!byId("public").hidden;
   const navigated=ready&&lastRenderedHash!==location.hash;
   if(ready)lastRenderedHash=location.hash;
-  const settingsView=location.hash==="#admin/settings";
-  const leadsView=location.hash==="#admin/leads";
-  const admin=location.hash==="#admin"||settingsView||leadsView;
-  byId("projects-admin").hidden=settingsView||leadsView;
-  byId("admin").querySelector("h1").textContent=settingsView?"Website settings":leadsView?"Consultation leads":"Projects";
-  byId("settings-admin").hidden=!settingsView;
-  byId("leads-admin").hidden=!leadsView;
-  for(const [id,active] of [["projects-tab",!settingsView&&!leadsView],["settings-tab",settingsView],["leads-tab",leadsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
+  const views=[["#admin","projects","Projects"],["#admin/overview","overview","Overview"],["#admin/campaigns","campaigns","Campaign management"],["#admin/settings","settings","Website settings"],["#admin/leads","leads","Consultation leads"]];
+  const current=views.find(([hash])=>hash===location.hash);
+  const admin=Boolean(current);
+  byId("admin").querySelector("h1").textContent=current?.[2]||"CMS workspace";
+  for(const [hash,key] of views){
+    const active=hash===location.hash;
+    byId(key+"-admin").hidden=!active;
+    if(active)byId(key+"-tab").setAttribute("aria-current","page");else byId(key+"-tab").removeAttribute("aria-current");
+  }
   const detail=location.hash.startsWith("#project/");
   byId("admin").hidden=!ready||!admin;byId("public").hidden=!ready||admin||detail;byId("project-detail").hidden=!ready||!detail;
   byId("login-panel").hidden=!LOCAL_MODE||authenticated;
@@ -458,10 +460,96 @@ leadForm.elements.namedItem("projectId").addEventListener("change",()=>{
     byId("lead-feedback").textContent="";
   }
 });
+// Derived business views: the saved project and enquiry collections remain authoritative.
+const campaignForm=byId("campaign-builder");
+let generatedCampaign=null;
+function clearCampaignLink(){
+  generatedCampaign=null;byId("campaign-result").hidden=true;byId("campaign-url").value="";
+  byId("campaign-test").removeAttribute("href");byId("campaign-matches").textContent="";
+}
+function businessStat(label,value,href){
+  const el=node(href?"a":"div",undefined,"stat business-stat");
+  if(href)el.href=href;
+  el.append(node("strong",String(value)),node("span",label,"muted"));
+  return el;
+}
+function editFromBusiness(id){
+  if(!openEditor(id))return;
+  location.hash="#admin";
+  requestAnimationFrame(()=>form.elements.namedItem("title").focus());
+}
+byId("overview-new").addEventListener("click",()=>editFromBusiness(null));
+function renderBusinessWorkspace(){
+  const allowed=!LOCAL_MODE||authenticated;
+  const overview=byId("overview-stats"),recent=byId("overview-recent"),rows=byId("campaign-rows"),stats=byId("campaign-stats");
+  for(const el of [overview,recent,rows,stats])el.replaceChildren();
+  const select=campaignForm.elements.namedItem("projectId");
+  const previous=select.value;
+  select.replaceChildren(new Option("Choose a property",""));
+  if(!allowed){clearCampaignLink();campaignForm.reset();byId("campaign-feedback").textContent="";return;}
+  const published=items.filter(p=>p.status==="published"),linked=items.filter(p=>p.landingUrl),active=linked.filter(p=>p.status==="published");
+  const counts=leadCounts(leads);
+  overview.append(businessStat("Published properties",published.length,"#admin"),businessStat("Draft properties",items.length-published.length,"#admin"),businessStat("Published linked campaigns",active.length,"#admin/campaigns"),businessStat("New enquiries",counts.new,"#admin/leads"));
+  const projectsById=new Map(items.map(item=>[item.id,item]));
+  for(const lead of [...leads].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5)){
+    const entry=node("div",undefined,"overview-recent-entry");
+    entry.append(node("strong",lead.topic),node("small",leadProjectTitle(lead,projectsById)+" · "+new Date(lead.createdAt).toLocaleDateString(),"muted"),node("span",lead.status,"muted"));recent.append(entry);
+  }
+  if(!leads.length)recent.append(node("p","No enquiries yet.","empty-state"));
+  stats.append(businessStat("Published links",active.length),businessStat("Draft links",linked.length-active.length),businessStat("Unlinked properties",items.length-linked.length));
+  for(const item of items){
+    const row=node("article",undefined,"campaign-entry");row.dataset.projectId=item.id;
+    const title=node("div",undefined,"campaign-title");
+    title.append(node("h3",item.title),node("span",item.status==="draft"?"Draft":item.landingUrl?"Published link":"Not linked","publication "+(item.status==="published"&&item.landingUrl?"published":"draft")));
+    const actions=node("div",undefined,"actions");
+    const edit=node("button","Edit property","secondary");edit.type="button";edit.setAttribute("aria-label","Edit campaign for "+item.title);edit.addEventListener("click",()=>editFromBusiness(item.id));actions.append(edit);
+    if(item.status==="published"&&item.landingUrl){
+      const link=node("a","Open campaign","button secondary");link.href=LOCAL_MODE?publicPath("campaigns",item.slug):item.landingUrl;
+      if(!LOCAL_MODE&&item.landingUrl.startsWith("https://")){link.target="_blank";link.rel="noopener noreferrer";}
+      actions.append(link);
+    }
+    const metrics=campaignLeadCounts(leads,item.id);
+    row.append(title,node("p",item.landingUrl?(item.landingUrl==="./landing-demo.html"?"Bundled sample landing page":item.landingUrl):"No landing page assigned","muted campaign-destination"),node("p",metrics.total+" tagged enquiries · "+metrics.new+" new","muted"),actions);rows.append(row);
+  }
+  if(!items.length)rows.append(node("p","Create a property to link its campaign.","empty-state"));
+  for(const item of active)select.add(new Option(item.title,item.id));
+  if(active.some(item=>item.id===previous))select.value=previous;
+  campaignForm.querySelector('button[type="submit"]').disabled=active.length===0;
+  if(generatedCampaign){
+    const item=active.find(item=>item.id===generatedCampaign.projectId);
+    if(!item||item.slug!==generatedCampaign.slug||item.landingUrl!==generatedCampaign.landingUrl||select.value!==item.id)clearCampaignLink();
+    else updateCampaignMatches();
+  }
+}
+function updateCampaignMatches(){
+  if(!generatedCampaign)return;
+  const counts=campaignLeadCounts(leads,generatedCampaign.projectId,generatedCampaign.labels);
+  byId("campaign-matches").textContent=counts.total+" saved enquiries with this project and all three matching labels · "+counts.new+" new";
+}
+campaignForm.addEventListener("input",()=>{clearCampaignLink();byId("campaign-feedback").textContent="";});
+campaignForm.addEventListener("change",()=>{clearCampaignLink();byId("campaign-feedback").textContent="";});
+campaignForm.addEventListener("submit",event=>{
+  event.preventDefault();if(LOCAL_MODE&&!authenticated)return;
+  const data=Object.fromEntries(new FormData(campaignForm));
+  const item=items.find(p=>p.id===data.projectId);
+  const labels=Object.fromEntries(UTM_FIELDS.map(key=>[key,data[key].trim()]));
+  try{
+    const url=campaignEnquiryUrl(location.href,item,labels);
+    generatedCampaign={projectId:item.id,slug:item.slug,landingUrl:item.landingUrl,labels};
+    byId("campaign-url").value=url;byId("campaign-test").href=url;byId("campaign-result").hidden=false;updateCampaignMatches();
+    byId("campaign-feedback").textContent="Link generated. No advertising service contacted.";
+  }catch(error){clearCampaignLink();byId("campaign-feedback").textContent=error.message;}
+});
+byId("campaign-copy").addEventListener("click",async()=>{
+  const input=byId("campaign-url");if(!generatedCampaign)return;
+  try{await navigator.clipboard.writeText(input.value);byId("campaign-feedback").textContent="Link copied.";}
+  catch{input.focus();input.select();byId("campaign-feedback").textContent="Select and copy the URL manually.";}
+});
 function renderLeadStats(){
   const counts=leadCounts(leads);
   const summary=byId("lead-stats");summary.replaceChildren();
   for(const state of LEAD_STATES){const stat=node("div",undefined,"lead-stat");stat.append(node("strong",String(counts[state])),node("span",state,"muted"));summary.append(stat);}
+  renderBusinessWorkspace();
 }
 function renderLeads(){
   const rows=byId("lead-rows");rows.replaceChildren();
@@ -600,7 +688,7 @@ document.addEventListener("click",event=>{
   const link=event.target.closest?.("a[href]");
   if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
   const hash=link.getAttribute("href");
-  if(!["#public","#projects","#consultation","#admin","#admin/settings","#admin/leads"].includes(hash))return;
+  if(!["#public","#projects","#consultation","#admin","#admin/overview","#admin/campaigns","#admin/settings","#admin/leads"].includes(hash))return;
   event.preventDefault();
   const publicAnchor=["#public","#projects","#consultation"].includes(hash);
   if(location.hash===hash){if(publicAnchor)scrollPublicAnchor(hash,true);return;}

@@ -79,3 +79,20 @@ test("optional property details preserve old records and validate bounded lists"
   assert.equal(next.gallery.length,2);
   for(const value of [{gallery:["hero","hero"]},{gallery:["auto"]},{propertyType:"Unknown"},{highlights:["x".repeat(101)]}])assert.throws(()=>context.normalizePropertyContent(value));
 });
+
+test("tagged enquiry URLs and recorded counts use exact project and campaign labels",()=>{
+  const project={id:"p1",slug:"canopy",status:"published",landingUrl:"./landing-demo.html"};
+  const labels={utm_source:"demo",utm_medium:"cpc",utm_campaign:"spring"};
+  const href=context.campaignEnquiryUrl("https://example.com/CMS-Showcase/?old=1#admin/campaigns",project,labels);
+  const url=new URL(href);
+  assert.equal(url.pathname,"/CMS-Showcase/");
+  assert.equal(url.hash,"#consultation/canopy?source=sample-campaign");
+  assert.equal(url.searchParams.get("utm_campaign"),"spring");
+  assert.equal(url.searchParams.has("old"),false);
+  assert.throws(()=>context.campaignEnquiryUrl(href,{...project,status:"draft"},labels));
+  assert.throws(()=>context.campaignEnquiryUrl(href,project,{...labels,utm_source:"bad@example.com"}));
+  const records=[{projectId:"p1",status:"new",attribution:labels},{projectId:"p1",status:"closed",attribution:{...labels,utm_medium:"email"}},{projectId:"p2",status:"new",attribution:labels},{projectId:"p1",status:"new",attribution:{}}];
+  assert.equal(context.campaignLeadCounts(records,"p1").total,2);
+  assert.equal(context.campaignLeadCounts(records,"p1",labels).total,1);
+  assert.equal(context.campaignLeadCounts(records,"p1",labels).new,1);
+});

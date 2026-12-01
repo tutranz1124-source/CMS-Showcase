@@ -2,7 +2,7 @@
 
 A compact full-stack real estate CMS portfolio project inspired by business website publishing and marketing workflows. Built independently with fictional branding, properties, campaigns and leads. No client code, production records, credentials or client media.
 
-**Status: public static demo available; local backend is a portfolio edition.** V8 CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
+**Status: public static demo available; local backend is a portfolio edition.** CMS-06C CI and Pages passed; check current revision results before release. [Live demo](https://tutranz1124-source.github.io/CMS-Showcase/).
 
 [Verification workflow](.github/workflows/verify.yml) · [Release notes](docs/CMS-05F.md) · [Actions](https://github.com/tutranz1124-source/CMS-Showcase/actions)
 
@@ -25,7 +25,8 @@ The static edition is an interactive showcase, not a secure CMS or shared websit
 
 - Projects: create, edit, delete, draft/publish, stable unique slugs and public listings.
 - Website settings: editable branding, homepage, collection and consultation copy, hero imagery, section order and optional artwork/thumbnails. Compact unsaved-content preview and property/site edit-loss protection.
-- Campaigns: attach an HTTPS landing URL or a bundled fictional sample. Local /campaigns/{slug} checks project publication before serving a campaign entry point.
+- CMS overview: saved content totals, recent synthetic enquiries and quick actions.
+- Campaigns: linked-property inventory, tagged first-party enquiry link generator and recorded enquiry counts. Attach an HTTPS landing URL or a bundled fictional sample. Local /campaigns/{slug} checks project publication before serving a campaign entry point.
 - Consultation leads: predefined topics, optional published project, source and bounded UTM labels, status and internal demo notes. Server-generated IDs/timestamps and historical project snapshots.
 - Marketing: optional SEO title/description, GA4, Google Ads and Meta Pixel identifier configuration. Tracking is preview only; no live tags or conversion events.
 - Local backend: validated REST endpoints, transactional SQLite migrations, authorization, session expiry, CSRF, security response headers and an explicit public-file allowlist.
@@ -56,7 +57,7 @@ $env:CMS_ADMIN_TOKEN = (.\.venv\Scripts\python.exe -c "import secrets; print(sec
 
 Open http://127.0.0.1:8000/ and select CMS workspace. Enter the generated secret in the login form (view it privately in your shell with `$env:CMS_ADMIN_TOKEN`). Never commit the secret or put it in URLs. /docs links to the local OpenAPI JSON reference without external scripts.
 
-Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2 MiB output, 40 images and 40 MiB total. Only published project covers and the current hero are publicly served; deletion of referenced images is blocked. Keep a copy of your local SQLite database with the server stopped.
+Uploaded images are limited to 5 MiB input, 16 megapixels, 1800px output edge, 2 MiB output, 40 images and 40 MiB total. Only published project covers, galleries and the current hero are publicly served; deletion of referenced images is blocked. Keep a copy of your local SQLite database with the server stopped.
 
 SQLite data is stored in backend/data/cms.sqlite3 by default; CMS_DB_PATH can override it. Initial fictional records are seeded once. A restart preserves the database but invalidates process-local sessions. Use one loopback-bound worker. Do not expose the server to the internet. No default password, no cloud service.
 

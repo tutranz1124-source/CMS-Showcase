@@ -25,3 +25,9 @@ function makeDemoLead({id,createdAt,topic,source,projectId,attribution},projects
 function leadCounts(records){const counts={new:0,contacted:0,closed:0};for(const record of records)if(Object.hasOwn(counts,record.status))counts[record.status]++;return counts;}
 
 function leadProjectTitle(lead,projectsById){if(!lead.projectTitle)return "General enquiry";const current=projectsById.get(lead.projectId);return current?current.title:lead.projectTitle+" (removed project)";}
+
+function campaignLeadCounts(records,projectId,labels=null){
+  const matching=records.filter(record=>record.projectId===projectId&&record.attribution?.utm_campaign&&
+    (!labels||UTM_FIELDS.every(key=>record.attribution[key]===labels[key])));
+  return {total:matching.length,new:matching.filter(record=>record.status==="new").length};
+}

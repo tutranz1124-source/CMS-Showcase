@@ -947,3 +947,24 @@ html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art
 .detail-facts{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.5rem}.detail-facts span{padding:.4rem .85rem;border:1px solid #d8d4c6;border-radius:999px;font-size:.83rem;color:#46553b;background:#f7f3eb}
 .detail-section{margin:1.8rem 0;padding-top:1.25rem;border-top:1px solid #e1ddd2}.detail-section h2{margin:0 0 .8rem}.detail-long-copy{white-space:pre-line;max-width:75ch;overflow-wrap:anywhere}.detail-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.7rem 1.5rem;padding-left:1.25rem}.detail-highlights li{overflow-wrap:anywhere}
 .detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1rem}.detail-gallery figure{margin:0;min-width:0}.detail-gallery .property-art{height:auto;aspect-ratio:4/3;min-height:0;border-radius:12px}.detail-gallery figcaption{font-size:.75rem;color:#62685b;margin-top:.4rem}.property-classification{font-size:.76rem!important;color:#657454!important}
+
+/* CMS-06D: derived workspace overview and campaign operations. */
+.overview-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.7rem;margin:1rem 0}
+.business-stat{text-decoration:none;min-width:0;display:block}
+#admin a.business-stat:hover{border-color:#8a9a75;background:#f0f2e8}
+.business-stat .muted{display:block;line-height:1.4}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;margin-top:1rem}
+.workspace-shortcuts{display:grid;gap:.6rem}
+.workspace-shortcuts>*{text-align:center}
+.overview-recent-entry{display:grid;gap:.2rem;padding:.75rem 0;border-bottom:1px solid #e1ddd2;overflow-wrap:anywhere}
+.overview-recent-entry:last-child{border-bottom:0}
+.campaign-entry{padding:1rem 0;border-top:1px solid #e1ddd2}
+.campaign-title{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.campaign-title h3{font-size:1rem;margin:0;overflow-wrap:anywhere}
+.campaign-destination{overflow-wrap:anywhere}
+.campaign-entry p{margin:.45rem 0}
+.campaign-entry .actions{margin-top:.8rem}
+.campaign-builder{margin-top:1rem}
+.campaign-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+#campaign-result{padding:1rem;margin-top:1rem;background:#f1f2e9;border-radius:12px}
+@media(max-width:760px){.overview-grid,.campaign-labels{grid-template-columns:minmax(0,1fr)}.campaign-labels{gap:0}}

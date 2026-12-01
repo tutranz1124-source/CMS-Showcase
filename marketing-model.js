@@ -29,3 +29,15 @@ function pageMetadata(site,project,admin,missing){
   if(project)return {title:project.seoTitle||project.title+" — "+site.brand,description:project.seoDescription||project.description.slice(0,160)};
   return {title:site.brand+" — CMS Showcase",description:site.heroDescription.slice(0,160)};
 }
+
+// Build a first-party enquiry URL, not a tracking redirect or external landing URL.
+function campaignEnquiryUrl(base,project,labels){
+  if(!project||project.status!=="published"||!project.landingUrl||!validSlug(project.slug))throw new Error("Choose a published linked property");
+  const normalized=normalizeAttribution(labels);
+  if(!UTM_FIELDS.every(key=>normalized[key]&&normalized[key]===labels[key]))throw new Error("Complete all three campaign labels using the allowed characters");
+  const url=new URL(base);
+  if(!["http:","https:"].includes(url.protocol))throw new Error("Open the CMS over HTTP or HTTPS");
+  url.search=new URLSearchParams(normalized).toString();
+  url.hash="consultation/"+project.slug+(project.landingUrl==="./landing-demo.html"?"?source=sample-campaign":"");
+  return url.href;
+}
