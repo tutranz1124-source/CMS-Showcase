@@ -25,4 +25,4 @@ Follow the [README setup](../README.md#full-stack-edition-windows-powershell) us
 
 0:00–0:25 — Public website and mobile layout. 0:25–1:05 — Draft, media assignment, publishing. 1:05–1:30 — Live content preview. 1:30–2:00 — Tagged campaign and enquiry. 2:00–2:30 — Local architecture, security and CI evidence.
 
-This is a recording script, not an existing video. The CI workflow captures selected desktop/mobile views as a downloadable artifact. Captures use synthetic data and block external photos for reproducibility; they are not screenshots of the live stock-photo experience. For a portfolio video, record the actual live Pages view separately and keep credentials out of frame.
+This is a recording script, not an existing video. The CI workflow captures selected desktop/mobile views as a downloadable artifact. Captures use synthetic data and block external requests. Static captures use the committed WebP photographs; local captures use bundled illustrations. They do not prove the live deployment is visually identical. For a portfolio video, record the actual live Pages view separately and keep credentials out of frame.

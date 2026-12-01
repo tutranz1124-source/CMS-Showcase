@@ -11,8 +11,8 @@ Baseline verified on December 1, 2026: commit 7623cbcc257f4c9c57c7b462edc21a5493
 | Resource budgets | 204,843 total / 262,144 limit; CSS 79,102 / 98,304; JS 68,838 / 98,304 bytes |
 | Public Pages | [Baseline deployment succeeded](https://github.com/tutranz1124-source/CMS-Showcase/actions/runs/46605674221) |
 | Current revision | Check current Actions result; no result is claimed in advance |
-| Screenshot artifact | New capture step; current CI must complete |
-| Live visual review and actual stock-photo delivery | Pending |
+| Screenshot artifact | Portfolio baseline cf39b7a CI succeeded and generated artifacts |
+| Live visual review and actual stock-photo delivery | Ten verified self-hosted derivatives promoted; latest deployment/browser verification pending |
 | Windows run and restore rehearsal | Pending manual verification; Linux CI backup reopen passed |
 | Firefox / Safari / real device checks | Pending |
 | Full accessibility / performance certification | Not claimed |

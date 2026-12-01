@@ -175,11 +175,11 @@ button,.button{border-radius:4px}
 
 /* Licensed photography: one source per scene. Variables are defined only in demo mode; retain the existing selector order and SVG fallback layers. */
 html:has(meta[name="cms-mode"][content="demo"]){
-  --stock-hero:url("https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260");
-  --stock-canopy:url("https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260");
-  --stock-meridian:url("https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000");
-  --stock-studio:url("https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000");
-  --stock-interior:url("https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260");
+  --stock-hero:url("./photos/hero-1280.webp");
+  --stock-canopy:url("./photos/canopy-1280.webp");
+  --stock-meridian:url("./photos/meridian-1280.webp");
+  --stock-studio:url("./photos/studio-1280.webp");
+  --stock-interior:url("./photos/interior-1280.webp");
 }
 html:has(meta[name="cms-mode"][content="demo"]) .hero-image{background-image:var(--stock-hero),url("./architecture-canopy.svg");background-position:center,center;background-size:cover;background-repeat:no-repeat}
 html:has(meta[name="cms-mode"][content="demo"]) .property-art.art-canopy,html:has(meta[name="cms-mode"][content="demo"]) .record-thumb.art-canopy{background-image:var(--stock-canopy),url("./architecture-canopy.svg")}
@@ -1013,3 +1013,6 @@ html:has(meta[name="cms-mode"][content="demo"]) :is(.media-preview,.property-art
 .demo-guide-steps a{font-weight:600;color:#46553b;text-underline-offset:3px}
 .demo-guide-steps p{font-size:.85rem;color:#62685b;margin:.25rem 0}
 #admin .demo-guide-link:focus-visible{outline-color:#f1dfac}
+
+/* Static photography: use the smaller derivative on narrow viewports. Local mode keeps bundled SVGs. */
+@media(max-width:680px){html:has(meta[name="cms-mode"][content="demo"]){--stock-hero:url("./photos/hero-640.webp");--stock-canopy:url("./photos/canopy-640.webp");--stock-meridian:url("./photos/meridian-640.webp");--stock-studio:url("./photos/studio-640.webp");--stock-interior:url("./photos/interior-640.webp");}}

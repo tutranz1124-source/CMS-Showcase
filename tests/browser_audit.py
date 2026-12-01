@@ -18,7 +18,8 @@ from browser_smoke import ROOT, start_server
 
 REPORT = {"scope": "Chromium; external requests blocked; synthetic records only", "pages": [], "budgets": {}}
 OUTPUT = ROOT / "audit-results" / "browser-audit.json"
-PACKAGE_LIMIT = 256 * 1024
+PACKAGE_LIMIT = 256 * 1024  # HTML/CSS/JS/SVG shell
+PHOTO_LIMIT = 1500 * 1024
 CSS_LIMIT = 96 * 1024
 SCRIPT_LIMIT = 96 * 1024
 
@@ -121,7 +122,10 @@ class BrowserAudit(unittest.TestCase):
         sizes = {"packageBytes":sum(p.stat().st_size for p in files),
                  "cssBytes":sum(p.stat().st_size for p in files if p.suffix==".css"),
                  "scriptBytes":sum(p.stat().st_size for p in files if p.suffix==".js")}
-        REPORT["budgets"] = {**sizes,"packageLimit":PACKAGE_LIMIT,"cssLimit":CSS_LIMIT,"scriptLimit":SCRIPT_LIMIT}
+        photo_bytes = sum(p.stat().st_size for p in (package/"photos").glob("*.webp"))
+        REPORT["budgets"] = {**sizes,"photoBytes":photo_bytes,"totalWithPhotos":sizes["packageBytes"]+photo_bytes,"packageLimit":PACKAGE_LIMIT,"photoLimit":PHOTO_LIMIT,"cssLimit":CSS_LIMIT,"scriptLimit":SCRIPT_LIMIT}
+        self.assertEqual(len(list((package/"photos").glob("*.webp"))),10)
+        self.assertLessEqual(photo_bytes,PHOTO_LIMIT)
         self.assertLessEqual(sizes["packageBytes"],PACKAGE_LIMIT)
         self.assertLessEqual(sizes["cssBytes"],CSS_LIMIT)
         self.assertLessEqual(sizes["scriptBytes"],SCRIPT_LIMIT)
@@ -139,7 +143,7 @@ class BrowserAudit(unittest.TestCase):
         page.goto(url+"landing-demo.html")
         self.check_page(page,"landing","static")
         REPORT["staticBlockedHosts"]=sorted(set(external))
-        self.assertTrue(set(external)<= {"images.pexels.com"})
+        self.assertEqual(external,[])
         self.assertEqual(errors,[])
 
     def test_local(self):

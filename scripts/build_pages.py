@@ -4,9 +4,15 @@ import shutil
 import argparse
 import hashlib
 import json
-import re
 
 ROOT = Path(__file__).resolve().parents[1]
+PHOTO_SOURCES = {
+    "hero": "https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "canopy": "https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "meridian": "https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000",
+    "studio": "https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000",
+    "interior": "https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260",
+}
 ASSETS = (
     "index.html",
     "landing-demo.html",
@@ -46,24 +52,19 @@ def offline_photo_css(photo_directory: Path, css: str):
     if sum(map(len, assets.values())) > 1500 * 1024:
         raise ValueError("Photo budget exceeded")
     for key in keys:
-        pattern = r'(--stock-' + key + r':)url\("([^"]+)"\)'
-        match = re.search(pattern, css)
-        if not match or any(manifest[f"{key}-{width}.webp"]["source"] != match.group(2) for width in widths):
-            raise ValueError("Photo source mismatch")
-        css, count = re.subn(pattern, lambda m: m.group(1) + f'url("./photos/{key}-1280.webp")', css)
-        if count != 1:
-            raise ValueError("Unexpected photo declaration count")
-    css += '\n@media(max-width:680px){html:has(meta[name="cms-mode"][content="demo"]){' + "".join(
-        f'--stock-{key}:url("./photos/{key}-640.webp");' for key in keys) + '}}\n'
+        for width in widths:
+            name = f"{key}-{width}.webp"
+            if manifest[name]["source"] != PHOTO_SOURCES[key]:
+                raise ValueError("Photo source mismatch")
+            if f'--stock-{key}:url("./photos/{name}")' not in css:
+                raise ValueError("Missing responsive photo declaration")
     if "images.pexels.com" in css:
         raise ValueError("Remote photography reference remains")
     return css, assets
 
 
 def build(destination: Path, photo_directory: Path | None = None):
-    prepared = None
-    if photo_directory is not None:
-        prepared = offline_photo_css(photo_directory, (ROOT / "styles.css").read_text(encoding="utf-8"))
+    prepared = offline_photo_css(photo_directory or ROOT / "photos", (ROOT / "styles.css").read_text(encoding="utf-8"))
     # Require a fresh destination, so stale/private files cannot leak into the artifact.
     destination.mkdir(parents=True, exist_ok=False)
     for name in ASSETS:

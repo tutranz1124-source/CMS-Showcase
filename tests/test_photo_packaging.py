@@ -7,7 +7,7 @@ import unittest
 from PIL import Image
 
 from scripts.prepare_photos import prepare, SOURCES
-from scripts.build_pages import build
+from scripts.build_pages import build, ROOT
 
 
 class PhotoPackagingTests(unittest.TestCase):
@@ -42,6 +42,19 @@ class PhotoPackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build(rejected,photos)
             self.assertFalse(rejected.exists())
+
+    def test_committed_photo_assets_are_complete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            package = Path(temp)/"site"
+            build(package)
+            manifest = json.loads((ROOT/"photos/manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(manifest),10)
+            for name, item in manifest.items():
+                with Image.open(package/"photos"/name) as img:
+                    img.load()
+                    self.assertEqual(img.format,"WEBP")
+                    self.assertEqual(img.size,(item["width"],item["height"]))
+            self.assertNotIn("images.pexels.com",(package/"styles.css").read_text(encoding="utf-8"))
 
     def test_fetch_failure_leaves_no_output(self):
         with tempfile.TemporaryDirectory() as temp:

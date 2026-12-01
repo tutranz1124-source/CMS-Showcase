@@ -10,18 +10,16 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
-from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
 
 from PIL import Image, ImageOps
 
-SOURCES = {
-    "hero": "https://images.pexels.com/photos/20702842/pexels-photo-20702842/free-photo-of-photo-of-the-exterior-of-a-modern-house-with-a-swimming-pool.jpeg?auto=compress&dpr=1&h=750&w=1260",
-    "canopy": "https://images.pexels.com/photos/8667699/pexels-photo-8667699.jpeg?auto=compress&dpr=1&h=750&w=1260",
-    "meridian": "https://images.pexels.com/photos/7009248/pexels-photo-7009248.jpeg?auto=compress&w=1000",
-    "studio": "https://images.pexels.com/photos/28405903/pexels-photo-28405903.jpeg?auto=compress&w=1000",
-    "interior": "https://images.pexels.com/photos/26796815/pexels-photo-26796815/free-photo-of-interior-of-a-modern-living-room.jpeg?auto=compress&dpr=1&h=750&w=1260",
-}
+if __package__:
+    from .build_pages import PHOTO_SOURCES as SOURCES
+else:
+    from build_pages import PHOTO_SOURCES as SOURCES
+
 WIDTHS = (640, 1280)
 MAX_DOWNLOAD = 8 * 1024 * 1024
 MAX_PIXELS = 20_000_000

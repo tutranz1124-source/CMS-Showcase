@@ -37,7 +37,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=audit-16">
+<link rel="stylesheet" href="/styles.css?v=photos-18">
 </head>
 <body>
 <a class="skip-link button" href="#main-content">Skip to content</a>
