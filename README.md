@@ -1,0 +1,28 @@
+# CMS Showcase
+
+An independent, portfolio-safe real estate content management application inspired by common business website workflows. All data and branding are fictional. No client code, credentials, media or production records are included.
+
+## Project goals
+
+- Public real estate website with project listings, articles and consultation workflow.
+- Admin workspace for content editing, draft/publish states, media and landing page management, and lead processing.
+- A GitHub Pages interactive demo with isolated browser-local data.
+- A separately runnable local full-stack edition with a real REST API, SQLite, server-side validation and authentication.
+
+GitHub Pages is a static host. Demo editing is not a secure administration service and must never accept real customer data. Full-stack functionality must be demonstrated separately; no claims of production readiness or completed functionality are implied by the roadmap.
+
+## Implementation roadmap
+
+1. CMS-01 — repository foundation, public/demo admin navigation, synthetic data and responsive design.
+2. CMS-02 — project and article CRUD, draft/publish and preview, safe rendering, persistence.
+3. CMS-03 — media library, landing-page registry, consultation intake and lead workflow.
+4. CMS-04 — local REST API, SQLite migrations, authentication and authorization, validation.
+5. CMS-05 — integration tests, deployment checks, accessibility and portfolio case study.
+
+## Constraints
+
+No Vercel, paid cloud service, client credentials or live client integrations. Keep the solution small and demonstrable. Prefer relative URLs for GitHub project Pages. Public demo must clearly disclose simulated workflows and offer a reset. Maintain honest feature status and documented verification.
+
+## Status
+
+Project initialized; implementation and deployment not yet verified.
