@@ -57,6 +57,8 @@ function render(){
   }
   if(!items.length)rows.append(node("p","No properties. Create one to begin."));
   byId("feedback").textContent=warning;
+  renderLeadProjects();
+  renderLeads();
 }
 function openEditor(id){
   editing=id;form.reset();const item=items.find(x=>x.id===id);
@@ -93,15 +95,18 @@ byId("reset").addEventListener("click",()=>{
 });
 function route(){
   const settingsView=location.hash==="#admin/settings";
-  const admin=location.hash==="#admin"||settingsView;
-  byId("projects-admin").hidden=settingsView;
+  const leadsView=location.hash==="#admin/leads";
+  const admin=location.hash==="#admin"||settingsView||leadsView;
+  byId("projects-admin").hidden=settingsView||leadsView;
   byId("settings-admin").hidden=!settingsView;
-  for(const [id,active] of [["projects-tab",!settingsView],["settings-tab",settingsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
+  byId("leads-admin").hidden=!leadsView;
+  for(const [id,active] of [["projects-tab",!settingsView&&!leadsView],["settings-tab",settingsView],["leads-tab",leadsView]]){if(active)byId(id).setAttribute("aria-current","page");else byId(id).removeAttribute("aria-current");}
   const detail=location.hash.startsWith("#project/");
   byId("admin").hidden=!admin;byId("public").hidden=admin||detail;byId("project-detail").hidden=!detail;
   const content=byId("detail-content");content.replaceChildren();
   if(detail){const item=publishedProject(items,location.hash.slice(9));
     if(item){const art=node("div",undefined,"property-art detail-art");art.setAttribute("aria-hidden","true");content.append(node("h1",item.title,"admin-title"),node("p",item.location,"muted"),art,node("p",item.description));
+      const enquire=node("a","Request sample consultation","button");enquire.href="#consultation/"+item.slug;content.append(enquire);
       const landing=landingForProject(item);
       if(landing){const campaign=node("a","Explore campaign","button");campaign.href=landing;
         if(landing.startsWith("https://")){campaign.target="_blank";campaign.rel="noopener noreferrer";content.append(campaign,node("p","Opens the external campaign website in a new tab.","muted"));}
@@ -110,11 +115,13 @@ function route(){
     }
     else{content.append(node("h1","Project not available","admin-title"),node("p","This project may be unpublished, removed or available only in another browser."));}
     document.title=(item?item.title:"Project not available")+" — "+site.brand;
-  }else{document.title=(admin?(settingsView?"Website settings":"CMS workspace"):site.brand)+" — CMS Showcase";}
+  }else{document.title=(admin?(settingsView?"Website settings":leadsView?"Consultation leads":"CMS workspace"):site.brand)+" — CMS Showcase";}
   if(location.hash==="#projects")requestAnimationFrame(()=>byId("projects").scrollIntoView());
-  else window.scrollTo(0,0);
+  else if(location.hash==="#consultation"||location.hash==="#consultation?source=sample-campaign"||location.hash.startsWith("#consultation/")){
+    configureEnquiry(location.hash);requestAnimationFrame(()=>byId("consultation").scrollIntoView());
+  }else window.scrollTo(0,0);
   document.querySelectorAll(".topbar nav a").forEach(a=>{
-    if(a.getAttribute("href")===(admin?"#admin":"#public"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+    if(a.getAttribute("href")===(admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":"#public"))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
   });
 }
 // Independent keys keep website settings and project reset operations isolated.
@@ -147,5 +154,75 @@ siteForm.addEventListener("submit",event=>{
 });
 byId("site-discard").addEventListener("click",()=>{fillSiteForm();byId("site-feedback").textContent=siteWarning||"Unsaved changes discarded.";});
 byId("site-reset").addEventListener("click",()=>{if(confirm("Restore default website text? Projects will not change."))saveSite(normalizeSiteSettings({}),"Website defaults restored.");});
+const LEAD_KEY="form-field.cms.leads.v1";
+const leadForm=byId("lead-form");
+let leadWarning="";
+let leadSource="website";
+function loadLeads(){
+  try{const raw=localStorage.getItem(LEAD_KEY);return normalizeLeads(raw===null?[]:JSON.parse(raw));}
+  catch{leadWarning="Lead storage unavailable or invalid. No records loaded.";return [];}
+}
+let leads=loadLeads();
+function persistLeads(next){
+  const normalized=normalizeLeads(next);
+  try{localStorage.setItem(LEAD_KEY,JSON.stringify(normalized));leadWarning="";}
+  catch{leadWarning="Browser storage unavailable. Lead changes are session-only.";}
+  leads=normalized;renderLeads();return !leadWarning;
+}
+function renderLeadProjects(){
+  const select=leadForm.elements.namedItem("projectId");
+  const previous=select.value;
+  select.replaceChildren(new Option("General enquiry",""));
+  for(const item of items.filter(p=>p.status==="published"))select.add(new Option(item.title,item.id));
+  select.value=items.some(p=>p.id===previous&&p.status==="published")?previous:"";
+}
+function configureEnquiry(hash){
+  leadSource="website";
+  let projectId="";
+  if(hash==="#consultation?source=sample-campaign")leadSource="sample-campaign";
+  else if(hash.startsWith("#consultation/")){
+    const project=publishedProject(items,hash.slice("#consultation/".length));
+    if(project){projectId=project.id;leadSource="project";}
+  }
+  renderLeadProjects();leadForm.elements.namedItem("projectId").value=projectId;
+  byId("lead-source").textContent="Demo source: "+leadSource;
+  byId("lead-feedback").textContent="";
+}
+function renderLeads(){
+  const rows=byId("lead-rows");rows.replaceChildren();
+  byId("lead-stats").textContent=LEAD_STATES.map(s=>s+": "+leads.filter(l=>l.status===s).length).join(" · ");
+  for(const lead of [...leads].sort((a,b)=>b.createdAt-a.createdAt)){
+    const entry=node("article",undefined,"lead-entry");
+    const current=items.find(p=>p.id===lead.projectId);
+    const title=lead.projectTitle?(current?current.title:lead.projectTitle+" (removed project)"):"General enquiry";
+    entry.append(node("strong","Sample visitor · "+lead.topic),node("p",title+" · "+lead.source+" · "+new Date(lead.createdAt).toLocaleString(),"muted"));
+    const editor=node("form");
+    const stateLabel=node("label","Status");const state=node("select");
+    for(const value of LEAD_STATES)state.add(new Option(value,value));
+    state.value=lead.status;stateLabel.append(state);
+    const noteLabel=node("label","Internal demo note");const note=node("textarea");note.maxLength=300;note.rows=2;note.value=lead.note;noteLabel.append(note);
+    const save=node("button","Save");save.type="submit";
+    editor.append(stateLabel,noteLabel,save);
+    editor.addEventListener("submit",event=>{
+      event.preventDefault();
+      try{const saved=persistLeads(leads.map(l=>l.id===lead.id?{...l,status:state.value,note:note.value.trim()}:l));byId("lead-admin-feedback").textContent=saved?"Lead updated.":leadWarning;}
+      catch{byId("lead-admin-feedback").textContent="Invalid lead update.";}
+    });
+    entry.append(editor);rows.append(entry);
+  }
+  if(!leads.length)rows.append(node("p","No enquiries yet. Submit a sample enquiry from the website."));
+  byId("lead-admin-feedback").textContent=leadWarning;
+}
+leadForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(leads.length>=500){byId("lead-feedback").textContent="Demo limit reached. Clear leads in CMS before continuing.";return;}
+  const data=new FormData(leadForm);
+  try{
+    const lead=makeDemoLead({id:globalThis.crypto?.randomUUID?.()??("l"+Date.now()+"-"+Math.random().toString(36).slice(2)),createdAt:Date.now(),topic:data.get("topic"),source:leadSource,projectId:data.get("projectId")},items);
+    const saved=persistLeads([...leads,lead]);
+    byId("lead-feedback").textContent=saved?"Sample enquiry saved. View it in CMS Leads.":leadWarning;
+  }catch{byId("lead-feedback").textContent="Unable to submit this sample enquiry.";}
+});
+byId("lead-reset").addEventListener("click",()=>{if(confirm("Clear all fictional enquiries? Projects and website settings will not change.")){const saved=persistLeads([]);byId("lead-admin-feedback").textContent=saved?"Demo leads cleared.":leadWarning;}});
 window.addEventListener("hashchange",route);
-render();renderSite();fillSiteForm();byId("site-feedback").textContent=siteWarning;route();
+render();renderSite();fillSiteForm();byId("site-feedback").textContent=siteWarning;configureEnquiry(location.hash);route();
