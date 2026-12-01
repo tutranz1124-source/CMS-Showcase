@@ -78,6 +78,29 @@ function scrollPublicAnchor(hash,smooth){
     else window.scrollTo({top:0,behavior});
   });
 }
+// Presentation-only project filters never change the stored inventory.
+function filterProjectRows(){
+  const query=byId("project-search").value.trim().toLowerCase();
+  const status=byId("project-filter").value;
+  let visible=0;
+  for(const row of byId("rows").querySelectorAll(".record")){
+    const match=(!query||row.dataset.search.includes(query))&&(status==="all"||row.dataset.status===status);
+    row.hidden=!match;
+    if(match)visible++;
+  }
+  byId("project-results").textContent=visible+" of "+items.length+" properties";
+  byId("project-no-results").hidden=visible!==0||items.length===0;
+}
+function updateEditorSelection(){
+  for(const row of byId("rows").querySelectorAll(".record")){
+    const selected=editing!==null&&row.dataset.projectId===editing;
+    row.classList.toggle("record-selected",selected);
+    const edit=row.querySelector("button");
+    edit.setAttribute("aria-pressed",String(selected));
+  }
+}
+byId("project-search").addEventListener("input",filterProjectRows);
+byId("project-filter").addEventListener("change",filterProjectRows);
 function artClass(item){return item.id==="p2"?"art-meridian":item.id==="p3"?"art-studio":"art-canopy";}
 function render(){
   const published=items.filter(x=>x.status==="published");
@@ -104,7 +127,7 @@ function render(){
   }
   const rows=byId("rows");rows.replaceChildren();
   for(const item of items){
-    const row=node("div",undefined,"record");const details=node("div",undefined,"record-info");
+    const row=node("div",undefined,"record");row.dataset.projectId=item.id;row.dataset.status=item.status;row.dataset.search=[item.title,item.location,item.slug].join(" ").toLowerCase();const details=node("div",undefined,"record-info");
     const heading=node("div",undefined,"record-heading");heading.append(node("strong",item.title),node("span",item.status==="published"?"Published":"Draft","publication "+item.status));
     details.append(heading,node("div",(LOCAL_MODE?"/projects/":"#project/")+item.slug,"muted"));
     if(item.landingUrl)details.append(node("div",item.landingUrl==="./landing-demo.html"?"Sample campaign linked":"External campaign linked","muted"));
@@ -112,18 +135,20 @@ function render(){
     const edit=node("button","Edit","secondary");edit.type="button";edit.setAttribute("aria-label","Edit "+item.title);edit.addEventListener("click",()=>openEditor(item.id));const thumbnail=node("div",undefined,"record-thumb "+artClass(item));thumbnail.setAttribute("aria-hidden","true");row.append(thumbnail,details,edit);rows.append(row);
   }
   if(!items.length)rows.append(node("p","No properties yet. Select New property to get started.","empty-state"));
+  filterProjectRows();updateEditorSelection();
   byId("feedback").textContent=warning;
   renderLeadProjects(published);
   renderLeads();
   refreshMotion();
 }
-function openEditor(id){
+function openEditor(id,focus=true){
   editing=id;form.reset();const item=items.find(x=>x.id===id);
   byId("editor-title").textContent=item?"Edit property":"New property";
   if(item)for(const field of ["title","slug","location","description","status","landingUrl","seoTitle","seoDescription"])form.elements.namedItem(field).value=item[field];
   byId("delete").hidden=!item;
   for(const group of form.querySelectorAll("details"))group.open=Boolean(item&&(group.querySelector("[name=landingUrl]")?item.landingUrl:item.seoTitle||item.seoDescription));
-  form.elements.namedItem("title").focus();
+  updateEditorSelection();
+  if(focus)form.elements.namedItem("title").focus();
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();if(LOCAL_MODE&&(!ready||!authenticated||pending))return;const data=new FormData(form);
@@ -143,7 +168,7 @@ form.addEventListener("submit",async event=>{
   }
   let next;
   try{next=normalizeProjects(editing?items.map(x=>x.id===editing?item:x):[...items,item]);}catch{byId("feedback").textContent="Complete all fields within their length limits.";return;}
-  const saved=persist(next);openEditor(null);
+  const saved=persist(next);openEditor(null,false);
   byId("feedback").textContent=saved?"Property saved. Website preview updated.":warning;
 });
 byId("use-demo-landing").addEventListener("click",()=>{form.elements.namedItem("landingUrl").value="./landing-demo.html";});
@@ -153,13 +178,13 @@ byId("delete").addEventListener("click",async()=>{
   const item=items.find(x=>x.id===editing);
   if(!item||!confirm("Delete this property and remove its public page?"))return;
   if(LOCAL_MODE){await localAction("feedback",async()=>{await api("/api/admin/projects/"+encodeURIComponent(item.id),"DELETE");return refreshAfterProjectWrite("Property deleted.");});return;}
-  const saved=persist(items.filter(x=>x.id!==item.id));openEditor(null);
+  const saved=persist(items.filter(x=>x.id!==item.id));openEditor(null,false);
   byId("feedback").textContent=saved?"Property deleted.":warning;
 });
 byId("reset").addEventListener("click",()=>{
   if(LOCAL_MODE)return;
   if(!confirm("Replace this browser\'s project demo data with fictional defaults?"))return;
-  const saved=persist(fresh());openEditor(null);byId("feedback").textContent=saved?"Demo reset.":warning;
+  const saved=persist(fresh());openEditor(null,false);byId("feedback").textContent=saved?"Demo reset.":warning;
 });
 byId("skip-content").addEventListener("click",()=>{
   const active=document.querySelector("main:not([hidden])");
@@ -208,6 +233,9 @@ function route(options={}){
       if(location.hash==="#projects"||(!admin&&!detail&&smoothPublic))scrollPublicAnchor(location.hash,smoothPublic);
       else window.scrollTo({top:0,behavior:"instant"});
     }
+  }
+  if(navigated&&admin&&!byId("admin").contains(document.activeElement)){
+    byId("admin").focus({preventScroll:true});
   }
   const activeNav=admin?"#admin":location.hash.startsWith("#consultation")?"#consultation":detail||location.hash==="#projects"?"#projects":"#public";
   document.querySelectorAll(".topbar nav a").forEach(a=>{
@@ -369,7 +397,7 @@ function requireReload(message){
 }
 async function refreshAfterProjectWrite(message){
   try{
-    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null);route();return message;
+    items=normalizeProjects(await api("/api/admin/projects"));render();openEditor(null,false);route();return message;
   }catch(error){
     if(error.status===401)clearSession();
     requireReload(message+" Reload to refresh server data before making further changes.");
@@ -427,18 +455,19 @@ async function bootstrap(){
   byId("site-feedback").textContent=siteWarning;byId("tracking-feedback").textContent=trackingWarning;
   route();
 }
-// Smooth only deliberate, same-page public navigation. Preserve native links,
+// Handle deliberate public navigation without moving interactive controls. Preserve native links,
  // modifier-clicks, cross-view navigation and back/forward hash routing.
 document.addEventListener("click",event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!ready||byId("public").hidden)return;
   const link=event.target.closest?.("a[href]");
   if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
   const hash=link.getAttribute("href");
-  if(!["#public","#projects","#consultation"].includes(hash))return;
+  if(!["#public","#projects","#consultation","#admin","#admin/settings","#admin/leads"].includes(hash))return;
   event.preventDefault();
-  if(location.hash===hash){scrollPublicAnchor(hash,true);return;}
+  const publicAnchor=["#public","#projects","#consultation"].includes(hash);
+  if(location.hash===hash){if(publicAnchor)scrollPublicAnchor(hash,true);return;}
   history.pushState(null,"",hash);
-  route({smoothPublic:true});
+  route({smoothPublic:publicAnchor});
 });
 window.addEventListener("hashchange",route);
 bootstrap();

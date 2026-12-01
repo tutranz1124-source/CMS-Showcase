@@ -799,3 +799,86 @@ html:has(meta[name="cms-mode"][content="demo"]) #public .habitat-image{backgroun
 @media(prefers-reduced-motion:reduce){
   #public .motion-revealed *,#public .cinematic-hero .hero-bottom{animation:none!important;transition:none!important;translate:none!important;scale:none!important}
 }
+
+
+/* UX V8 — stable interactive targets, coherent surfaces and compact content tools. */
+:root{--ui-border:#d8d5c8;--ui-control:#fffefa;--ui-text:#30362c;--ui-muted:#62685b}
+.topbar nav a{min-height:44px;display:inline-flex;align-items:center}
+.topbar nav a:not(.workspace-link)[aria-current=page]:after{bottom:.35rem}
+#public .cinematic-hero .hero-copy>p:not(.eyebrow){text-wrap:pretty}
+#public .hero-bottom{min-width:0}
+#public .habitat-copy .image-disclosure{max-width:46ch}
+#public .editorial-collection .property-copy .button{min-height:44px}
+#public .editorial-contact .consultation-panel label{font-size:.88rem;font-weight:600}
+#public .editorial-contact .consultation-panel .lead-workspace-link{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;text-decoration:none;border-bottom:1px solid #c5c5b0}
+#public .editorial-contact .consultation-panel .feedback{margin-bottom:.35rem}
+#project-detail .back-link,.public-detail .back-link{min-height:44px;display:inline-flex;align-items:center}
+#detail-content>.button,.public-detail .actions>.button{max-width:100%;white-space:normal}
+#admin .admin-title{margin-bottom:.2rem}
+#admin .admin-main{min-width:0}
+#admin #admin-description{color:var(--ui-muted);max-width:75ch;margin-top:.3rem}
+#admin .project-tools{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:.65rem;margin:.6rem 0}
+#admin .project-tools label{margin:0;font-size:.77rem}
+#admin .project-tools input,#admin .project-tools select{font-size:.82rem;min-width:0}
+#admin .result-count{font-size:.75rem;margin:.35rem 0 .65rem;color:var(--ui-muted)}
+#admin .record{position:relative;padding:.85rem .45rem;border-radius:9px;gap:.65rem}
+#admin .record-selected{background:#e9ede1;box-shadow:inset 3px 0 #71845a}
+#admin .record-selected .secondary{background:#45553b;color:#fff;border-color:#45553b}
+#admin .record-info{min-width:0}
+#admin .record-info .muted{overflow-wrap:anywhere}
+#admin .record .secondary{min-height:44px}
+#admin .editor-hint{margin:-.45rem 0 1rem;font-size:.79rem}
+#admin .editor-actions{border-top:1px solid #e4e1d5;padding-top:1rem;gap:.5rem}
+#admin .editor-actions .danger{margin-left:auto}
+#admin .landing-fields{background:#f5f4eb}
+#admin .landing-fields summary{min-height:44px;padding:.45rem 0}
+#admin .maintenance{border:1px solid #e0ddd1;border-radius:12px;background:#f8f6ee;padding:.85rem 1rem}
+#admin .maintenance summary{cursor:pointer;min-height:44px;display:list-item;padding:.55rem 0;font-weight:600;color:var(--ui-muted)}
+#admin .maintenance[open] p{margin:.5rem 0 .75rem}
+#admin .site-settings{max-width:none}
+#admin #site-editor fieldset{padding:1rem 1.2rem}
+#admin #site-editor fieldset label{margin:.55rem 0}
+#admin #tracking-preview{background:#f1f2e9;border:1px solid #e1e3d7;border-radius:10px;padding:1rem}
+#admin .lead-entry form{grid-template-columns:minmax(110px,1fr) minmax(0,2fr) auto}
+#admin .lead-entry{background:#fffdf8}
+#admin .lead-entry form button{min-width:72px}
+#admin .lead-entry textarea{min-height:64px}
+#admin .lead-summary .muted{color:var(--ui-muted)}
+#admin input:focus,#admin textarea:focus,#admin select:focus{background:#fff;box-shadow:0 0 0 3px #80906c22}
+#admin .empty-state{border-radius:12px}
+#admin .panel-head button{flex-shrink:0}
+#admin .record-selected:hover{background:#e9ede1}
+#admin .admin-nav a{justify-content:flex-start}
+.campaign-page .hero-copy>a:not(.button){display:inline-flex;min-height:44px;align-items:center;margin-left:.6rem;text-underline-offset:.25em}
+/* Never move a clickable target's ancestor during entrance or hover.
+   The photo and noninteractive headings carry the cinematic motion instead. */
+@media(prefers-reduced-motion:no-preference){
+  #public .cinematic-hero .hero-actions,#public .hero-bottom,
+  #public #cards .property.motion-revealed .property-copy,
+  #public .consultation-layout.motion-revealed .consultation-panel{animation:none}
+  #public #cards .property.motion-revealed .property-copy h3,
+  #public .consultation-layout.motion-revealed .consultation-panel h2{animation:ff-soft-in 600ms var(--motion-ease) backwards}
+  #public .editorial-collection .property:has(.property-copy):hover{transform:none}
+  #public .cinematic-hero .hero-actions .button:hover{transform:none}
+  #hero-projects .hero-project:hover{transform:none}
+  #public .cinematic-hero .hero-actions .button:active,#hero-projects .hero-project:active{transform:none}
+}
+@media(min-width:1160px){
+  #admin #site-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 1rem;align-items:start}
+  #admin #site-editor>.actions{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .topbar{gap:.45rem}
+  .topbar nav{gap:.3rem .85rem}
+  .topbar nav .workspace-link{padding:.55rem .85rem}
+  #admin .lead-entry form{grid-template-columns:minmax(0,1fr)}
+  #admin .lead-entry form button{justify-self:start}
+  #admin .editor-actions .danger{margin-left:0}
+  #admin .project-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:380px){
+  #admin .project-tools{grid-template-columns:minmax(0,1fr)}
+  #admin .record{flex-direction:row;flex-wrap:wrap}
+  #admin .record-info{flex:1 1 55%;width:auto}
+  #admin .record .secondary{margin-left:auto}
+}
