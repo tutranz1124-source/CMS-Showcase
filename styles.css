@@ -398,3 +398,110 @@ html:has(meta[name="cms-mode"][content="demo"]) .consultation-intro:before{backg
 @media(max-width:850px){#admin .admin-toolbar{min-height:0}#admin .stat{padding:.85rem}.footer-inner{flex-wrap:wrap}.topbar nav{gap:.7rem 1rem}}
 @media(max-width:680px){#public .editorial-hero .hero-copy{padding-right:0}#public .editorial-contact .consultation-intro:before{height:165px}.footer-nav{gap:.7rem 1rem}.footer-fineprint{margin-top:1.4rem}.campaign-concept .cards{grid-template-columns:1fr}}
 @media(max-width:420px){#admin .stat{padding:.6rem}#admin .record{gap:.55rem}#admin .record-info{flex-basis:50%}.topbar nav a{font-size:.78rem}.topbar nav .workspace-link{padding:.55rem .65rem}.footer-nav{font-size:.78rem}}
+
+
+/* Soft organic finish: vary radius by scale, with restrained depth.
+   Preserve the established editorial composition and all application behavior. */
+:root{
+  --radius-control:12px;
+  --radius-panel:20px;
+  --radius-photo:clamp(18px,2.8vw,40px);
+  --radius-arch:clamp(50px,8vw,132px);
+  --paper:#f7f3eb;
+  --surface:#fffcf6;
+  --green:#46553b;
+  --line:#dbd5c7;
+}
+body{background:var(--paper)}
+button,.button{border-radius:var(--radius-control)}
+input,textarea,select{border-radius:var(--radius-control)}
+.topbar{background:#fcf9f2;border-color:#e7e1d5}
+.topbar nav .workspace-link,.topbar nav a[href="#admin"]{border-radius:999px;padding:.7rem 1.15rem}
+.notice{background:#eae9df}
+#public{--editorial-paper:#f7f3eb;--editorial-line:#d9d3c6;--editorial-olive:#3f4b35;background:var(--editorial-paper)}
+/* A soft mat and a sculptural single corner frame the hero photograph. */
+#public .editorial-hero .hero-copy{
+  border-radius:0 clamp(20px,3vw,44px) clamp(20px,3vw,44px) 0;
+  box-shadow:14px 0 28px -24px #393e2933;
+}
+#public .editorial-hero .hero-copy:before{height:2px;width:2.75rem;border-radius:999px;background:#9b9e7d}
+#public .editorial-hero h1{line-height:1.06;letter-spacing:-.05em}
+#public .editorial-figure .hero-image{
+  border-radius:var(--radius-photo) var(--radius-arch) var(--radius-photo) var(--radius-photo);
+  box-shadow:0 16px 48px -30px #3c44365e;
+}
+#public .editorial-figure figcaption{border-bottom-color:#ded8cc;padding:.95rem .3rem}
+#public .editorial-hero .hero-actions .button{border-radius:999px;padding:.85rem 1.35rem}
+#public .editorial-hero .hero-actions .secondary{border:1px solid #c9c9b8;text-decoration:none;background:#f9f6ee;padding:.85rem 1.2rem}
+#public .collection-header{border-top-color:#ded8cc}
+#public .collection-header h2{line-height:1.08;letter-spacing:-.045em}
+/* Rounded gallery images, open typography rather than enclosing every card. */
+#public .editorial-collection .property .property-art{
+  border-radius:var(--radius-photo) var(--radius-arch) var(--radius-photo) var(--radius-photo);
+}
+#public .editorial-collection .property:nth-of-type(even) .property-art{
+  border-radius:var(--radius-arch) var(--radius-photo) var(--radius-photo) var(--radius-photo);
+}
+#public .editorial-collection .property-copy{border-bottom-color:#e0dacf;padding:1.2rem .3rem 1.5rem}
+#public .project-index{letter-spacing:.075em}
+#public .property-copy h3{line-height:1.16;letter-spacing:-.035em}
+#public .editorial-collection .property-copy .button{
+  border:1px solid #c7c9b6;border-radius:999px;padding:.6rem 1rem;min-height:44px;
+  text-decoration:none;background:transparent;
+}
+#public .editorial-collection .property-copy .button:hover{background:#e9e9dd;border-color:#a5ac91}
+/* An inset garden-toned chapter, not a hard full-width colour break. */
+#public .editorial-contact{
+  width:90%;max-width:1300px;margin:0 auto clamp(2.5rem,5vw,5rem);
+  padding:clamp(2rem,5.3vw,5.2rem);
+  border-radius:clamp(26px,5vw,68px) var(--radius-panel) clamp(26px,5vw,68px) var(--radius-panel);
+  background:radial-gradient(ellipse at 0% 0%,#657255 0%,#4e5c42 32%,#3f4b35 75%);
+}
+#public .editorial-contact .consultation-layout{gap:clamp(1.5rem,4.5vw,4.5rem)}
+#public .editorial-contact .consultation-intro h2{line-height:1.09;letter-spacing:-.04em}
+#public .editorial-contact .consultation-intro:before{border-radius:var(--radius-arch) var(--radius-photo) var(--radius-photo) var(--radius-photo);margin:1.25rem 0 0;opacity:1}
+#public .editorial-contact .consultation-panel{
+  border-radius:clamp(20px,3.2vw,38px);background:#fffcf5;
+  box-shadow:0 12px 36px -24px #17221466;
+}
+#public .editorial-contact .consultation-panel select,#public .editorial-contact .consultation-panel input{border-radius:var(--radius-control);min-height:48px;border-color:#d0d2c3;background:#fffefa}
+#public .editorial-contact .consultation-panel button{border-radius:999px;min-height:48px}
+.site-footer{background:#ede9df;border-radius:clamp(20px,4vw,54px) clamp(20px,4vw,54px) 0 0}
+.footer-nav a{border:0;text-decoration:underline;text-decoration-color:#a5a893;text-underline-offset:.3em}
+.public-detail .detail-art,#project-detail .detail-art{border-radius:var(--radius-photo) var(--radius-arch) var(--radius-photo) var(--radius-photo)}
+.public-detail .button,#project-detail .button,.campaign-page .button{border-radius:999px}
+.campaign-page .hero{margin:clamp(1rem,3vw,2.5rem) 4% 0;max-width:1440px;border-radius:var(--radius-photo);overflow:hidden;background:#eeeae0}
+.campaign-page .hero-image{border-radius:0 var(--radius-arch) var(--radius-photo) 0}
+.campaign-concept .property{padding:1.35rem 1.5rem 1.5rem;border:1px solid #e2ddcf;border-radius:var(--radius-panel);background:var(--surface)}
+.campaign-concept .cards{border-top:0;padding-top:.6rem}
+/* Compact operations UI: modest curves and softer surface hierarchy. */
+#admin{background:#f3f1ea}
+#admin .admin-toolbar{border-radius:var(--radius-panel);background:#414e36}
+#admin .admin-nav a{border-radius:10px}
+#admin .panel,#admin .stat{border-radius:var(--radius-panel);border-color:#e1ddd2;background:var(--surface);box-shadow:0 6px 20px -16px #2d372a44}
+#admin .record-thumb{border-radius:10px}
+#admin .record{border-top-color:#e8e4d9}
+#admin .panel-head{border-bottom-color:#e8e4d9}
+#admin .lead-entry,#admin .lead-stat,#admin .landing-fields,#admin .site-settings fieldset{border-radius:12px}
+#admin .lead-stat,#admin .landing-fields{background:#f4f4eb}
+#admin input,#admin select,#admin textarea{border-radius:10px;min-height:44px}
+#admin button,#admin .button{border-radius:10px;min-height:44px}
+#admin .feedback:not(:empty),.empty-state,.app-status,.busy-status{border-radius:12px}
+@media(prefers-reduced-motion:no-preference){
+  #public .editorial-hero .hero-actions .button,#public .editorial-collection .property-copy .button{
+    transition:background-color .25s ease,border-color .25s ease,transform .25s ease;
+  }
+  @media(hover:hover) and (pointer:fine){
+    #public .editorial-hero .hero-actions .secondary:hover{background:#e9e9dd;border-color:#a5ac91}
+    #public .editorial-collection .property:has(.property-copy):hover{transform:translateY(-2px)}
+  }
+}
+@media(max-width:680px){
+  #public .editorial-hero .hero-copy{border-radius:0;box-shadow:none}
+  #public .editorial-hero .hero-actions .button{padding:.75rem 1rem}
+  #public .editorial-contact{width:92%;padding:1.4rem;border-radius:28px 18px 28px 18px}
+  #public .editorial-contact .consultation-panel{padding:1.2rem;border-radius:20px}
+  #public .editorial-contact .consultation-intro:before{height:165px}
+  .campaign-page .hero-image{border-radius:var(--radius-photo)}
+  #admin .panel,#admin .stat{border-radius:15px}
+}

@@ -36,7 +36,7 @@ def page_response(brand, title, description, content, query=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description, quote=True)}">
-<link rel="stylesheet" href="/styles.css?v=atelier-3">
+<link rel="stylesheet" href="/styles.css?v=organic-4">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="{home}">{escape(brand)}</a>
